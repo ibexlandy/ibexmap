@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Sicherheitsregeln: Code nur von hier (Fingerabdruck), cdnjs und unpkg (mit Prüfsumme). Fingerabdruck setzt /home/claude/tools/csp.py -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Cg4n6OQGXHLMr5Xwf9lhC3HDD9RxujJKDxDKVaYyA44=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-biyDxxLNsi+4LSAPtNQSWt+gy76MyUyWMyEIovs/on4=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#92b78c">
 <title>IbexMap</title>
@@ -675,7 +675,7 @@ const nights=(a,b)=>a&&b?Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:
 /* «Von» gesetzt: «Bis» auf den Tag danach, wenn leer oder nicht später */
 const dayAfter=d=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+1);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");};
 function visAutoTo(von,bis){if(!von||!bis||!von.value)return;if(!bis.value||bis.value<=von.value)bis.value=dayAfter(von.value);}
-function visTxt(p){if(!p.visited)return "";const n=STAY.includes(p.cat)?nights(p.visited,p.visitedTo):0;
+function visTxt(p){if(!p.visited)return p.early&&p.status==="besucht"?"früher":"";const n=STAY.includes(p.cat)?nights(p.visited,p.visitedTo):0;
   return n>0?`${fmtD(p.visited)} – ${fmtD(p.visitedTo)} (${n} ${n==1?"Nacht":"Nächte"})`:fmtD(p.visited);}
 const isOn=v=>!!v&&(v.b!==undefined?v.b:v.s>0);
 const starTxt=n=>n?"★".repeat(n)+"☆".repeat(5-n):"";
@@ -688,7 +688,7 @@ const ADM=(()=>{try{if(new URLSearchParams(location.search).has("admin")){sessio
   return sessionStorage.getItem("rb_admin")==="1"&&matchMedia("(min-width:900px)").matches;}catch(e){return false;}})();
 if(ADM)document.body.classList.add("adm");
 const GROUP="IbexMap";
-const VERSION="v11.1";
+const VERSION="v12.1";
 /* Startzeit-Messung: Sekunden seit dem Öffnen der App (im Menü › Gerät › Startzeit) */
 const ST_MARKS=[];function stMark(t){if(ST_MARKS.some(m=>m.t===t))return;ST_MARKS.push({t,s:performance.now()/1000});}
 /* Vorschlag Marokko: Sektoren in Reihenfolge der Route. box=[Süd,West,Nord,Ost], erste passende Box gilt */
@@ -1892,7 +1892,7 @@ async function showDetail(id){const p=points.find(x=>x.id===id);if(!p)return;con
     <h2 class="dtitle">${esc(ptTitle(p))}</h2>
     <div class="meta">
       <div class="mrow">${icoBadge(p.cat in CATS?p.cat:"other",c.c,24)}<span><b>${esc(c.n)}</b>${p.cat==="water"&&p.water==="trink"?" (Trinkwasser)":p.cat==="water"&&p.water==="brauch"?" (Brauchwasser)":""} · ${p.status==="besucht"?`<span class="lchk">✓</span>`:""}${esc(STATUS[p.status]||"")}</span></div>
-      <div class="mrow">${mi("cal")}<span>Erfasst ${esc(fmtDT(p.created))}${p.visited?` · besucht ${esc(visTxt(p))}`:""}</span></div>
+      <div class="mrow">${mi("cal")}<span>Erfasst ${esc(fmtDT(p.created))}${visTxt(p)?` · besucht ${esc(visTxt(p))}`:""}</span></div>
       ${p.trip&&tripName(p.trip)?`<div class="mrow">${mi("route")}<span>${esc(tripName(p.trip))}</span></div>`:""}
       <div class="mrow">${mi("globe")}<span>${esc(countryName(p.country)||"Land unbekannt")}</span></div>
       ${dirRow(p.lat,p.lon)}
@@ -1918,7 +1918,7 @@ async function showDetail(id){const p=points.find(x=>x.id===id);if(!p)return;con
     </div></div>`);
   $("#dShow").onclick=()=>{closePanel();map.setView([p.lat,p.lon],15);};
   $("#dEdit").onclick=()=>editPoint(p);
-  const v=$("#dVisited");if(v)v.onclick=async()=>{p.status="besucht";p.visited=new Date().toISOString().slice(0,10);p.updated=Date.now();await put("points",p);await loadPoints();showDetail(p.id);};
+  const v=$("#dVisited");if(v)v.onclick=async()=>{p.status="besucht";p.visited=new Date().toISOString().slice(0,10);delete p.early;p.updated=Date.now();await put("points",p);await loadPoints();showDetail(p.id);};
 }
 
 /* ---------- Bearbeiten ---------- */
@@ -1932,7 +1932,8 @@ async function editPoint(p,isNew=false){await loadGeo();
    <label>Kategorie</label><div class="catgrid" id="fCatGrid">${Object.entries(CATS).map(([k,v])=>`<button type="button" data-cat="${k}" class="${p.cat===k?"on":""}">${icoBadge(k,v.c,34)}<span>${esc(v.n)}</span></button>`).join("")}</div>
    <select id="fCat" style="display:none">${catOpts}</select>
    <label>Status</label><select id="fStatus">${stOpts}</select>
-   <div id="fVisWrap" style="display:${p.status==="besucht"?"block":"none"}"><div class="row"><div><label id="fVisLbl">Besucht am</label><input id="fVisited" type="date" value="${esc(p.visited||new Date().toISOString().slice(0,10))}"></div>
+   <div id="fVisWrap" style="display:${p.status==="besucht"?"block":"none"}"><div class="row"><div><label id="fVisLbl">Besucht am</label><input id="fVisited" type="date" value="${esc(p.visited||(p.early?"":new Date().toISOString().slice(0,10)))}" ${p.early&&!p.visited?"disabled":""}>
+       <label style="display:flex;gap:6px;align-items:center;font-size:14px;color:var(--ink);margin-top:6px;cursor:pointer"><input type="checkbox" id="fEarly" style="width:auto;margin:0" ${p.early&&!p.visited?"checked":""}> früher (Datum unbekannt)</label></div>
      <div id="fToWrap"><label>Bis</label><input id="fVisTo" type="date" value="${esc(p.visitedTo||"")}"></div></div><div class="muted" id="fNights" style="margin-top:4px"></div></div>
    <div class="row"><div><label>Reise</label><select id="fTrip">${tripsSorted().map(t=>`<option value="${t.id}" ${(p.trip||curTrip)===t.id?"selected":""}>${esc(t.name)}</option>`).join("")}<option value="">– keine Reise –</option></select></div>
    <div style="display:none"><label>Abschnitt</label><select id="fSection">${secOpts(p.trip||curTrip,p.section)}</select></div></div>
@@ -1976,6 +1977,8 @@ async function editPoint(p,isNew=false){await loadGeo();
   const updStay=()=>{const st=STAY.includes($("#fCat").value);$("#fVisLbl").textContent=st?"Von":"Besucht am";$("#fToWrap").style.display=st?"":"none";
     const v=$("#fVisited").value,t=$("#fVisTo").value;$("#fVisTo").min=v||"";const n=st?nights(v,t):0;
     $("#fNights").textContent=!st?"":t&&n<0?"«Bis» liegt vor «Von»":n>0?`${n} ${n==1?"Nacht":"Nächte"}`:"«Bis» leer lassen bei nur einer Nacht";};
+  $("#fEarly").onchange=e=>{const v=$("#fVisited");v.disabled=e.target.checked;if(e.target.checked)v.value="";else if(!v.value)v.value=new Date().toISOString().slice(0,10);$("#fToWrap").style.visibility=e.target.checked?"hidden":"";};
+  if($("#fEarly").checked)$("#fToWrap").style.visibility="hidden";
   $("#fVisited").addEventListener("change",()=>{if(STAY.includes($("#fCat").value))visAutoTo($("#fVisited"),$("#fVisTo"));updStay();});$("#fVisTo").addEventListener("change",updStay);$("#fCat").addEventListener("change",updStay);updStay();
   $("#fStory").onchange=e=>{$("#fStoryHint").textContent=e.target.checked?"Wird beim Veröffentlichen geteilt.":"Wird nicht geteilt – der Text bleibt gespeichert.";};
   $("#fTrip").onchange=e=>{$("#fSection").innerHTML=secOpts(e.target.value,"");$("#fSectionNew").style.display="none";};
@@ -2007,7 +2010,8 @@ async function editPoint(p,isNew=false){await loadGeo();
     p.imp=$("#fImp").checked||undefined;p.story=$("#fStory").checked;p.storyText=$("#fStoryText").value.trim();
     Object.assign(p,{title:$("#fTitle").value.trim(),cat:$("#fCat").value,status:$("#fStatus").value,section:sec,
       desc:$("#fDesc").value,note:$("#fNote").value,source:$("#fSource").value.trim(),lat,lon,photos:draftPhotos,updated:Date.now()});
-    if(p.status==="besucht")p.visited=$("#fVisited").value||p.visited||new Date().toISOString().slice(0,10);
+    if(p.status==="besucht"&&$("#fEarly").checked){delete p.visited;delete p.visitedTo;p.early=true;}
+    else{delete p.early;if(p.status==="besucht")p.visited=$("#fVisited").value||p.visited||new Date().toISOString().slice(0,10);}
     {const t=$("#fVisTo").value;if(p.status==="besucht"&&STAY.includes(p.cat)&&t&&nights(p.visited,t)>0)p.visitedTo=t;else delete p.visitedTo;}
     await put("points",p);try{navigator.storage?.persist?.();}catch(e){}
     await loadPoints();toast("Gespeichert");await showDetail(p.id);
@@ -2102,7 +2106,7 @@ async function renderItems(){await loadGeo();
   const q=fText.toLowerCase();
   const inS=(S,v)=>!S.size||S.has(v);
   let list=points.filter(p=>(!LF.trip.size||LF.trip.has(p.trip||"__none"))&&(LF.trip.has(p.trip)||!tripHidden(p.trip))&&inS(LF.cc,p.country)&&inS(LF.cat,p.cat in CATS?p.cat:"other")&&inS(LF.st,p.status||"idee")&&inS(LF.sec,p.section)&&(!LF.stars.size||(p.stars||0)>=Math.min(...[...LF.stars].map(Number)))&&(!q||(ptTitle(p)+" "+p.desc+" "+p.section+" "+countryName(p.country)+" "+tripName(p.trip)+" "+p.note).toLowerCase().includes(q)));
-  const dkey=p=>p.visited?new Date(p.visited+"T12:00:00").getTime():(p.created||0);
+  const dkey=p=>p.visited?new Date(p.visited+"T12:00:00").getTime():p.early&&p.status==="besucht"?1:(p.created||0);
   const rp=refPos();
   if(lSort==="dist")list=list.map(p=>({p,d:distKm(rp,p)})).sort((a,b)=>a.d-b.d).map(x=>x.p);
   else if(lSort==="new")list.sort((a,b)=>dkey(b)-dkey(a));
@@ -2557,7 +2561,7 @@ async function wizSave(){const g=wz.groups[wz.i];wz.rd();const f=g.form;
   if(g.mode==="add"){const p=points.find(x=>x.id===g.tgt);
     try{if(!p)throw new Error("Punkt nicht gefunden");p.photos=p.photos||[];
       for(const it of sel){const b=await resize(it.src);const id=uid();await put("photos",{id,blob:b});p.photos.push(id);}
-      if(g.markVis&&p.status!=="besucht"){p.status="besucht";if(!p.visited&&g.date)p.visited=g.date;}
+      if(g.markVis&&p.status!=="besucht"){p.status="besucht";if(!p.visited&&g.date){p.visited=g.date;delete p.early;}}
       p.updated=Date.now();await put("points",p);g.done="add";wz.added=(wz.added||0)+sel.length;toast(`${sel.length} Foto${sel.length>1?"s":""} an «${ptTitle(p)}» angehängt`,2500);}
     catch(e){toast("Anhängen fehlgeschlagen: "+e.message,5000);}
     $("#wzOk").disabled=false;wizNext();return;}
@@ -3468,7 +3472,7 @@ const ST_ORD={idee:0,fix:1,besucht:2};const ADM_Z=8;/* Verwaltung: Karte zeigt b
 const ADM_COLS=[["title","Titel"],["cat","Kategorie"],["st","Status"],["trip","Reise"],["cc","Land"],["stars","Sterne"],["story","Story"],["photos","Fotos"],["vis","Besucht"],["created","Erfasst"],["updated","Geändert"]];
 const admKey={title:p=>ptTitle(p).toLowerCase(),cat:p=>(CATS[p.cat]||CATS.other).n,st:p=>ST_ORD[p.status||"idee"]??0,trip:p=>tripName(p.trip).toLowerCase()||"~",
   sec:p=>(p.section||"~").toLowerCase(),cc:p=>countryName(p.country).toLowerCase()||"~",stars:p=>p.stars||0,story:p=>p.story?1:0,
-  photos:p=>(p.photos||[]).length,vis:p=>p.visited||"",created:p=>p.created||0,updated:p=>p.updated||0};
+  photos:p=>(p.photos||[]).length,vis:p=>p.visited||(p.early?"0000":""),created:p=>p.created||0,updated:p=>p.updated||0};
 function admMatch(p,skip){const q=admQ.trim().toLowerCase();
   if(q&&![ptTitle(p),p.desc,p.note,p.source,p.section,countryName(p.country),tripName(p.trip),(CATS[p.cat]||CATS.other).n].join(" ").toLowerCase().includes(q))return false;
   const t=(k,v)=>k===skip||!AF[k].size||AF[k].has(v);
@@ -3525,7 +3529,7 @@ function admRow(p){const c=CATS[p.cat]||CATS.other,t=tripOf(p.trip),secs=t?t.sec
    <td>${RATE[p.cat]?`<span class="astars">${[1,2,3,4,5].map(i=>`<button data-star="${i}" class="${(p.stars||0)>=i?"on":""}">★</button>`).join("")}</span>`:`<span class="muted">–</span>`}</td>
    <td class="ack"><input type="checkbox" data-e="story" ${p.story?"checked":""} title="Storypoint (Familienseite)"></td>
    <td class="aph"><div>${np?`<img data-ph="${p.photos[0]}" alt=""><span>${np}</span>`:`<span class="muted">–</span>`}</div></td>
-   <td class="atxt adate" title="${esc(visTxt(p))}">${p.visited?fmtD(p.visited)+(p.visitedTo&&STAY.includes(p.cat)?`<small>bis ${fmtD(p.visitedTo)}</small>`:""):""}</td><td class="atxt adate">${fmtD(p.created)}</td><td class="atxt adate">${fmtDT(p.updated)}</td>
+   <td class="atxt adate" title="${esc(visTxt(p))}">${!p.visited&&p.early&&p.status==="besucht"?"früher":p.visited?fmtD(p.visited)+(p.visitedTo&&STAY.includes(p.cat)?`<small>bis ${fmtD(p.visitedTo)}</small>`:""):""}</td><td class="atxt adate">${fmtD(p.created)}</td><td class="atxt adate">${fmtDT(p.updated)}</td>
    <td class="aact"><button data-act="map" title="Auf der Karte zeigen">${mi("pin",17)}</button><button data-act="edit" title="Alles bearbeiten (Beschreibung, Fotos, Bewertung …)">${mi("edit",17)}</button></td></tr>`;}
 let admRT=0;
 function admRender(soft){if(!ADM)return;clearTimeout(admRT);admRT=setTimeout(()=>admRender2(soft),soft?150:0);}
@@ -3550,7 +3554,7 @@ function admBulk(){const n=admSel.size,b=$("#admBulk");b.style.display=n?"flex":
   const bulk=async(fn,msg)=>{const snap=sel().map(p=>JSON.parse(JSON.stringify(p)));let k=0;for(const p of sel()){fn(p);p.updated=Date.now();await put("points",p);k++;}await loadPoints();admUndo(snap,`${k} Punkte ${msg}`);};
   $("#bTrip").onchange=e=>{const v=e.target.value;if(v==="?")return;bulk(p=>{p.trip=v;const t=tripOf(v);if(!t||!t.sections.includes(p.section))p.section=(t&&sectorOf(p.lat,p.lon)&&v===curTrip)?sectorOf(p.lat,p.lon):"";},"zugeordnet");};
   $("#bCat").onchange=e=>{const v=e.target.value;if(v!=="?")bulk(p=>{p.cat=v;},"geändert");};
-  $("#bSt").onchange=e=>{const v=e.target.value;if(v!=="?")bulk(p=>{p.status=v;if(v==="besucht"&&!p.visited)p.visited=new Date().toISOString().slice(0,10);},"geändert");};
+  $("#bSt").onchange=e=>{const v=e.target.value;if(v!=="?")bulk(p=>{p.status=v;if(v==="besucht"&&!p.visited&&!p.early)p.visited=new Date().toISOString().slice(0,10);},"geändert");};
   $("#bStoryOn").onclick=()=>bulk(p=>{p.story=true;},"als Storypoint markiert");
   $("#bStoryOff").onclick=()=>bulk(p=>{p.story=false;},"geändert");
   $("#bMap").onclick=()=>{const l=sel();if(!l.length)return;const bb=L.latLngBounds(l.map(p=>[p.lat,p.lon]));map.fitBounds(bb,{padding:[40,40],maxZoom:14});};
@@ -3572,7 +3576,7 @@ function admFocus(id,pan){admCur=id;const p=points.find(x=>x.id===id);
   return tr;}
 async function admSet(p,f,v){
   if(f==="trip"){p.trip=v;const t=tripOf(v);if(!t||!t.sections.includes(p.section))p.section="";}
-  else if(f==="status"){p.status=v;if(v==="besucht"&&!p.visited)p.visited=new Date().toISOString().slice(0,10);}
+  else if(f==="status"){p.status=v;if(v==="besucht"&&!p.visited&&!p.early)p.visited=new Date().toISOString().slice(0,10);}
   else p[f]=v;
   p.updated=Date.now();await put("points",p);
   const tr=$("#admTable").querySelector(`tr[data-id="${p.id}"]`);
