@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Sicherheitsregeln: Code nur von hier (Fingerabdruck), cdnjs und unpkg (mit Prüfsumme). Fingerabdruck setzt /home/claude/tools/csp.py -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-GPSmHBzSLwV7Pm05v5zL/o3dQ2lvetYuFh1zBBNBHig=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-wsnSyTudkg3TeD8/bOLGsP3S7oc6wB1aZP0MNESp9TE=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#92b78c">
 <title>IbexMap</title>
@@ -674,7 +674,9 @@ const STAY=["wild","camp"];
 const nights=(a,b)=>a&&b?Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/86400000):0;
 /* «Von» gesetzt: «Bis» auf den Tag danach, wenn leer oder nicht später */
 const dayAfter=d=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+1);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");};
-function visAutoTo(von,bis){if(!von||!bis||!von.value)return;if(!bis.value||bis.value<=von.value)bis.value=dayAfter(von.value);}
+/* «Bis» folgt «Von» (Tag danach), solange «Bis» nicht von Hand gesetzt wurde; liegt es nicht nach «Von», immer nachziehen */
+function visAutoTo(von,bis){if(!von||!bis||!von.value)return;if(bis.dataset.hand!=="1"||!bis.value||bis.value<=von.value)bis.value=dayAfter(von.value);}
+function visHand(bis){if(!bis)return;bis.dataset.hand=bis.value?"1":"";bis.addEventListener("change",()=>{bis.dataset.hand=bis.value?"1":"";});}
 function visTxt(p){if(!p.visited)return p.early&&p.status==="besucht"?"früher":"";const n=STAY.includes(p.cat)?nights(p.visited,p.visitedTo):0;
   return n>0?`${fmtD(p.visited)} – ${fmtD(p.visitedTo)} (${n} ${n==1?"Nacht":"Nächte"})`:fmtD(p.visited);}
 const isOn=v=>!!v&&(v.b!==undefined?v.b:v.s>0);
@@ -688,7 +690,7 @@ const ADM=(()=>{try{if(new URLSearchParams(location.search).has("admin")){sessio
   return sessionStorage.getItem("rb_admin")==="1"&&matchMedia("(min-width:900px)").matches;}catch(e){return false;}})();
 if(ADM)document.body.classList.add("adm");
 const GROUP="IbexMap";
-const VERSION="v12.2";
+const VERSION="v12.3";
 /* Startzeit-Messung: Sekunden seit dem Öffnen der App (im Menü › Gerät › Startzeit) */
 const ST_MARKS=[];function stMark(t){if(ST_MARKS.some(m=>m.t===t))return;ST_MARKS.push({t,s:performance.now()/1000});}
 /* Vorschlag Marokko: Sektoren in Reihenfolge der Route. box=[Süd,West,Nord,Ost], erste passende Box gilt */
@@ -1980,7 +1982,9 @@ async function editPoint(p,isNew=false){await loadGeo();
     $("#fNights").textContent=!st?"":t&&n<0?"«Bis» liegt vor «Von»":n>0?`${n} ${n==1?"Nacht":"Nächte"}`:"«Bis» leer lassen bei nur einer Nacht";};
   $("#fEarly").onchange=e=>{const v=$("#fVisited");v.disabled=e.target.checked;if(e.target.checked)v.value="";else if(!v.value)v.value=new Date().toISOString().slice(0,10);$("#fToWrap").style.visibility=e.target.checked?"hidden":"";};
   if($("#fEarly").checked)$("#fToWrap").style.visibility="hidden";
-  $("#fVisited").addEventListener("change",()=>{if(STAY.includes($("#fCat").value))visAutoTo($("#fVisited"),$("#fVisTo"));updStay();});$("#fVisTo").addEventListener("change",updStay);$("#fCat").addEventListener("change",updStay);updStay();
+  visHand($("#fVisTo"));
+  const vAuto=()=>{if(STAY.includes($("#fCat").value))visAutoTo($("#fVisited"),$("#fVisTo"));updStay();};
+  $("#fVisited").addEventListener("change",vAuto);$("#fVisited").addEventListener("input",vAuto);$("#fVisTo").addEventListener("change",updStay);$("#fCat").addEventListener("change",updStay);updStay();
   $("#fStory").onchange=e=>{$("#fStoryHint").textContent=e.target.checked?"Wird beim Veröffentlichen geteilt.":"Wird nicht geteilt – der Text bleibt gespeichert.";};
   $("#fTrip").onchange=e=>{$("#fSection").innerHTML=secOpts(e.target.value,"");$("#fSectionNew").style.display="none";};
   $("#fSection").onchange=e=>{$("#fSectionNew").style.display=e.target.value==="__new"?"block":"none";if(e.target.value==="__new")$("#fSectionNew").focus();};
@@ -2549,7 +2553,7 @@ function wizForm(){const g=wz.groups[wz.i];const N=wz.groups.length;
   bindStars(F);
   growAll($("#wiz"));
   $("#wMode").onclick=()=>{wz.rd();ls("rb_wzSimple","1");wizForm();};
-  $("#wVis").addEventListener("change",()=>{if(STAY.includes(f.cat))visAutoTo($("#wVis"),$("#wTo"));});
+  visHand($("#wTo"));{const a=()=>{if(STAY.includes(f.cat))visAutoTo($("#wVis"),$("#wTo"));};$("#wVis").addEventListener("change",a);$("#wVis").addEventListener("input",a);}
   const rd=()=>{f.title=$("#wTitle").value;f.status=$("#wSt").value;f.visited=$("#wVis").value;f.visitedTo=$("#wTo").value;f.trip=$("#wTrip").value;f.section=$("#wSec").value;f.desc=$("#wDesc").value;f.note=$("#wNote").value;
     const s=F.querySelector('[data-name="__w"]');if(s)f.stars=+s.dataset.v;const r=$("#wRte");f.rte=r?r.value:"";};
   F.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{rd();f.cat=b.dataset.cat;wizForm();});
