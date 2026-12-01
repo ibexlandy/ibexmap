@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Sicherheitsregeln: Code nur von hier (Fingerabdruck), cdnjs und unpkg (mit Prüfsumme). Fingerabdruck setzt /home/claude/tools/csp.py -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-biyDxxLNsi+4LSAPtNQSWt+gy76MyUyWMyEIovs/on4=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-GPSmHBzSLwV7Pm05v5zL/o3dQ2lvetYuFh1zBBNBHig=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#92b78c">
 <title>IbexMap</title>
@@ -310,7 +310,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .rpin{width:26px;height:26px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
 .rteend.sm{width:18px;height:18px;font-size:10px;line-height:14px}
 .rtenum{position:relative;width:20px;height:20px;border-radius:50%;background:#13200f;color:#fff;font:700 11px/16px system-ui,sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4);display:inline-block;flex:none}.placebar .btn{padding:10px 12px}
-#map.placing .fab{display:none}
+#map.placing .fab,#map.placing .leaflet-control-scale{display:none}
 .leaflet-popup-content .btn{font-size:14px;padding:8px 12px}
 #map.placing,#map.placing .leaflet-grab,#map.placing .leaflet-interactive,#map.placing .leaflet-dragging .leaflet-grab{cursor:crosshair !important}
 @media (pointer:coarse){:root{--sb:max(env(safe-area-inset-bottom,0px),48px)}}
@@ -688,7 +688,7 @@ const ADM=(()=>{try{if(new URLSearchParams(location.search).has("admin")){sessio
   return sessionStorage.getItem("rb_admin")==="1"&&matchMedia("(min-width:900px)").matches;}catch(e){return false;}})();
 if(ADM)document.body.classList.add("adm");
 const GROUP="IbexMap";
-const VERSION="v12.1";
+const VERSION="v12.2";
 /* Startzeit-Messung: Sekunden seit dem Öffnen der App (im Menü › Gerät › Startzeit) */
 const ST_MARKS=[];function stMark(t){if(ST_MARKS.some(m=>m.t===t))return;ST_MARKS.push({t,s:performance.now()/1000});}
 /* Vorschlag Marokko: Sektoren in Reihenfolge der Route. box=[Süd,West,Nord,Ost], erste passende Box gilt */
@@ -1933,8 +1933,9 @@ async function editPoint(p,isNew=false){await loadGeo();
    <select id="fCat" style="display:none">${catOpts}</select>
    <label>Status</label><select id="fStatus">${stOpts}</select>
    <div id="fVisWrap" style="display:${p.status==="besucht"?"block":"none"}"><div class="row"><div><label id="fVisLbl">Besucht am</label><input id="fVisited" type="date" value="${esc(p.visited||(p.early?"":new Date().toISOString().slice(0,10)))}" ${p.early&&!p.visited?"disabled":""}>
-       <label style="display:flex;gap:6px;align-items:center;font-size:14px;color:var(--ink);margin-top:6px;cursor:pointer"><input type="checkbox" id="fEarly" style="width:auto;margin:0" ${p.early&&!p.visited?"checked":""}> früher (Datum unbekannt)</label></div>
-     <div id="fToWrap"><label>Bis</label><input id="fVisTo" type="date" value="${esc(p.visitedTo||"")}"></div></div><div class="muted" id="fNights" style="margin-top:4px"></div></div>
+</div>
+     <div id="fToWrap"><label>Bis</label><input id="fVisTo" type="date" value="${esc(p.visitedTo||"")}"></div></div>
+     <label style="display:flex;gap:6px;align-items:center;font-size:14px;color:var(--ink);margin-top:6px;cursor:pointer"><input type="checkbox" id="fEarly" style="width:auto;margin:0" ${p.early&&!p.visited?"checked":""}> früher (Datum unbekannt)</label><div class="muted" id="fNights" style="margin-top:4px"></div></div>
    <div class="row"><div><label>Reise</label><select id="fTrip">${tripsSorted().map(t=>`<option value="${t.id}" ${(p.trip||curTrip)===t.id?"selected":""}>${esc(t.name)}</option>`).join("")}<option value="">– keine Reise –</option></select></div>
    <div style="display:none"><label>Abschnitt</label><select id="fSection">${secOpts(p.trip||curTrip,p.section)}</select></div></div>
    <input id="fSectionNew" placeholder="Name des neuen Abschnitts" style="display:none;margin-top:6px">
