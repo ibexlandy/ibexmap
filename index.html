@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Sicherheitsregeln: Code nur von hier (Fingerabdruck), cdnjs und unpkg (mit Prüfsumme). Fingerabdruck setzt /home/claude/tools/csp.py -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-wsnSyTudkg3TeD8/bOLGsP3S7oc6wB1aZP0MNESp9TE=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-j+cNi6OV+EP86NTwIOorfJvQsD/YKgLuZpCk9Ur0A58=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#92b78c">
 <title>IbexMap</title>
@@ -677,6 +677,15 @@ const dayAfter=d=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+1);retu
 /* «Bis» folgt «Von» (Tag danach), solange «Bis» nicht von Hand gesetzt wurde; liegt es nicht nach «Von», immer nachziehen */
 function visAutoTo(von,bis){if(!von||!bis||!von.value)return;if(bis.dataset.hand!=="1"||!bis.value||bis.value<=von.value)bis.value=dayAfter(von.value);}
 function visHand(bis){if(!bis)return;bis.dataset.hand=bis.value?"1":"";bis.addEventListener("change",()=>{bis.dataset.hand=bis.value?"1":"";});}
+/* Mehrere Besuche: Hauptfelder (visited/visitedTo/early) = letzter Besuch, p.visits = weitere [{d,to,early}] */
+const visList=p=>[...(p.visited||p.early?[{d:p.visited||"",to:p.visitedTo||"",early:!p.visited&&!!p.early}]:[]),...(p.visits||[])];
+function visSet(p,list){list=list.filter(v=>v.d||v.early).map(v=>({d:v.d||"",to:v.d&&v.to&&v.to>v.d?v.to:"",early:!v.d}));
+  const seen=new Set();list=list.filter(v=>{const k=v.d+"|"+v.to+"|"+v.early;if(seen.has(k))return false;seen.add(k);return true;});
+  list.sort((a,b)=>(b.d||"").localeCompare(a.d||""));
+  delete p.visited;delete p.visitedTo;delete p.early;delete p.visits;if(!list.length)return;
+  const f=list[0];if(f.d)p.visited=f.d;else p.early=true;if(f.to)p.visitedTo=f.to;
+  const r=list.slice(1).map(v=>v.early?{early:true}:v.to?{d:v.d,to:v.to}:{d:v.d});if(r.length)p.visits=r;}
+const visOne=(p,v)=>v.early?"früher":v.to&&STAY.includes(p.cat)&&nights(v.d,v.to)>0?`${fmtD(v.d)} – ${fmtD(v.to)} (${nights(v.d,v.to)} ${nights(v.d,v.to)==1?"Nacht":"Nächte"})`:fmtD(v.d);
 function visTxt(p){if(!p.visited)return p.early&&p.status==="besucht"?"früher":"";const n=STAY.includes(p.cat)?nights(p.visited,p.visitedTo):0;
   return n>0?`${fmtD(p.visited)} – ${fmtD(p.visitedTo)} (${n} ${n==1?"Nacht":"Nächte"})`:fmtD(p.visited);}
 const isOn=v=>!!v&&(v.b!==undefined?v.b:v.s>0);
@@ -690,7 +699,7 @@ const ADM=(()=>{try{if(new URLSearchParams(location.search).has("admin")){sessio
   return sessionStorage.getItem("rb_admin")==="1"&&matchMedia("(min-width:900px)").matches;}catch(e){return false;}})();
 if(ADM)document.body.classList.add("adm");
 const GROUP="IbexMap";
-const VERSION="v12.3";
+const VERSION="v12.4";
 /* Startzeit-Messung: Sekunden seit dem Öffnen der App (im Menü › Gerät › Startzeit) */
 const ST_MARKS=[];function stMark(t){if(ST_MARKS.some(m=>m.t===t))return;ST_MARKS.push({t,s:performance.now()/1000});}
 /* Vorschlag Marokko: Sektoren in Reihenfolge der Route. box=[Süd,West,Nord,Ost], erste passende Box gilt */
@@ -1895,6 +1904,7 @@ async function showDetail(id){const p=points.find(x=>x.id===id);if(!p)return;con
     <div class="meta">
       <div class="mrow">${icoBadge(p.cat in CATS?p.cat:"other",c.c,24)}<span><b>${esc(c.n)}</b>${p.cat==="water"&&p.water==="trink"?" (Trinkwasser)":p.cat==="water"&&p.water==="brauch"?" (Brauchwasser)":""} · ${p.status==="besucht"?`<span class="lchk">✓</span>`:""}${esc(STATUS[p.status]||"")}</span></div>
       <div class="mrow">${mi("cal")}<span>Erfasst ${esc(fmtDT(p.created))}${visTxt(p)?` · besucht ${esc(visTxt(p))}`:""}</span></div>
+      ${(p.visits||[]).length&&p.status==="besucht"?`<div class="mrow">${mi("cal")}<span><b>${p.visits.length+1} Besuche</b> · früher auch: ${esc(p.visits.map(v=>visOne(p,v)).join(", "))}</span></div>`:""}
       ${p.trip&&tripName(p.trip)?`<div class="mrow">${mi("route")}<span>${esc(tripName(p.trip))}</span></div>`:""}
       <div class="mrow">${mi("globe")}<span>${esc(countryName(p.country)||"Land unbekannt")}</span></div>
       ${dirRow(p.lat,p.lon)}
@@ -1937,7 +1947,8 @@ async function editPoint(p,isNew=false){await loadGeo();
    <div id="fVisWrap" style="display:${p.status==="besucht"?"block":"none"}"><div class="row"><div><label id="fVisLbl">Besucht am</label><input id="fVisited" type="date" value="${esc(p.visited||(p.early?"":new Date().toISOString().slice(0,10)))}" ${p.early&&!p.visited?"disabled":""}>
 </div>
      <div id="fToWrap"><label>Bis</label><input id="fVisTo" type="date" value="${esc(p.visitedTo||"")}"></div></div>
-     <label style="display:flex;gap:6px;align-items:center;font-size:14px;color:var(--ink);margin-top:6px;cursor:pointer"><input type="checkbox" id="fEarly" style="width:auto;margin:0" ${p.early&&!p.visited?"checked":""}> früher (Datum unbekannt)</label><div class="muted" id="fNights" style="margin-top:4px"></div></div>
+     <label style="display:flex;gap:6px;align-items:center;font-size:14px;color:var(--ink);margin-top:6px;cursor:pointer"><input type="checkbox" id="fEarly" style="width:auto;margin:0" ${p.early&&!p.visited?"checked":""}> früher (Datum unbekannt)</label><div class="muted" id="fNights" style="margin-top:4px"></div>
+     <label>Weitere Besuche</label><div id="fVisMore"></div><div class="actions" style="margin-top:4px"><button type="button" class="btn sec" id="fVisAdd">＋ Besuch hinzufügen</button><button type="button" class="btn sec" id="fVisAddE">＋ früheren Besuch ohne Datum</button></div></div>
    <div class="row"><div><label>Reise</label><select id="fTrip">${tripsSorted().map(t=>`<option value="${t.id}" ${(p.trip||curTrip)===t.id?"selected":""}>${esc(t.name)}</option>`).join("")}<option value="">– keine Reise –</option></select></div>
    <div style="display:none"><label>Abschnitt</label><select id="fSection">${secOpts(p.trip||curTrip,p.section)}</select></div></div>
    <input id="fSectionNew" placeholder="Name des neuen Abschnitts" style="display:none;margin-top:6px">
@@ -1983,8 +1994,15 @@ async function editPoint(p,isNew=false){await loadGeo();
   $("#fEarly").onchange=e=>{const v=$("#fVisited");v.disabled=e.target.checked;if(e.target.checked)v.value="";else if(!v.value)v.value=new Date().toISOString().slice(0,10);$("#fToWrap").style.visibility=e.target.checked?"hidden":"";};
   if($("#fEarly").checked)$("#fToWrap").style.visibility="hidden";
   visHand($("#fVisTo"));
+  /* weitere Besuche: Zeilen mit Von / Bis / ✕ – Datum leer = früher */
+  const vmRow=v=>v.early?`<div class="row vmrow" data-early="1" style="align-items:center;margin-bottom:4px"><div style="font-size:15px;padding:10px 4px">früher (Datum unbekannt)</div><button type="button" class="btn sec vmX" style="flex:none;padding:9px 12px">✕</button></div>`:`<div class="row vmrow" style="align-items:end;margin-bottom:4px"><div><input type="date" class="vmD" value="${esc(v.d||"")}"></div><div class="vmTo" style="${STAY.includes($("#fCat").value)?"":"visibility:hidden"}"><input type="date" class="vmT" value="${esc(v.to||"")}"></div><button type="button" class="btn sec vmX" style="flex:none;padding:9px 12px">✕</button></div>`;
+  $("#fVisMore").innerHTML=(p.visits||[]).map(vmRow).join("")+`<div class="muted" style="font-size:12.5px">Der neuste Besuch wird beim Speichern automatisch oben eingetragen.</div>`;
+  const vmBind=()=>{$("#fVisMore").querySelectorAll(".vmrow").forEach(r=>{r.querySelector(".vmX").onclick=()=>r.remove();if(r.dataset.early)return;const d=r.querySelector(".vmD"),t=r.querySelector(".vmT");if(t.dataset.hand!==undefined)return;visHand(t);
+    const a=()=>{if(STAY.includes($("#fCat").value))visAutoTo(d,t);};d.addEventListener("change",a);d.addEventListener("input",a);});};vmBind();
+  $("#fVisAddE").onclick=()=>{$("#fVisMore").insertAdjacentHTML("beforeend",vmRow({early:true}));vmBind();};
+  $("#fVisAdd").onclick=()=>{const m=$("#fVisMore");m.insertAdjacentHTML("afterbegin",vmRow({}));vmBind();m.querySelector(".vmD").focus();};
   const vAuto=()=>{if(STAY.includes($("#fCat").value))visAutoTo($("#fVisited"),$("#fVisTo"));updStay();};
-  $("#fVisited").addEventListener("change",vAuto);$("#fVisited").addEventListener("input",vAuto);$("#fVisTo").addEventListener("change",updStay);$("#fCat").addEventListener("change",updStay);updStay();
+  $("#fVisited").addEventListener("change",vAuto);$("#fVisited").addEventListener("input",vAuto);$("#fVisTo").addEventListener("change",updStay);$("#fCat").addEventListener("change",()=>{document.querySelectorAll("#fVisMore .vmTo").forEach(e=>e.style.visibility=STAY.includes($("#fCat").value)?"":"hidden");updStay();});updStay();
   $("#fStory").onchange=e=>{$("#fStoryHint").textContent=e.target.checked?"Wird beim Veröffentlichen geteilt.":"Wird nicht geteilt – der Text bleibt gespeichert.";};
   $("#fTrip").onchange=e=>{$("#fSection").innerHTML=secOpts(e.target.value,"");$("#fSectionNew").style.display="none";};
   $("#fSection").onchange=e=>{$("#fSectionNew").style.display=e.target.value==="__new"?"block":"none";if(e.target.value==="__new")$("#fSectionNew").focus();};
@@ -2018,6 +2036,8 @@ async function editPoint(p,isNew=false){await loadGeo();
     if(p.status==="besucht"&&$("#fEarly").checked){delete p.visited;delete p.visitedTo;p.early=true;}
     else{delete p.early;if(p.status==="besucht")p.visited=$("#fVisited").value||p.visited||new Date().toISOString().slice(0,10);}
     {const t=$("#fVisTo").value;if(p.status==="besucht"&&STAY.includes(p.cat)&&t&&nights(p.visited,t)>0)p.visitedTo=t;else delete p.visitedTo;}
+    if(p.status==="besucht"){const st=STAY.includes(p.cat),more=[...$("#fVisMore").querySelectorAll(".vmrow")].map(r=>r.dataset.early?{d:"",early:true}:{d:r.querySelector(".vmD").value,to:st?r.querySelector(".vmT").value:""}).filter(v=>v.early||v.d);
+      delete p.visits;visSet(p,[...visList(p),...more]);}
     await put("points",p);try{navigator.storage?.persist?.();}catch(e){}
     await loadPoints();toast("Gespeichert");await showDetail(p.id);
     if(isNew){const nr=rteNearList(p.lat,p.lon).filter(r=>!(r.pts||[]).includes(p.id))[0];
@@ -2511,12 +2531,13 @@ async function wizExisting(g){const n=g.near.find(x=>x.p.id===g.tgt);if(!n){g.mo
    ${p.desc?`<div class="desc" style="white-space:pre-line">${esc(p.desc)}</div>`:""}
    ${p.note?`<label>Notiz</label><div class="desc">${esc(p.note)}</div>`:""}
    <label>Schon erfasste Fotos (${(p.photos||[]).length})</label><div class="wzex" id="wzExPh">${(p.photos||[]).length?"":`<span class="muted">Noch keine</span>`}</div>
+   ${p.status==="besucht"&&g.done!=="add"&&g.date&&!visList(p).some(v=>v.d===g.date)?`<label style="display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink);margin-top:12px"><input type="checkbox" id="wzVisAdd" style="width:auto;margin:0" checked> Besuch vom ${fmtD(g.date)} eintragen</label>`:""}
    ${p.status!=="besucht"&&g.done!=="add"?`<label style="display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink);margin-top:12px"><input type="checkbox" id="wzVis" style="width:auto;margin:0" checked> Als besucht markieren${g.date?" ("+fmtD(g.date)+")":""}</label>`:""}
    ${g.near.length>1?`<label>Andere Punkte in der Nähe</label>${g.near.filter(x=>x.p.id!==p.id).map(x=>`<button class="alink" data-tgt="${x.p.id}" style="display:block;margin:4px 0">${esc(ptTitle(x.p))} (${Math.round(x.d*1000)} m)</button>`).join("")}`:""}
    ${g.done==="add"?"":`<div style="margin-top:14px"><button class="btn sec" id="wzNew">＋ Stattdessen neuen Punkt erfassen</button></div>`}`;
   $("#wzF").querySelectorAll("[data-tgt]").forEach(b=>b.onclick=()=>{g.tgt=b.dataset.tgt;wizForm();});
   const nb=$("#wzNew");if(nb)nb.onclick=()=>{g.mode="new";g.pick="";wizNear();};
-  wz.rd=()=>{const v=$("#wzVis");g.markVis=v?v.checked:false;};const v=$("#wzVis");if(v)v.onchange=wz.rd;wz.rd();
+  wz.rd=()=>{const v=$("#wzVis"),a=$("#wzVisAdd");g.markVis=v?v.checked:false;g.addVis=a?a.checked:false;};const v=$("#wzVis");if(v)v.onchange=wz.rd;const va=$("#wzVisAdd");if(va)va.onchange=wz.rd;wz.rd();
   const box=$("#wzExPh");for(const [gi,id] of (p.photos||[]).slice(0,12).entries()){const u=await photoURL(id);if(u&&box&&wz&&wz.groups[wz.i]===g)box.insertAdjacentHTML("beforeend",`<img src="${u}" data-gal="${p.photos.join(",")}" data-gi="${gi}" style="cursor:zoom-in">`);}
   if((p.photos||[]).length>12&&box)box.insertAdjacentHTML("beforeend",`<span class="muted">+${p.photos.length-12}</span>`);}
 function wizForm(){const g=wz.groups[wz.i];const N=wz.groups.length;
@@ -2567,6 +2588,7 @@ async function wizSave(){const g=wz.groups[wz.i];wz.rd();const f=g.form;
     try{if(!p)throw new Error("Punkt nicht gefunden");p.photos=p.photos||[];
       for(const it of sel){const b=await resize(it.src);const id=uid();await put("photos",{id,blob:b});p.photos.push(id);}
       if(g.markVis&&p.status!=="besucht"){p.status="besucht";if(!p.visited&&g.date){p.visited=g.date;delete p.early;}}
+      else if(g.addVis&&p.status==="besucht"&&g.date)visSet(p,[...visList(p),{d:g.date}]);
       p.updated=Date.now();await put("points",p);g.done="add";wz.added=(wz.added||0)+sel.length;toast(`${sel.length} Foto${sel.length>1?"s":""} an «${ptTitle(p)}» angehängt`,2500);}
     catch(e){toast("Anhängen fehlgeschlagen: "+e.message,5000);}
     $("#wzOk").disabled=false;wizNext();return;}
@@ -3534,7 +3556,7 @@ function admRow(p){const c=CATS[p.cat]||CATS.other,t=tripOf(p.trip),secs=t?t.sec
    <td>${RATE[p.cat]?`<span class="astars">${[1,2,3,4,5].map(i=>`<button data-star="${i}" class="${(p.stars||0)>=i?"on":""}">★</button>`).join("")}</span>`:`<span class="muted">–</span>`}</td>
    <td class="ack"><input type="checkbox" data-e="story" ${p.story?"checked":""} title="Storypoint (Familienseite)"></td>
    <td class="aph"><div>${np?`<img data-ph="${p.photos[0]}" alt=""><span>${np}</span>`:`<span class="muted">–</span>`}</div></td>
-   <td class="atxt adate" title="${esc(visTxt(p))}">${!p.visited&&p.early&&p.status==="besucht"?"früher":p.visited?fmtD(p.visited)+(p.visitedTo&&STAY.includes(p.cat)?`<small>bis ${fmtD(p.visitedTo)}</small>`:""):""}</td><td class="atxt adate">${fmtD(p.created)}</td><td class="atxt adate">${fmtDT(p.updated)}</td>
+   <td class="atxt adate" title="${esc(visTxt(p))}">${(p.visits||[]).length&&p.status==="besucht"?`<small style="float:right;color:#5e8257;font-weight:700">${p.visits.length+1}×</small>`:""}${!p.visited&&p.early&&p.status==="besucht"?"früher":p.visited?fmtD(p.visited)+(p.visitedTo&&STAY.includes(p.cat)?`<small>bis ${fmtD(p.visitedTo)}</small>`:""):""}</td><td class="atxt adate">${fmtD(p.created)}</td><td class="atxt adate">${fmtDT(p.updated)}</td>
    <td class="aact"><button data-act="map" title="Auf der Karte zeigen">${mi("pin",17)}</button><button data-act="edit" title="Alles bearbeiten (Beschreibung, Fotos, Bewertung …)">${mi("edit",17)}</button></td></tr>`;}
 let admRT=0;
 function admRender(soft){if(!ADM)return;clearTimeout(admRT);admRT=setTimeout(()=>admRender2(soft),soft?150:0);}
