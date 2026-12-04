@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Sicherheitsregeln: Code nur von hier (Fingerabdruck), cdnjs und unpkg (mit Prüfsumme). Fingerabdruck setzt /home/claude/tools/csp.py -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-j+cNi6OV+EP86NTwIOorfJvQsD/YKgLuZpCk9Ur0A58=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-fNop4qk7RDrRklImy8pKOvU3WL3QdGUYeHG2L180MZg=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#92b78c">
 <title>IbexMap</title>
@@ -308,6 +308,8 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .placebar .actions{margin-top:6px;flex-wrap:nowrap}
 .rteend{width:24px;height:24px;border-radius:50%;color:#fff;font:700 13px/20px system-ui,sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);display:inline-block;flex:none}
 .rpin{width:26px;height:26px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.rwp{display:flex;align-items:center;gap:3px;white-space:nowrap}.rwp i{display:block;flex:none;width:10px;height:10px;background:#1565c0;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.5)}.rwp span{font:700 10.5px system-ui,sans-serif;color:#0d3c78;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff}
+.rwpb{flex:none;min-width:30px;padding:3px 5px;border-radius:6px;background:#e3edf8;color:#0d3c78;font:700 12px system-ui,sans-serif;text-align:center}
 .rteend.sm{width:18px;height:18px;font-size:10px;line-height:14px}
 .rtenum{position:relative;width:20px;height:20px;border-radius:50%;background:#13200f;color:#fff;font:700 11px/16px system-ui,sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4);display:inline-block;flex:none}.placebar .btn{padding:10px 12px}
 #map.placing .fab,#map.placing .leaflet-control-scale{display:none}
@@ -699,7 +701,7 @@ const ADM=(()=>{try{if(new URLSearchParams(location.search).has("admin")){sessio
   return sessionStorage.getItem("rb_admin")==="1"&&matchMedia("(min-width:900px)").matches;}catch(e){return false;}})();
 if(ADM)document.body.classList.add("adm");
 const GROUP="IbexMap";
-const VERSION="v12.4";
+const VERSION="v13.1";
 /* Startzeit-Messung: Sekunden seit dem Öffnen der App (im Menü › Gerät › Startzeit) */
 const ST_MARKS=[];function stMark(t){if(ST_MARKS.some(m=>m.t===t))return;ST_MARKS.push({t,s:performance.now()/1000});}
 /* Vorschlag Marokko: Sektoren in Reihenfolge der Route. box=[Süd,West,Nord,Ost], erste passende Box gilt */
@@ -4304,6 +4306,7 @@ function drawRoutes(){rteLayer.clearLayers();if(ADM)return;
       L.marker(a,{icon:endIcon("S","#2e7d32",!foc),zIndexOffset:900,title:"Start: "+(r.name||"Strecke")}).addTo(rteLayer).on("click",go);
       L.marker(b,{icon:endIcon("Z","#c62828",!foc),zIndexOffset:900,title:"Ziel: "+(r.name||"Strecke")}).addTo(rteLayer).on("click",go);}
     if(foc){
+      (r.wpts||[]).forEach((q,i)=>L.marker([q.lat,q.lon],{icon:L.divIcon({className:"",iconSize:null,iconAnchor:[5,5],html:`<div class="rwp"><i></i><span>${esc(q.n)}</span></div>`}),zIndexOffset:700}).addTo(rteLayer).on("click",ev=>{L.DomEvent.stopPropagation(ev);rteWptShow(r.id,i);}));
       (r.pts||[]).forEach((id,i)=>{const p=points.find(x=>x.id===id);if(p)L.marker([p.lat,p.lon],{icon:numIcon(i+1),zIndexOffset:1500,interactive:false}).addTo(rteLayer);});}}}
 function rteSetFocus(id){if(rteFocus===id)return;rteFocus=id;drawRoutes();drawPoints();}
 /* ---- Liste ---- */
@@ -4334,14 +4337,23 @@ function showRoute(id){const r=rtes.find(x=>x.id===id);if(!r||r.del)return;rteCl
     <div class="mrow">${mi("route")}<span class="muted">Linie: ${esc(RTE_LINE[r.mode]||"")}</span></div></div>
    ${rt?`<div class="rate">${rt}</div>`:""}
    ${r.note?`<div class="desc">${esc(r.note)}</div>`:""}
+   ${(r.wpts||[]).length?`<label>Roadbook · ${r.wpts.length} Wegpunkte${r.src?` <span class="muted">(${esc(r.src)})</span>`:""}</label><div class="mgrp" id="rtWp">${rteWptKm(r).map((q,i)=>`<div class="mrow" data-wi="${i}" style="cursor:pointer"><span class="rwpb">${esc(q.n.replace(/^[A-Z]{2,4}/,"")||q.n)}</span><span class="mtx"><b>${esc(q.d||q.n)}</b><small>${esc(q.n)} · km ${q.km.toFixed(1)}</small></span><button class="btn sec" data-wadd="${i}" style="flex:none;padding:6px 10px;font-size:13px">＋ Punkt</button></div>`).join("")}</div>`:""}
+   ${r.pdf?`<div class="actions"><button class="btn sec" id="rtPdf">${mi("book",18)} Wegpunkt-Liste (PDF)</button></div>`:""}
    <label>Strecke mit Punkten</label><div class="mgrp">${rows.join("")}</div>
    <div class="actions"><button class="btn" id="rtEd">Bearbeiten</button><button class="btn sec" id="rtGpx">${mi("download",18)} GPX</button><button class="btn sec" id="rtAll">Alle Strecken</button></div>`);
   $("#panel").querySelectorAll("[data-pt]").forEach(b=>b.onclick=()=>{const p=points.find(x=>x.id===b.dataset.pt);if(p)map.setView([p.lat,p.lon],Math.max(map.getZoom(),14));showDetail(b.dataset.pt);});
   $("#rtEd").onclick=()=>routeEdit(r);$("#rtAll").onclick=routesDialog;
+  const pb=$("#rtPdf");if(pb)pb.onclick=()=>rtePdfOpen(r);
+  $("#panel").querySelectorAll("[data-wi]").forEach(el=>el.onclick=e=>{if(e.target.closest("[data-wadd]"))return;const q=r.wpts[+el.dataset.wi];map.setView([q.lat,q.lon],Math.max(map.getZoom(),15));});
+  $("#panel").querySelectorAll("[data-wadd]").forEach(b=>b.onclick=async e=>{e.stopPropagation();const q=r.wpts[+b.dataset.wadd];
+    const cat=/gas|fuel|tank/i.test(q.sym||"")||/tankstelle/i.test(q.d||"")?"fuel":/camp/i.test(q.sym||"")||/camping/i.test(q.d||"")?"camp":"sight";
+    const p=newPoint(q.lat,q.lon,{title:(q.d||q.n).split(",")[0].trim(),cat,desc:`${q.n}: ${q.d||""}`.trim(),source:r.src||"Tourenbuch",trip:r.trip||curTrip||""});
+    await put("points",p);await loadPoints();await rteAddPoint(r,p.id);toast("Als eigener Punkt übernommen",2500);showRoute(r.id);});
   $("#rtGpx").onclick=()=>download(`IbexMap_Strecke_${(r.name||"Strecke").replace(/[^\wäöüÄÖÜ-]+/g,"_")}.gpx`,new Blob([rteGPX(r)],{type:"application/gpx+xml"}));}
 function rteGPX(r){const x=s=>esc(s);
   const w=(r.pts||[]).map(i=>points.find(p=>p.id===i)).filter(Boolean).map(p=>`<wpt lat="${p.lat}" lon="${p.lon}"><name>${x(ptTitle(p))}</name><desc>${x([(CATS[p.cat]||CATS.other).n,rateText(p),p.desc].filter(Boolean).join("\n"))}</desc><type>${GROUP}</type></wpt>`).join("\n");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="IbexMap" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${x(r.name||"Strecke")}</name></metadata>\n${w}\n<trk><name>${x(r.name||"Strecke")}</name><desc>${x(r.note||"")}</desc><trkseg>${r.line.map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}"/>`).join("")}</trkseg></trk>\n</gpx>`;}
+  const w2=(r.wpts||[]).map(q=>`<wpt lat="${q.lat}" lon="${q.lon}"><name>${x(q.n)}</name><desc>${x(q.d||"")}</desc><type>${GROUP}</type></wpt>`).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="IbexMap" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${x(r.name||"Strecke")}</name></metadata>\n${w}${w2?"\n"+w2:""}\n<trk><name>${x(r.name||"Strecke")}</name><desc>${x(r.note||"")}</desc><trkseg>${r.line.map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}"/>`).join("")}</trkseg></trk>\n</gpx>`;}
 /* ---- Neue Strecke ---- */
 function rteNewObj(o){return Object.assign({id:"r"+uid(),name:"",status:"geplant",date:"",trip:curTrip||"",note:"",belag:"",stars:0,rate:{},mode:"punkte",wp:[],line:[],pts:[],created:Date.now(),updated:Date.now()},o);}
 function routeNew(){rteClearTemp();const days=trks.filter(t=>!t.del&&t.pts.length>1).length;
@@ -4349,10 +4361,12 @@ function routeNew(){rteClearTemp();const days=trks.filter(t=>!t.del&&t.pts.lengt
    <div class="mgrp">
     <button class="mrow" id="rnGpx"><span class="mic">${mi("upload",20)}</span><span class="mtx"><b>GPX-Track laden</b><small>Geplant oder von anderen gefahren (Wikiloc, OsmAnd …) – genauer Verlauf. Wegpunkte im GPX werden als Punkte übernommen.</small></span><span class="mchev">${mi("chev",18)}</span></button>
     <button class="mrow" id="rnSpur"><span class="mic">${mi("route",20)}</span><span class="mtx"><b>Aus der Fahrspur</b><small>${days?`Ein Stück aus einem aufgezeichneten Tag ausschneiden (${days} Tage vorhanden)`:"Noch keine Fahrspur aufgezeichnet"}</small></span><span class="mchev">${mi("chev",18)}</span></button>
+    <button class="mrow" id="rnBook"><span class="mic">${mi("book",20)}</span><span class="mtx"><b>Tourenbuch importieren</b><small>Viele Touren auf einmal (z. B. Pistenkuh): Tracks TR-…gpx, Wegpunkte WP-…gpx und PDF-Listen – eine Strecke pro Tour</small></span><span class="mchev">${mi("chev",18)}</span></button>
     <button class="mrow" id="rnPts"><span class="mic">${mi("pin",20)}</span><span class="mtx"><b>Punkte verbinden</b><small>Der Reihe nach auf die Karte oder auf eigene Punkte tippen – gerade Linien, später online an Wege anpassbar</small></span><span class="mchev">${mi("chev",18)}</span></button></div>`);
   $("#rnGpx").onclick=()=>{const i=document.createElement("input");i.type="file";i.accept=".gpx,application/gpx+xml";i.onchange=async()=>{const f=i.files[0];if(f)routeFromGPX(await f.text(),f.name);};i.click();};
   $("#rnSpur").onclick=()=>{if(!days)return toast("Noch keine Fahrspur – Menü › Unterwegs › Fahrspuren",4000);routeSpurDays();};
-  $("#rnPts").onclick=()=>rteDrawStart(null);}
+  $("#rnPts").onclick=()=>rteDrawStart(null);
+  $("#rnBook").onclick=bookImportUI;}
 async function routeFromGPX(text,fname){const doc=new DOMParser().parseFromString(text,"application/xml");
   let l=[...doc.getElementsByTagName("trkpt")];if(!l.length)l=[...doc.getElementsByTagName("rtept")];
   const line=lineThin(l.map(e=>[+e.getAttribute("lat"),+e.getAttribute("lon")]).filter(p=>isFinite(p[0])&&isFinite(p[1])));
@@ -4477,11 +4491,62 @@ function routeEdit(r0,isNew){const r=JSON.parse(JSON.stringify(r0));rteSetFocus(
     rtes=rtes.filter(x=>x.id!==r.id);rtes.push(r);await put("routes",r);autoSyncSoon(30000);syncDotSoon();toast("Strecke gespeichert",2500);showRoute(r.id);};};
   render();}
 /* Abgleich: eine Datei rte_<id>.json pro Strecke auf Google Drive (neuere gewinnt) */
+/* ---- Tourenbuch: Routenpunkte (Roadbook), PDF, Sammel-Import ---- */
+function rteWptKm(r){const l=r.line||[],cum=[0];for(let i=1;i<l.length;i++)cum[i]=cum[i-1]+distKm({lat:l[i-1][0],lon:l[i-1][1]},{lat:l[i][0],lon:l[i][1]});
+  return (r.wpts||[]).map(q=>{const n=lineNear(l,q.lat,q.lon),i=Math.floor(n.pos),f=n.pos-i;const km=l.length>1?(cum[i]||0)+(i+1<l.length?f*(cum[i+1]-cum[i]):0):0;return Object.assign({},q,{km});});}
+function rteWptShow(rid,i){const r=rtes.find(x=>x.id===rid);if(!r)return;if(!isPanelOpen()||!$("#rtWp"))showRoute(rid);
+  const el=$(`#rtWp [data-wi="${i}"]`);if(el){el.scrollIntoView({block:"center",behavior:"smooth"});el.style.background="#fff3c4";setTimeout(()=>{el.style.background="";},1800);}}
+async function rtePdfBlob(r){try{const m=await getOne("meta","rtepdf_"+r.id);if(m&&m.blob)return m.blob;}catch(e){}
+  if(r.pdfDrive&&navigator.onLine){try{const b=await(await gd(`drive/v3/files/${r.pdfDrive}?alt=media`)).blob();await put("meta",{id:"rtepdf_"+r.id,blob:b});return b;}catch(e){}}return null;}
+async function rtePdfOpen(r){const b=await rtePdfBlob(r);if(!b)return toast("PDF ist auf diesem Gerät noch nicht vorhanden – einmal online abgleichen (⟳)",5000);
+  const u=URL.createObjectURL(new Blob([b],{type:"application/pdf"}));const fn=(r.code||r.name||"Wegpunkte")+".pdf";
+  /* PC: im Browser öffnen; Handy (kein eingebauter PDF-Viewer) oder blockiertes Fenster: als Datei öffnen/speichern */
+  let w=null;if(!/Android|iPhone|iPad/i.test(navigator.userAgent))try{w=window.open(u,"_blank");}catch(e){}
+  if(!w){const a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();}
+  setTimeout(()=>URL.revokeObjectURL(u),60000);}
+/* Code aus dem Dateinamen: TR-AAI.gpx, WP-AAI.gpx, WP-Liste-AAI.pdf → AAI */
+const bookCode=n=>{const b=n.replace(/^.*[\/\\]/,"").replace(/\.(gpx|pdf)$/i,"");return b.replace(/^(WP-Liste|WP_Liste|WPListe|Liste|TR|TRK|WP|WPT|RT)[-_ ]+/i,"").trim().toUpperCase();};
+function bookImportUI(){const pc=window.innerWidth>=900&&"webkitdirectory" in document.createElement("input");
+  openPanel(`<h2>${mi("book",22)} Tourenbuch importieren</h2>
+   <p>Alle Dateien des Buchs auf einmal wählen (oder am PC den ganzen Ordner). Die App ordnet sie nach dem Tour-Code im Dateinamen – z. B. <b>TR-AAI.gpx</b>, <b>WP-AAI.gpx</b>, <b>WP-Liste-AAI.pdf</b> → Tour «AAI».</p>
+   <ul class="muted" style="padding-left:18px;margin:6px 0"><li>Track → Linie der Strecke (Status «geplant», ohne Datum)</li><li>Wegpunkte → Roadbook der Strecke (nicht als eigene Punkte; einzelne kannst du übernehmen)</li><li>PDF → hängt an der Strecke, auch offline</li><li>Schon importierte Touren werden aktualisiert; Name, Bewertung und Notizen bleiben.</li></ul>
+   <label>Quelle</label><input id="bkSrc" value="${esc(ls("rb_bookSrc")||"Pistenkuh Tourenbuch")}">
+   <div class="actions"><button class="btn" id="bkFiles">Dateien wählen</button>${pc?`<button class="btn sec" id="bkDir">Ganzen Ordner wählen</button>`:""}</div>`);
+  const pick=dir=>{const src=$("#bkSrc").value.trim()||"Tourenbuch";ls("rb_bookSrc",src);const i=document.createElement("input");i.type="file";i.multiple=true;i.accept=".gpx,.pdf,application/gpx+xml,application/pdf";if(dir)i.webkitdirectory=true;
+    i.onchange=()=>bookImport([...i.files].filter(f=>/\.(gpx|pdf)$/i.test(f.name)),src);i.click();};
+  $("#bkFiles").onclick=()=>pick(false);const d=$("#bkDir");if(d)d.onclick=()=>pick(true);}
+async function bookImport(files,src){if(!files.length)return toast("Keine GPX- oder PDF-Dateien gewählt",3000);
+  const g=new Map();for(const f of files){const c=bookCode(f.name);if(!c)continue;if(!g.has(c))g.set(c,{gpx:[],pdf:null});const e=g.get(c);if(/\.pdf$/i.test(f.name))e.pdf=f;else e.gpx.push(f);}
+  const codes=[...g.keys()].sort();let done=0,nNew=0,nUpd=0,noTrk=[];
+  for(const c of codes){progress("Tourenbuch importieren",done++,codes.length,"Tour "+c);const e=g.get(c);let line=[],wpts=[];
+    for(const f of e.gpx){const doc=new DOMParser().parseFromString(await f.text(),"application/xml");
+      let l=[...doc.getElementsByTagName("trkpt")];if(!l.length)l=[...doc.getElementsByTagName("rtept")];
+      if(l.length>line.length)line=lineThin(l.map(x=>[+x.getAttribute("lat"),+x.getAttribute("lon")]).filter(p=>isFinite(p[0])&&isFinite(p[1])));
+      for(const x of doc.getElementsByTagName("wpt")){const lat=+x.getAttribute("lat"),lon=+x.getAttribute("lon");if(!isFinite(lat)||!isFinite(lon))continue;
+        const t=k=>((x.getElementsByTagName(k)[0]||{}).textContent||"").trim();wpts.push({n:t("name"),d:t("desc")||t("cmt"),sym:t("sym"),lat:+lat.toFixed(6),lon:+lon.toFixed(6)});}}
+    let r=rtes.find(x=>!x.del&&x.code===c&&(x.src||"")===src);
+    if(line.length<2&&!r){noTrk.push(c);continue;}
+    if(r){r=Object.assign({},r);if(line.length>1){r.line=line;r.wp=[line[0],line[line.length-1]];r.mode="gpx";}if(wpts.length)r.wpts=wpts;nUpd++;}
+    else{r=rteNewObj({name:c,code:c,src,mode:"gpx",line,wp:[line[0],line[line.length-1]],wpts,status:"geplant",date:""});nNew++;}
+    /* Roadbook in Fahrtrichtung ordnen (Lage entlang des Tracks) */
+    if(r.wpts&&r.line.length>1)r.wpts.sort((a,b)=>lineNear(r.line,a.lat,a.lon).pos-lineNear(r.line,b.lat,b.lon).pos);
+    if(e.pdf){await put("meta",{id:"rtepdf_"+r.id,blob:e.pdf});r.pdf=true;delete r.pdfDrive;}
+    r.updated=Date.now();rtes=rtes.filter(x=>x.id!==r.id);rtes.push(r);await put("routes",r);}
+  progress("Tourenbuch importieren",codes.length,codes.length,"fertig");drawRoutes();autoSyncSoon(5000);syncDotSoon();
+  openPanel(`<h2>Tourenbuch importiert ✓</h2><p style="font-size:16px">${nNew} neue Touren${nUpd?`, ${nUpd} aktualisiert`:""}.</p>
+   ${noTrk.length?`<div class="wznote">Ohne Track übersprungen: ${esc(noTrk.join(", "))}</div>`:""}
+   <p class="muted">Die Touren heissen vorerst wie ihr Code (z. B. «AAI») – unter Bearbeiten umbenennen, z. B. «AAI Tata – Akka Irhen». Sie erscheinen als geplante Strecken (blau gestrichelt); antippen zeigt das Roadbook.</p>
+   <div class="actions"><button class="btn" id="bkList">Zu den Strecken</button></div>`);$("#bkList").onclick=routesDialog;}
 async function rteSync(files){const rem={};files.forEach(f=>{const m=f.name.match(/^rte_(.+)\.json$/);if(m)rem[m[1]]={id:f.id,upd:+((f.appProperties||{}).upd)||0};});
   for(const [id,x] of Object.entries(rem)){const l=rtes.find(r=>r.id===id);if(l&&(l.updated||0)>=x.upd)continue;
     try{const d=await(await gd(`drive/v3/files/${x.id}?alt=media`)).json();if(!d||!d.id)continue;d.synced=d.updated;rtes=rtes.filter(r=>r.id!==id);rtes.push(d);await put("routes",d);}catch(e){}}
   for(const r of rtes){const x=rem[r.id];if(x&&x.upd>=(r.updated||0))continue;if(x&&(r.synced||0)>=(r.updated||0))continue;
     try{const {synced,...o}=r;await gdUpload(`rte_${r.id}.json`,new Blob([JSON.stringify(o)],{type:"application/json"}),x&&x.id,{upd:String(r.updated||0)});r.synced=r.updated;await put("routes",r);}catch(e){}}
+  /* PDFs der Tourenbücher: hochladen, wenn noch nicht auf Drive; auf anderen Geräten holen */
+  const pdfs={};files.forEach(f=>{const m=f.name.match(/^rtepdf_(.+)\.pdf$/);if(m)pdfs[m[1]]=f.id;});
+  for(const r of rtes.filter(r=>r.pdf&&!r.del)){try{
+    if(!pdfs[r.id]){const m=await getOne("meta","rtepdf_"+r.id);if(m&&m.blob)await gdUpload(`rtepdf_${r.id}.pdf`,m.blob,null,{});}
+    else{if(r.pdfDrive!==pdfs[r.id]){r.pdfDrive=pdfs[r.id];await put("routes",r);}const m=await getOne("meta","rtepdf_"+r.id);if(!m)await rtePdfBlob(r);}}catch(e){}}
   drawRoutes();}
 /* ---------- Fahrmodus ----------
    Grosse Knöpfe für unterwegs: Karte folgt dem Standort, Bildschirm bleibt an, Punkt mit einem Tipp, Foto-Punkt, Fahne, Aufzeichnung. */
