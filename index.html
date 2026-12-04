@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Sicherheitsregeln: Code nur von hier (Fingerabdruck), cdnjs und unpkg (mit Prüfsumme). Fingerabdruck setzt /home/claude/tools/csp.py -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-LPxIMULibVLaSmA9J3MW5EyIiIM6FnpEFY2OjOgzdts=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-IGCeDI0l3UYXf1w0kM0mN/GYAOvAJMQAJOs8o/V7H3E=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#92b78c">
 <title>IbexMap</title>
@@ -33,6 +33,8 @@ body.drive #wptCard{bottom:150px}
 #wptCard .wcs{font-size:13.5px;color:#5d6b5a;margin:4px 0 8px}#wptCard .wcb{display:flex;gap:6px}#wptCard .wcb .btn{padding:7px 12px}
 .rtelbl{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:3px;white-space:nowrap;font:800 12px system-ui,sans-serif;color:#1b4d1e;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 4px #fff;pointer-events:none}
 #map.wcard .leaflet-control-scale{display:none}
+.rwpsel{width:34px;height:34px;border-radius:50%;border:4px solid #ef6c00;box-shadow:0 0 0 3px rgba(255,255,255,.85),0 0 10px rgba(239,108,0,.6);box-sizing:border-box;animation:rwpp 1.4s ease-out infinite}
+@keyframes rwpp{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.25);opacity:.55}}
 #rteChip{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:690;display:none;gap:6px;align-items:center;background:#fff;border-radius:22px;padding:4px;box-shadow:0 2px 10px rgba(0,0,0,.25);max-width:calc(100% - 140px)}
 #rteChip button{border:0;background:none;font:600 14px system-ui,sans-serif;color:#13200f;cursor:pointer;padding:7px 10px;border-radius:18px;display:flex;gap:6px;align-items:center;white-space:nowrap}#rteChip .rcn{overflow:hidden}#rteChip .rcn span{color:#5d6b5a;font-weight:500}#rteChip #rcNav{background:#13200f;color:#fff}
 #navBox{position:absolute;top:10px;left:70px;right:70px;z-index:695;display:none;background:rgba(19,32,15,.94);color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 3px 14px rgba(0,0,0,.35);font-family:system-ui,sans-serif}
@@ -712,7 +714,7 @@ const ADM=(()=>{try{if(new URLSearchParams(location.search).has("admin")){sessio
   return sessionStorage.getItem("rb_admin")==="1"&&matchMedia("(min-width:900px)").matches;}catch(e){return false;}})();
 if(ADM)document.body.classList.add("adm");
 const GROUP="IbexMap";
-const VERSION="v13.4";
+const VERSION="v13.5";
 /* Startzeit-Messung: Sekunden seit dem Öffnen der App (im Menü › Gerät › Startzeit) */
 const ST_MARKS=[];function stMark(t){if(ST_MARKS.some(m=>m.t===t))return;ST_MARKS.push({t,s:performance.now()/1000});}
 /* Vorschlag Marokko: Sektoren in Reihenfolge der Route. box=[Süd,West,Nord,Ost], erste passende Box gilt */
@@ -4314,6 +4316,19 @@ const rteZk=z=>[trkTol(z),z>=7,z>=9,z>=10].join("|");
 const rteSimpC=new Map();
 function rteLineZ(r,tol){if(!tol)return r.line;const k=r.id+"|"+tol+"|"+r.line.length+"|"+(r.updated||0);let l=rteSimpC.get(k);if(!l){l=simplifyLL(r.line,tol);rteSimpC.set(k,l);}return l;}
 map.on("zoomend",()=>{if(rteZk(map.getZoom())!==rteZKey)drawRoutes();});
+/* Tour antippen: eigene Trefferprüfung beim Kartenklick (mehrere Canvas-Ebenen liegen übereinander – POI, Oberfläche –,
+   darum nicht auf die Canvas-Klicks verlassen). Tippbereich: Handy 18 px, PC 9 px neben der Linie. */
+map.on("click",e=>{const t=e.originalEvent&&e.originalEvent.target;if(t&&t.closest&&t.closest("#wptCard,#rteChip,#navBox,#driveBar"))return;rteClickAt(e.latlng.lat,e.latlng.lng,map.getZoom());});
+function rteClickAt(lat,lon,z){if(rteDraw||ADM||!rtes.length)return;
+  const mpp=40075016*Math.cos(lat*Math.PI/180)/(256*Math.pow(2,z)),tol=(matchMedia("(pointer:coarse)").matches?18:9)*mpp;
+  const show=ls("rb_rteshow")!=="0";let best=null,bd=tol;
+  for(const r of rteAlive()){const foc=rteFocus===r.id;if(rteFocus&&!foc)continue;if(!foc&&(!show||(mapTrip.length&&r.trip&&!mapTrip.includes(r.trip))))continue;
+    const ln=foc?r.line:rteLineZ(r,trkTol(z));
+    /* schnelle Vorprüfung über das Rechteck der Linie */
+    let mnA=90,mxA=-90,mnO=180,mxO=-180;for(const p of ln){if(p[0]<mnA)mnA=p[0];if(p[0]>mxA)mxA=p[0];if(p[1]<mnO)mnO=p[1];if(p[1]>mxO)mxO=p[1];}
+    const pad=tol/111000*1.5;if(lat<mnA-pad||lat>mxA+pad||lon<mnO-pad/Math.cos(lat*Math.PI/180)||lon>mxO+pad/Math.cos(lat*Math.PI/180))continue;
+    const d=lineNear(ln,lat,lon).m;if(d<bd){bd=d;best=r;}}
+  if(best&&!(rteFocus===best.id&&isPanelOpen()))showRoute(best.id);return best;}
 function drawRoutes(){rteLayer.clearLayers();if(ADM)return;
   const z=map.getZoom(),tol=trkTol(z);rteZKey=rteZk(z);
   const show=ls("rb_rteshow")!=="0";
@@ -4321,7 +4336,7 @@ function drawRoutes(){rteLayer.clearLayers();if(ADM)return;
     const plan=r.status!=="gefahren",col=plan?"#1565c0":"#6a1b9a";
     const ln=foc?r.line:rteLineZ(r,tol);
     if(foc||z>=10)L.polyline(ln,{color:"#fff",weight:foc?9:7,opacity:.8,interactive:false,renderer:rteCanvas}).addTo(rteLayer);
-    L.polyline(ln,{color:col,weight:foc?5:3.5,opacity:.95,dashArray:plan?"9 7":null,renderer:rteCanvas}).addTo(rteLayer).on("click",ev=>{L.DomEvent.stopPropagation(ev);if(rteDraw)return;showRoute(r.id);});
+    L.polyline(ln,{color:col,weight:foc?5:3.5,opacity:.95,dashArray:plan?"9 7":null,renderer:rteCanvas,interactive:false}).addTo(rteLayer);
     /* Start (S) und Ziel (Z) immer zeigen – klein, gross wenn die Strecke gewählt ist; antippen öffnet die Strecke */
     if(foc||z>=7){const a=r.line[0],b=r.line[r.line.length-1],go=ev=>{L.DomEvent.stopPropagation(ev);if(!rteDraw)showRoute(r.id);};
       const lb=r.code||(r.name&&r.name.length<=14?r.name:"");
@@ -4524,15 +4539,19 @@ function rteWptShow(rid,i){const r=rtes.find(x=>x.id===rid);if(!r)return;
   c.innerHTML=`<div class="wch"><span class="rwpb">${esc(q.n.replace(/^[A-Z]{2,4}/,"")||q.n)}</span><b>${esc(q.d||q.n)}</b><button class="wcx" id="wcX" aria-label="Schliessen">✕</button></div>
    <div class="wcs">${esc(q.n)} · km ${q.km.toFixed(1)} von ${lineKm(r.line).toFixed(1)}${W[i+1]?` · nächster: ${esc(W[i+1].d||W[i+1].n)} (+${(W[i+1].km-q.km).toFixed(1)} km)`:""}</div>
    <div class="wcb">${i>0?`<button class="btn sec" id="wcP">‹</button>`:""}${W[i+1]?`<button class="btn sec" id="wcN">›</button>`:""}<button class="btn sec" id="wcAdd">＋ Als Punkt</button></div>`;
-  c.style.display="block";c.dataset.r=rid;$("#map").classList.add("wcard");
+  c.style.display="block";c.dataset.r=rid;$("#map").classList.add("wcard");wcT=Date.now();
+  /* gewählten Wegpunkt auf der Karte markieren (oranger Ring) */
+  wptSel.clearLayers();L.marker([q.lat,q.lon],{icon:L.divIcon({className:"",iconSize:[34,34],iconAnchor:[17,17],html:'<div class="rwpsel"></div>'}),interactive:false,zIndexOffset:2500}).addTo(wptSel);
   $("#wcX").onclick=wptCardHide;
   const pv=$("#wcP");if(pv)pv.onclick=()=>{rteWptShow(rid,i-1);map.panTo([W[i-1].lat,W[i-1].lon]);};
   const nx=$("#wcN");if(nx)nx.onclick=()=>{rteWptShow(rid,i+1);map.panTo([W[i+1].lat,W[i+1].lon]);};
   $("#wcAdd").onclick=async()=>{const cat=/gas|fuel|tank/i.test(q.sym||"")||/tankstelle/i.test(q.d||"")?"fuel":/camp/i.test(q.sym||"")||/camping/i.test(q.d||"")?"camp":"sight";
     const p=newPoint(q.lat,q.lon,{title:(q.d||q.n).split(",")[0].trim(),cat,desc:`${q.n}: ${q.d||""}`.trim(),source:r.src||"Tourenbuch",trip:r.trip||curTrip||""});
     await put("points",p);await loadPoints();await rteAddPoint(r,p.id);wptCardHide();toast("Als eigener Punkt übernommen",2500);};}
-function wptCardHide(){const c=$("#wptCard");if(c)c.style.display="none";$("#map").classList.remove("wcard");}
-map.on("click",()=>wptCardHide());
+let wcT=0;const wptSel=L.layerGroup().addTo(map);
+function wptCardHide(){const c=$("#wptCard");if(c)c.style.display="none";$("#map").classList.remove("wcard");wptSel.clearLayers();}
+/* Tipp auf die Karte schliesst die Info-Karte – nicht aber Klicks, die aus der Karte selbst kommen (‹ › beim Blättern) */
+map.on("click",e=>{const t=e.originalEvent&&e.originalEvent.target;if(t&&t.closest&&t.closest("#wptCard"))return;if(Date.now()-wcT<600)return;wptCardHide();});
 async function rtePdfBlob(r){try{const m=await getOne("meta","rtepdf_"+r.id);if(m&&m.blob)return m.blob;}catch(e){}
   if(r.pdfDrive&&navigator.onLine){try{const b=await(await gd(`drive/v3/files/${r.pdfDrive}?alt=media`)).blob();await put("meta",{id:"rtepdf_"+r.id,blob:b});return b;}catch(e){}}return null;}
 async function rtePdfOpen(r){const b=await rtePdfBlob(r);if(!b)return toast("PDF ist auf diesem Gerät noch nicht vorhanden – einmal online abgleichen (⟳)",5000);

@@ -1,4 +1,4 @@
-IbexMap – v13.4 (privates Projekt)
+IbexMap – v13.5 (privates Projekt)
 ==========================================
 
 Inhalt des Ordners
@@ -376,6 +376,12 @@ NEU IN v6.8
 NEU IN v7.1
 - Vektorkarte erstellen per Doppelklick: Offline-Daten › Land › «Karte erstellen (PC)» › «Startdatei herunterladen». Die Datei <Land>_laden.bat holt das Programm pmtiles, sucht die neueste Weltkarte von Protomaps und schneidet das Land heraus (Ordner IbexMap-Karten im Benutzerordner); danach in IbexMap «Datei laden». Kein cmd, kein Befehl, kein Datum mehr. Der Befehl von Hand bleibt unter «Von Hand (für Fortgeschrittene)».
 - Geprüft: Ganz in der App geht es nicht – der Protomaps-Server sperrt den Zugriff aus dem Browser (CORS).
+
+NEU IN v13.5
+  - Wegpunkt-Info-Karte: Blättern mit ‹ › schliesst sie nicht mehr; der gewählte Wegpunkt ist auf der Karte mit einem
+    orangen Ring markiert, die Karte folgt.
+  - Touren antippen funktioniert wieder (Handy und PC): eigene Trefferprüfung beim Tipp auf die Karte statt Canvas-Klick –
+    die Tour-Ebene lag unter den Ebenen für POI/Oberfläche und bekam die Klicks nicht.
 
 NEU IN v13.4
   - Touren lassen sich leichter antippen: grösserer Tippbereich neben der Linie (Handy 16 px, PC 8 px).
