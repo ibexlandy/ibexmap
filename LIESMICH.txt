@@ -1,4 +1,4 @@
-IbexMap – v13.2 (privates Projekt)
+IbexMap – v13.3 (privates Projekt)
 ==========================================
 
 Inhalt des Ordners
@@ -376,6 +376,13 @@ NEU IN v6.8
 NEU IN v7.1
 - Vektorkarte erstellen per Doppelklick: Offline-Daten › Land › «Karte erstellen (PC)» › «Startdatei herunterladen». Die Datei <Land>_laden.bat holt das Programm pmtiles, sucht die neueste Weltkarte von Protomaps und schneidet das Land heraus (Ordner IbexMap-Karten im Benutzerordner); danach in IbexMap «Datei laden». Kein cmd, kein Befehl, kein Datum mehr. Der Befehl von Hand bleibt unter «Von Hand (für Fortgeschrittene)».
 - Geprüft: Ganz in der App geht es nicht – der Protomaps-Server sperrt den Zugriff aus dem Browser (CORS).
+
+NEU IN v13.3
+  - Tempo mit vielen Touren: Linien auf Canvas statt SVG und je Zoom vereinfacht; S mit Code ab Zoom 7, Z ab Zoom 9,
+    weisser Rand ab Zoom 10 (gewählte Tour immer vollständig).
+  - Start jeder Tour zeigt den Tour-Code (z. B. «S AKN»), bei eigenen Strecken einen kurzen Namen.
+  - Wegpunkt einer Tour auf der Karte antippen: kleine Info-Karte (Anweisung, km, nächster Wegpunkt, ‹ ›, «＋ Als Punkt»);
+    ✕ oder Tipp auf die Karte schliesst sie.
 
 NEU IN v13.2
   - Gewählte Tour bleibt beim Schliessen des Panels sichtbar (Leiste oben: Name · ▶ Fahren · ✕) – frei zoomen und verschieben.
