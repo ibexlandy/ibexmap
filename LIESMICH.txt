@@ -1,4 +1,4 @@
-IbexMap – v14.1 (privates Projekt)
+IbexMap – v14.2 (privates Projekt)
 ==========================================
 
 Inhalt des Ordners
@@ -376,6 +376,14 @@ NEU IN v6.8
 NEU IN v7.1
 - Vektorkarte erstellen per Doppelklick: Offline-Daten › Land › «Karte erstellen (PC)» › «Startdatei herunterladen». Die Datei <Land>_laden.bat holt das Programm pmtiles, sucht die neueste Weltkarte von Protomaps und schneidet das Land heraus (Ordner IbexMap-Karten im Benutzerordner); danach in IbexMap «Datei laden». Kein cmd, kein Befehl, kein Datum mehr. Der Befehl von Hand bleibt unter «Von Hand (für Fortgeschrittene)».
 - Geprüft: Ganz in der App geht es nicht – der Protomaps-Server sperrt den Zugriff aus dem Browser (CORS).
+
+NEU IN v14.2
+  - WOMO-Plätze mit kräftig blauem Ring, Pistenkuh-Touren (S/Z, Roadbook-Wegpunkte) mit lila Ring – klar unterscheidbar
+    vom POI-Overlay und von eigenen Punkten.
+  - WOMO: ausführliche Beschreibungen in eigenen Worten; Buchseiten-Fotos am Platz («Buchseite», ‹ › blättern, ＋ Zoom
+    oder Doppeltipp), lokal gespeichert und über Google Drive auf die anderen Geräte.
+  - Kartenfilter › Reiseführer: alle Führer, aus, einzelne Führer oder einzelne Touren (z. B. «WOMO Tour 1»);
+    Tourenbücher (Pistenkuh-Strecken) ein-/ausblenden.
 
 NEU IN v14.1
   - Reiseführer importieren: eine Maske für Pistenkuh (Tourenbuch → Strecken) und WOMO (.kmz/.gpx → eigene Ebene

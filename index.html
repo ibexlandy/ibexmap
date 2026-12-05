@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Sicherheitsregeln: Code nur von hier (Fingerabdruck), cdnjs und unpkg (mit Prüfsumme). Fingerabdruck setzt /home/claude/tools/csp.py -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-aYK0mlnTpYVT8uXVQSUXc8t4ebtyejAFDcToskBpeKU=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-xBXebcYKyuPmM/ybRjbT1VOkdnchU8PtpD7SPlYU4H8=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#92b78c">
 <title>IbexMap</title>
@@ -322,7 +322,8 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .placebar .actions{margin-top:6px;flex-wrap:nowrap}
 .rteend{width:24px;height:24px;border-radius:50%;color:#fff;font:700 13px/20px system-ui,sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);display:inline-block;flex:none}
 .rpin{width:26px;height:26px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
-.rwp{display:flex;align-items:center;gap:3px;white-space:nowrap}.rwp i{display:block;flex:none;width:10px;height:10px;background:#1565c0;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.5)}.rwp span{font:700 10.5px system-ui,sans-serif;color:#0d3c78;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff}
+.rwp{display:flex;align-items:center;gap:3px;white-space:nowrap}.rteend.pk{box-shadow:0 0 0 3px #8e24aa,0 1px 5px rgba(0,0,0,.45)}.rwp.pk i{box-shadow:0 0 0 2.5px #8e24aa,0 1px 3px rgba(0,0,0,.5)}
+.rwp i{display:block;flex:none;width:10px;height:10px;background:#1565c0;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.5)}.rwp span{font:700 10.5px system-ui,sans-serif;color:#0d3c78;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff}
 .rwpb{flex:none;min-width:30px;padding:3px 5px;border-radius:6px;background:#e3edf8;color:#0d3c78;font:700 12px system-ui,sans-serif;text-align:center}
 .rteend.sm{width:18px;height:18px;font-size:10px;line-height:14px}
 .rtenum{position:relative;width:20px;height:20px;border-radius:50%;background:#13200f;color:#fff;font:700 11px/16px system-ui,sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4);display:inline-block;flex:none}.placebar .btn{padding:10px 12px}
@@ -715,7 +716,7 @@ const ADM=(()=>{try{if(new URLSearchParams(location.search).has("admin")){sessio
   return sessionStorage.getItem("rb_admin")==="1"&&matchMedia("(min-width:900px)").matches;}catch(e){return false;}})();
 if(ADM)document.body.classList.add("adm");
 const GROUP="IbexMap";
-const VERSION="v14.1";
+const VERSION="v14.2";
 /* Startzeit-Messung: Sekunden seit dem Öffnen der App (im Menü › Gerät › Startzeit) */
 const ST_MARKS=[];function stMark(t){if(ST_MARKS.some(m=>m.t===t))return;ST_MARKS.push({t,s:performance.now()/1000});}
 /* Vorschlag Marokko: Sektoren in Reihenfolge der Route. box=[Süd,West,Nord,Ost], erste passende Box gilt */
@@ -1872,6 +1873,7 @@ function showMapFilter(){
   openPanel(`<h2>Auf der Karte anzeigen</h2>
     <h3>Reise <span class="muted" style="font-weight:400">· mehrere wählbar</span></h3><div class="chips"><button class="chip ${!mapTrip.length?"on":""}" data-mt="">Alle Reisen${trips.some(t=>t.hidden)?" (ohne ausgeblendete)":""}</button>${tripsSorted().map(t=>`<button class="chip ${mapTrip.includes(t.id)?"on":""}" data-mt="${t.id}">${esc(t.name)}${t.hidden?" "+hidI:""} (${points.filter(p=>p.trip===t.id).length})</button>`).join("")}</div>
     <h3>Land <span class="muted" style="font-weight:400">· mehrere wählbar</span></h3><div class="chips"><button class="chip ${!mapCountry.length?"on":""}" data-mc="">Alle Länder</button>${cList.map(c=>`<button class="chip ${mapCountry.includes(c)?"on":""}" data-mc="${c}">${esc(countryName(c))} (${points.filter(p=>p.country===c&&(!mapTrip.length||mapTrip.includes(p.trip))).length})</button>`).join("")}</div>
+    ${gdeFilterHtml()}
     <h3>Eigene Punkte</h3>
     <div class="chips">${Object.entries(CATS).map(([k,v])=>`<button class="chip ${hiddenCats.includes(k)?"":"on"}" data-k="${k}">${icoBadge(k,v.c,20)}${v.n} (${cnt(k)})</button>`).join("")}</div>
     <div class="chips"><button class="chip ${clusterOn?"on":""}" id="mfClu">◉ Nahe Punkte gruppieren (bis Zoom ${CLUSTER_MAXZOOM-1})</button></div>
@@ -1904,6 +1906,11 @@ function showMapFilter(){
   const tg=(A,v)=>{if(!v)return [];return A.includes(v)?A.filter(x=>x!==v):[...A,v];};const keep=()=>{const sc=$("#panel").scrollTop;showMapFilter();$("#panel").scrollTop=sc;};
   $("#panel").querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>{mapTrip=tg(mapTrip,b.dataset.mt);saveMapScope();drawPoints();keep();});
   $("#panel").querySelectorAll("[data-mc]").forEach(b=>b.onclick=()=>{mapCountry=tg(mapCountry,b.dataset.mc);saveMapScope();drawPoints();keep();});
+  $("#panel").querySelectorAll("[data-gf]").forEach(b=>b.onclick=()=>{const v=b.dataset.gf;
+    if(v==="off"){ls("rb_gdeshow","0");}else if(v==="all"){ls("rb_gdeshow","1");gdeFltSet([]);}else if(v==="rte"){ls("rb_rteshow",ls("rb_rteshow")==="0"?"1":"0");drawRoutes();}
+    else{ls("rb_gdeshow","1");const f=gdeFlt();gdeFltSet(f.includes(v)?f.filter(x=>x!==v):[...f,v]);
+      const [gid,t]=v.split("|"),g=gdes.find(x=>x.id===gid);if(g&&gdeFlt().includes(v)&&map.getZoom()<7){const L0=(g.items||[]).filter(q=>!t||q.tour==+t);if(L0.length)try{map.fitBounds(L0.map(q=>[q.lat,q.lon]),{padding:[30,30],maxZoom:9});}catch(e){}}}
+    drawGuides();keep();});
   $("#mfClu").onclick=()=>{clusterOn=!clusterOn;try{localStorage.setItem("rb_cluster",clusterOn?"1":"0");}catch(e){}drawPoints();showMapFilter();};
   $("#panel").querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{const k=b.dataset.st;hiddenStat=hiddenStat.includes(k)?hiddenStat.filter(x=>x!==k):[...hiddenStat,k];
     try{localStorage.setItem("rb_hidstat",JSON.stringify(hiddenStat));}catch(e){}drawPoints();showMapFilter();});
@@ -4313,7 +4320,7 @@ function rteAddDialog(pid){const p=points.find(x=>x.id===pid);if(!p)return;
 /* Linie vereinfachen: Punkte näher als 8 m am Vorgänger weglassen (GPX-Tracks haben oft zehntausende Punkte) */
 function lineThin(l){if(l.length<3)return l;const o=[l[0]];for(let i=1;i<l.length-1;i++){const a=o[o.length-1];if(distKm({lat:a[0],lon:a[1]},{lat:l[i][0],lon:l[i][1]})>=.008)o.push(l[i]);}o.push(l[l.length-1]);
   return o.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)]);}
-const endIcon=(t,c,sm)=>L.divIcon({className:"",iconSize:sm?[18,18]:[24,24],iconAnchor:sm?[9,9]:[12,12],html:`<div class="rteend${sm?" sm":""}" style="background:${c}">${t}</div>`});
+const endIcon=(t,c,sm,pk)=>L.divIcon({className:"",iconSize:sm?[18,18]:[24,24],iconAnchor:sm?[9,9]:[12,12],html:`<div class="rteend${sm?" sm":""}${pk?" pk":""}" style="background:${c}">${t}</div>`});
 const numIcon=n=>L.divIcon({className:"",iconSize:[20,20],iconAnchor:[-4,26],html:`<div class="rtenum">${n}</div>`});
 /* Tempo bei vielen Touren: Linien auf Canvas statt SVG, je Zoom vereinfacht; S/Z-Marken erst ab Zoom 7 bzw. 9,
    weisser Rand erst ab Zoom 10 – neu gezeichnet nur, wenn sich die Zoom-Stufe dafür ändert */
@@ -4347,10 +4354,10 @@ function drawRoutes(){rteLayer.clearLayers();if(ADM)return;
     /* Start (S) und Ziel (Z) immer zeigen – klein, gross wenn die Strecke gewählt ist; antippen öffnet die Strecke */
     if(foc||z>=7){const a=r.line[0],b=r.line[r.line.length-1],go=ev=>{L.DomEvent.stopPropagation(ev);if(!rteDraw)showRoute(r.id);};
       const lb=r.code||(r.name&&r.name.length<=14?r.name:"");
-      L.marker(a,{icon:lb?L.divIcon({className:"",iconSize:foc?[24,24]:[18,18],iconAnchor:foc?[12,12]:[9,9],html:`<div class="rteend${foc?"":" sm"}" style="background:#2e7d32">S</div><span class="rtelbl">${esc(lb)}</span>`}):endIcon("S","#2e7d32",!foc),zIndexOffset:900,title:"Start: "+(r.name||"Strecke")}).addTo(rteLayer).on("click",go);
-      if(foc||z>=9)L.marker(b,{icon:endIcon("Z","#c62828",!foc),zIndexOffset:900,title:"Ziel: "+(r.name||"Strecke")}).addTo(rteLayer).on("click",go);}
+      L.marker(a,{icon:lb?L.divIcon({className:"",iconSize:foc?[24,24]:[18,18],iconAnchor:foc?[12,12]:[9,9],html:`<div class="rteend${foc?"":" sm"}${r.src?" pk":""}" style="background:#2e7d32">S</div><span class="rtelbl">${esc(lb)}</span>`}):endIcon("S","#2e7d32",!foc,!!r.src),zIndexOffset:900,title:"Start: "+(r.name||"Strecke")}).addTo(rteLayer).on("click",go);
+      if(foc||z>=9)L.marker(b,{icon:endIcon("Z","#c62828",!foc,!!r.src),zIndexOffset:900,title:"Ziel: "+(r.name||"Strecke")}).addTo(rteLayer).on("click",go);}
     if(foc){
-      (r.wpts||[]).forEach((q,i)=>L.marker([q.lat,q.lon],{icon:L.divIcon({className:"",iconSize:null,iconAnchor:[5,5],html:`<div class="rwp"><i></i><span>${esc(q.n)}</span></div>`}),zIndexOffset:700}).addTo(rteLayer).on("click",ev=>{L.DomEvent.stopPropagation(ev);rteWptShow(r.id,i);}));
+      (r.wpts||[]).forEach((q,i)=>L.marker([q.lat,q.lon],{icon:L.divIcon({className:"",iconSize:null,iconAnchor:[5,5],html:`<div class="rwp${r.src?" pk":""}"><i></i><span>${esc(q.n)}</span></div>`}),zIndexOffset:700}).addTo(rteLayer).on("click",ev=>{L.DomEvent.stopPropagation(ev);rteWptShow(r.id,i);}));
       (r.pts||[]).forEach((id,i)=>{const p=points.find(x=>x.id===id);if(p)L.marker([p.lat,p.lon],{icon:numIcon(i+1),zIndexOffset:1500,interactive:false}).addTo(rteLayer);});}}}
 function rteSetFocus(id){if(rteFocus===id)return;rteFocus=id;wptCardHide();drawRoutes();drawPoints();if(!id&&rteNav)rteNavStop();}
 /* ---- Liste ---- */
@@ -4592,17 +4599,39 @@ function guideImportUI(typ){typ=typ||ls("rb_gdeTyp")||"pk";const pc=window.inner
 const bookImportUI=()=>guideImportUI("pk");
 
 /* Daten: ein Eintrag «guides» in meta; Abgleich als guides.json auf Google Drive (neuere Führer gewinnen) */
-let gdes=[],gdeUpd=0;
+let gdes=[],gdeUpd=0,gdePgIds={};
+/* Doppelseiten («16-17») zu den Seiten eines Eintrags */
+const gdePgKeys=(g,pages)=>{const K=(g.pages||[]).slice().sort((a,b)=>parseInt(a)-parseInt(b)),o=[];
+  for(const p of pages||[])for(const k of K){const [a,b]=k.split("-").map(Number);if(p>=a&&p<=(b||a)&&!o.includes(k))o.push(k);}return o;};
+async function gdePgBlob(g,k){const key=g.id+"_"+k;try{const m=await getOne("meta","gdepg_"+key);if(m&&m.blob)return m.blob;}catch(e){}
+  if(gdePgIds[key]&&navigator.onLine){try{const b=await(await gd(`drive/v3/files/${gdePgIds[key]}?alt=media`)).blob();await put("meta",{id:"gdepg_"+key,blob:b});return b;}catch(e){}}return null;}
+async function gdePgView(g,keys,i=0){const k=keys[i];const b=await gdePgBlob(g,k);
+  if(!b)return toast("Buchseite ist auf diesem Gerät noch nicht vorhanden – einmal online abgleichen (⟳)",5000);
+  let o=$("#gdPg");if(o)o.remove();o=document.createElement("div");o.id="gdPg";const u=URL.createObjectURL(b);
+  o.style.cssText="position:fixed;inset:0;z-index:5000;background:#111;overflow:auto;padding-top:58px;box-sizing:border-box";
+  o.innerHTML=`<div style="position:fixed;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:8px;background:rgba(17,17,17,.85);z-index:1">
+    <button class="btn sec" id="gpP" ${i?"":"disabled"} style="min-width:48px">‹</button><span style="color:#fff;flex:1;text-align:center">${esc(g.name)} · S. ${esc(k)}${keys.length>1?` (${i+1}/${keys.length})`:""}</span>
+    <button class="btn sec" id="gpN" ${i<keys.length-1?"":"disabled"} style="min-width:48px">›</button><button class="btn sec" id="gpZ" style="min-width:56px">＋</button><button class="btn sec" id="gpX" style="min-width:48px">✕</button></div>
+    <img id="gpI" src="${u}" style="display:block;width:100%;margin:0 auto" alt="Buchseite">`;
+  document.body.appendChild(o);const close=()=>{o.remove();URL.revokeObjectURL(u);};
+  /* Zoom per Knopf oder Doppeltipp (Pinch ist in der App gesperrt): 100 → 200 → 300 % → 100 % */
+  let zf=1;const zoom=(cx,cy)=>{const im=$("#gpI"),old=zf;zf=zf>=3?1:zf+1;im.style.width=(zf*100)+"%";im.style.maxWidth="none";$("#gpZ").textContent=zf>=3?"－":"＋";
+    if(cx!=null){o.scrollLeft=(o.scrollLeft+cx)*zf/old-cx;o.scrollTop=(o.scrollTop+cy)*zf/old-cy;}};
+  $("#gpZ").onclick=()=>zoom(o.clientWidth/2,o.clientHeight/2);$("#gpI").ondblclick=e=>zoom(e.clientX,e.clientY);
+  $("#gpX").onclick=close;$("#gpP").onclick=()=>{close();gdePgView(g,keys,i-1);};$("#gpN").onclick=()=>{close();gdePgView(g,keys,i+1);};}
 const GDE_T={camp:{n:"Campingplatz",c:"#827717"},stell:{n:"Offizieller Stellplatz",c:"#ef6c00"},uen:{n:"Platz mit Übernachtung",c:"#f9a825"},ziel:{n:"Ziel ohne Übernachtung",c:"#8e24aa"},food:{n:"Einkehr",c:"#c2185b"},anreise:{n:"Anreise",c:"#757575"}};
 const GDE_E={baden:{n:"Baden",c:"#0288d1"},wandern:{n:"Wandern",c:"#2e7d32"},gast:{n:"Gaststätte / Erzeuger",c:"#f4d03f"}};
 const gdeCol=q=>q.t==="camp"||q.t==="anreise"||q.t==="food"?GDE_T[q.t].c:(GDE_E[q.e]||GDE_T[q.t]).c;
-const gdeAlive=()=>gdes.filter(g=>!g.del);
+const gdeAlive=()=>gdes.filter(g=>!g.del);const GDE_RING="#1e3cff";
 async function loadGuides(){try{const m=await getOne("meta","guides");if(m){gdes=m.list||[];gdeUpd=m.upd||0;}}catch(e){}drawGuides();}
 async function gdeSave(touch=true){if(touch)gdeUpd=Date.now();await put("meta",{id:"guides",list:gdes,upd:gdeUpd});}
 async function gdeSync(files){const f=files.find(x=>x.name==="guides.json");const rup=f?+((f.appProperties||{}).upd)||0:0;let up=!f&&gdes.length;
   if(f&&rup!==gdeUpd){try{const d=await(await gd(`drive/v3/files/${f.id}?alt=media`)).json();const R=new Map((d.list||[]).map(g=>[g.id,g])),M=new Map(R);
       for(const g of gdes){const r=R.get(g.id);if(!r||(g.updated||0)>(r.updated||0)){M.set(g.id,g);up=true;}}
       gdes=[...M.values()];gdeUpd=up?Date.now():rup;await gdeSave(false);drawGuides();}catch(e){}}
+  /* Buchseiten hochladen, die auf Drive noch fehlen; Drive-IDs merken (zum Holen auf anderen Geräten) */
+  const ids={};files.forEach(x=>{const m=x.name.match(/^gdepg_(.+)\.jpg$/);if(m)ids[m[1]]=x.id;});gdePgIds=ids;
+  for(const g of gdeAlive())for(const k of g.pages||[]){const key=g.id+"_"+k;if(ids[key])continue;try{const m=await getOne("meta","gdepg_"+key);if(m&&m.blob)await gdUpload(`gdepg_${key}.jpg`,m.blob,null,{});}catch(e){}}
   if(up)await gdUpload("guides.json",new Blob([JSON.stringify({app:"ibexmap",updated:gdeUpd,list:gdes})],{type:"application/json"}),f&&f.id,{upd:String(gdeUpd)});}
 
 /* KMZ = ZIP mit doc.kml: zentrales Verzeichnis lesen, KML mit DecompressionStream entpacken */
@@ -4663,7 +4692,11 @@ async function guideInfoImport(js,name){const al=gdeAlive();let g=al.find(x=>x.n
       q.info=v;if(v.tour&&!q.tour)q.tour=v.tour;if(v.e)q.e=v.e;if(v.name&&!/^tour\s*\d/i.test(q.n))q.title=v.name;n++;}
     for(const x of d.extra||[]){if(!x.n||!isFinite(x.lat)||!isFinite(x.lon))continue;g.items=(g.items||[]).filter(q=>q.n!==x.n);
       g.items.push({n:x.n,t:x.cat==="food"?"food":"ziel",e:x.e||"",tour:x.tour||0,title:x.title||"",lat:+x.lat,lon:+x.lon,approx:!!x.approx,info:x.info||{}});n++;}
-    if(d.tours)g.tours=Object.assign(g.tours||{},d.tours);}
+    if(d.tours)g.tours=Object.assign(g.tours||{},d.tours);
+    /* Buchseiten (Fotos): je Doppelseite «16-17» ein Bild, lokal in meta, über Drive auf die anderen Geräte */
+    const pk=Object.keys(d.pages||{});let pi=0;
+    for(const k of pk){progress("Buchseiten speichern",pi++,pk.length,"S. "+k);try{const b=await(await fetch(d.pages[k])).blob();await put("meta",{id:`gdepg_${g.id}_${k}`,blob:b});}catch(e){}}
+    if(pk.length){progress("Buchseiten speichern",pk.length,pk.length,"fertig");g.pages=[...new Set([...(g.pages||[]),...pk])];}}
   g.updated=Date.now();await gdeSave();drawGuides();autoSyncSoon(5000);syncDotSoon();
   openPanel(`<h2>Beschreibungen übernommen ✓</h2><p style="font-size:16px"><b>${esc(g.name)}</b>${tours.size?` · Tour ${[...tours].join(", ")}`:""}: ${n} Plätze, Ziele und Einkehrtipps mit Beschreibung${tours.size?", dazu die Tour-Übersicht":""}.</p>
    ${miss.length?`<div class="wznote">Nicht gefunden: ${esc(miss.join(", "))}</div>`:""}
@@ -4690,25 +4723,42 @@ function guidesDialog(){const show=ls("rb_gdeshow")!=="0";const L0=gdeAlive();
 
 /* Karte: Kreise auf eigener Canvas-Ebene, ab Zoom 7 (Ziele ab Zoom 9); Antippen über eigene Trefferprüfung */
 const gdeCanvas=L.canvas({padding:.4});const gdeLayer=L.layerGroup().addTo(map);let gdeZ=-1;
-const gdeVis=z=>{if(ADM||ls("rb_gdeshow")==="0"||z<7)return [];const o=[];for(const g of gdeAlive())if(!g.hidden)for(const q of g.items||[])if((q.t!=="ziel"&&q.t!=="food")||z>=9)o.push([g,q]);return o;};
+const gdeFlt=()=>{try{return JSON.parse(ls("rb_gdeflt")||"[]");}catch(e){return [];}};const gdeFltSet=a=>ls("rb_gdeflt",JSON.stringify(a));
+/* Filter: leer = alle sichtbaren Führer; sonst nur gewählte Führer («gid») bzw. Touren («gid|1») */
+const gdeVis=z=>{if(ADM||ls("rb_gdeshow")==="0"||z<7)return [];const F=gdeFlt(),o=[];
+  for(const g of gdeAlive()){const whole=F.includes(g.id),tours=F.filter(x=>x.startsWith(g.id+"|")).map(x=>+x.split("|")[1]);
+    if(F.length?!(whole||tours.length):g.hidden)continue;
+    for(const q of g.items||[]){if(F.length&&!whole&&!tours.includes(q.tour))continue;if((q.t!=="ziel"&&q.t!=="food")||z>=9)o.push([g,q]);}}return o;};
+function gdeFilterHtml(){const al=gdeAlive(),pk=rteAlive().filter(r=>r.src).length;if(!al.length&&!pk)return "";
+  const on=ls("rb_gdeshow")!=="0",F=gdeFlt(),short=g=>g.name.split(" ")[0];
+  const tourN=(g,t)=>(g.items||[]).filter(q=>q.tour==+t).length,tourList=g=>[...new Set([...(g.items||[]).map(q=>q.tour).filter(Boolean),...Object.keys(g.tours||{}).map(Number)])].sort((a,b)=>a-b);
+  return `<h3>Reiseführer <span class="muted" style="font-weight:400">· mehrere wählbar</span></h3><div class="chips">
+   ${al.length?`<button class="chip ${on&&!F.length?"on":""}" data-gf="all">Alle Führer</button><button class="chip ${!on?"on":""}" data-gf="off">Aus</button>`:""}
+   ${al.map(g=>`<button class="chip ${on&&F.includes(g.id)?"on":""}" data-gf="${g.id}">${mi("book",15)} ${esc(g.name)} (${(g.items||[]).length})</button>`
+     +tourList(g).map(t=>`<button class="chip ${on&&F.includes(g.id+"|"+t)?"on":""}" data-gf="${g.id}|${t}">${esc(short(g))} Tour ${t} (${tourN(g,t)})</button>`).join("")).join("")}
+   ${pk?`<button class="chip ${ls("rb_rteshow")!=="0"?"on":""}" data-gf="rte">${mi("route",15)} Tourenbücher als Strecken (${pk})</button>`:""}</div>
+   ${al.length?`<p class="muted"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#f9a825;box-shadow:0 0 0 2px #fff,0 0 0 6px #1e3cff,0 0 0 8px #fff;margin:0 6px 0 4px;vertical-align:-1px"></span>Reiseführer-Plätze (WOMO) mit kräftig blauem Ring · <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#2e7d32;box-shadow:0 0 0 2px #fff,0 0 0 5px #8e24aa;margin:0 6px 0 4px;vertical-align:-1px"></span>Tourenbuch-Touren (Pistenkuh) mit lila Ring.</p><p class="muted">Ohne Auswahl erscheinen alle Führer (Plätze ab Zoom 7, Ziele und Einkehr ab Zoom 9); mit Auswahl nur die gewählten Führer oder Touren.</p>`:""}`;}
 function drawGuides(){gdeLayer.clearLayers();const z=map.getZoom();gdeZ=z;const big=z>=11;
   for(const [,q] of gdeVis(z)){const ziel=q.t==="ziel"||q.t==="anreise"||q.t==="food",c=gdeCol(q);
-    L.circleMarker([q.lat,q.lon],{renderer:gdeCanvas,interactive:false,radius:ziel?(big?5:4):(big?8:6),color:ziel?c:"#fff",weight:ziel?2.5:2,fillColor:ziel?"#fff":c,fillOpacity:1}).addTo(gdeLayer);
+    const rr=ziel?(big?5:4):(big?8:7);/* deutlich: weisser Hof, kräftiger blauer Ring (5 px), dann das Symbol */
+    L.circleMarker([q.lat,q.lon],{renderer:gdeCanvas,interactive:false,radius:rr+7,stroke:false,fillColor:"#fff",fillOpacity:.95}).addTo(gdeLayer);
+    L.circleMarker([q.lat,q.lon],{renderer:gdeCanvas,interactive:false,radius:rr+5.5,stroke:false,fillColor:GDE_RING,fillOpacity:1}).addTo(gdeLayer);
+    L.circleMarker([q.lat,q.lon],{renderer:gdeCanvas,interactive:false,radius:rr,color:ziel?c:"#fff",weight:ziel?2.5:2,fillColor:ziel?"#fff":c,fillOpacity:1}).addTo(gdeLayer);
     if(q.t==="camp")L.circleMarker([q.lat,q.lon],{renderer:gdeCanvas,interactive:false,radius:big?3:2,stroke:false,fillColor:"#fff",fillOpacity:1}).addTo(gdeLayer);}}
 map.on("zoomend",()=>{const z=map.getZoom(),k=v=>(v>=7)+(v>=9)+(v>=11);if(k(z)!==k(gdeZ))drawGuides();});
 function gdeClickAt(lat,lon,z){if(rteDraw||placing)return false;const vis=gdeVis(z);if(!vis.length)return false;
   const mpp=40075016*Math.cos(lat*Math.PI/180)/(256*Math.pow(2,z)),tol=(matchMedia("(pointer:coarse)").matches?16:9)*mpp;let best=null,bd=tol;
   for(const [g,q] of vis){const d=distKm({lat,lon},{lat:q.lat,lon:q.lon})*1000;if(d<bd){bd=d;best=[g,q];}}
   if(!best)return false;gdeCard(best[0],best[1]);return true;}
-const gdeInfoTxt=I=>[I.desc,I.bg?"Hintergrund: "+I.bg:"",I.access?"Zufahrt: "+I.access:"",I.equip?"Ausstattung: "+I.equip:"",I.price?"Preis: "+I.price:"",I.open?"Geöffnet: "+I.open:"",I.max?"Max. WOMOs: "+I.max:"",I.contact?"Kontakt: "+I.contact:""].filter(Boolean).join("\n");
-function gdeDetail(g,q){const I=q.info||{},T=GDE_T[q.t],E=GDE_E[q.e],nr=q.n.match(/^[A-Z]{1,4}(\d{2,4})$/);
+const gdeInfoTxt=I=>[I.long||I.desc,I.bg?"Hintergrund: "+I.bg:"",I.access?"Zufahrt: "+I.access:"",I.equip?"Ausstattung: "+I.equip:"",I.price?"Preis: "+I.price:"",I.open?"Geöffnet: "+I.open:"",I.max?"Max. WOMOs: "+I.max:"",I.contact?"Kontakt: "+I.contact:""].filter(Boolean).join("\n");
+function gdeDetail(g,q){const I=q.info||{},PK=gdePgKeys(g,I.pages||(I.page?[I.page]:[])),T=GDE_T[q.t],E=GDE_E[q.e],nr=q.n.match(/^[A-Z]{1,4}(\d{2,4})$/);
   const row=(k,v)=>v?`<div class="mrow" style="cursor:default"><span class="mtx"><small>${k}</small><b style="font-weight:500">${esc(String(v))}</b></span></div>`:"";
   openPanel(`<h2>${esc(I.name||q.title||q.n)}</h2><p class="muted">${esc(g.name)}${nr?` · Nr. ${esc(nr[1])}`:""}${q.tour?` · Tour ${q.tour}`:""}${I.page?` · S. ${I.page}`:""} · ${esc(T.n)}${E?` · ${esc(E.n)}`:""}</p>
-   ${I.desc?`<p style="font-size:15px;line-height:1.45">${esc(I.desc)}</p>`:""}
+   ${I.long||I.desc?`<p style="font-size:15px;line-height:1.45">${esc(I.long||I.desc)}</p>`:""}
    ${I.bg?`<div class="mgh">Hintergrund</div><p style="font-size:14px;line-height:1.45;margin-top:4px">${esc(I.bg)}</p>`:""}
    <div class="mgrp">${row("Zufahrt",I.access)}${row("Ausstattung",I.equip)}${row("Preis",I.price)}${row("Geöffnet",I.open)}${row("Max. WOMOs",I.max)}${row("Kontakt",I.contact)}${row("Koordinaten",q.lat.toFixed(5)+", "+q.lon.toFixed(5)+(q.approx?" (ungefähr – nicht aus dem Buch)":""))}</div>
-   <div class="actions"><button class="btn sec" id="gdMap">Auf der Karte</button>${q.tour&&g.tours&&g.tours[q.tour]?`<button class="btn sec" id="gdTr">Tour ${q.tour} – Übersicht</button>`:""}</div>`);
-  const tr=$("#gdTr");if(tr)tr.onclick=()=>gdeTour(g,String(q.tour));
+   <div class="actions">${PK.length?`<button class="btn" id="gdPgB">${mi("book",16)} Buchseite${PK.length>1?"n":""} (S. ${esc(PK.join(", "))})</button>`:""}<button class="btn sec" id="gdMap">Auf der Karte</button>${q.tour&&g.tours&&g.tours[q.tour]?`<button class="btn sec" id="gdTr">Tour ${q.tour} – Übersicht</button>`:""}</div>`);
+  const tr=$("#gdTr");if(tr)tr.onclick=()=>gdeTour(g,String(q.tour));const pb=$("#gdPgB");if(pb)pb.onclick=()=>gdePgView(g,PK,0);
   $("#gdMap").onclick=()=>{closePanel();map.setView([q.lat,q.lon],Math.max(map.getZoom(),14));gdeCard(g,q);};}
 function gdeTour(g,t){const T0=(g.tours||{})[t];if(!T0)return;const L0=(g.items||[]).filter(q=>q.tour==+t);
   const nrOf=q=>(q.n.match(/^[A-Z]{1,4}(\d{2,4})$/)||[])[1]||"";
@@ -4724,7 +4774,7 @@ function gdeCard(g,q){let c=$("#wptCard");if(!c){c=document.createElement("div")
   c.innerHTML=`<div class="wch"><span class="rwpb" style="background:${gdeCol(q)}">${esc(nr?nr[1]:q.tour?"T"+q.tour:"•")}</span><b>${esc(q.title||(nr?T.n:q.n))}</b><button class="wcx" id="wcX" aria-label="Schliessen">✕</button></div>
    <div class="wcs">${esc(g.name)}${nr?` · Nr. ${esc(nr[1])}`:""}${q.tour?` · Tour ${q.tour}`:""}${I.page?` · S. ${I.page}`:""} · ${esc(T.n)}${E?` · ${esc(E.n)}`:""}${I.ve?" · V/E":""}${I.wc?" · WC":""}${q.approx?" · Lage ungefähr":""}</div>
    ${I.price||I.open?`<div class="wcs">${[I.price,I.open].filter(Boolean).map(esc).join(" · ")}</div>`:""}
-   <div class="wcb">${I.desc?`<button class="btn sec" id="wcInf">Details</button>`:""}<button class="btn sec" id="wcAdd">＋ Als Punkt</button></div>`;
+   <div class="wcb">${I.desc||I.long?`<button class="btn sec" id="wcInf">Details</button>`:""}<button class="btn sec" id="wcAdd">＋ Als Punkt</button></div>`;
   c.style.display="block";c.dataset.r="";$("#map").classList.add("wcard");wcT=Date.now();
   wptSel.clearLayers();L.marker([q.lat,q.lon],{icon:L.divIcon({className:"",iconSize:[34,34],iconAnchor:[17,17],html:'<div class="rwpsel"></div>'}),interactive:false,zIndexOffset:2500}).addTo(wptSel);
   $("#wcX").onclick=wptCardHide;const ib=$("#wcInf");if(ib)ib.onclick=()=>gdeDetail(g,q);
