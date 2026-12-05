@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Sicherheitsregeln: Code nur von hier (Fingerabdruck), cdnjs und unpkg (mit Prüfsumme). Fingerabdruck setzt /home/claude/tools/csp.py -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Rs6uv6E7Py4BRWkWxJcYXQEs98oKd9weKMieTvjgXk4=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-YR0vh/OQKs+P6J2rb/hVY9sIYEQuxh/QxXs6E9SpfCs=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#92b78c">
 <title>IbexMap</title>
@@ -724,7 +724,7 @@ const ADM=(()=>{try{if(new URLSearchParams(location.search).has("admin")){sessio
   return sessionStorage.getItem("rb_admin")==="1"&&matchMedia("(min-width:900px)").matches;}catch(e){return false;}})();
 if(ADM)document.body.classList.add("adm");
 const GROUP="IbexMap";
-const VERSION="v14.10";
+const VERSION="v14.11";
 /* Startzeit-Messung: Sekunden seit dem Öffnen der App (im Menü › Gerät › Startzeit) */
 const ST_MARKS=[];function stMark(t){if(ST_MARKS.some(m=>m.t===t))return;ST_MARKS.push({t,s:performance.now()/1000});}
 /* Vorschlag Marokko: Sektoren in Reihenfolge der Route. box=[Süd,West,Nord,Ost], erste passende Box gilt */
@@ -4899,7 +4899,7 @@ function gdeDetail(g,q){const I=q.info||{},PK=gdePgKeys(g,I.pages||(I.page?[I.pa
   openPanel(`<h2 style="display:flex;align-items:center;gap:12px">${gdeIco(q,26)}<span>${esc(I.name||q.title||q.n)}${I.page?`<b style="font-weight:800;white-space:nowrap"> · S. ${esc(String(I.page))}</b>`:""}</span></h2><p class="muted">${esc(g.name)}${nr?` · Nr. ${esc(nr[1])}`:""}${q.tour?` · Tour ${q.tour}`:""} · ${esc(T.n)}${E?` · ${esc(E.n)}`:""}${me?` · <b>${distKm(me,q).toFixed(distKm(me,q)<10?1:0)} km</b> Luftlinie`:""}</p>
    ${I.long||I.desc?`<p style="font-size:15px;line-height:1.45">${esc(I.long||I.desc)}</p>`:""}
    ${I.bg?`<div class="mgh">Hintergrund</div><p style="font-size:14px;line-height:1.45;margin-top:4px">${esc(I.bg)}</p>`:""}
-   <div class="mgrp">${row("Zufahrt",I.access)}${row("Ausstattung",I.equip)}${row("Preis",I.price)}${row("Geöffnet",I.open)}${row("Max. WOMOs",I.max)}${row("Kontakt",I.contact)}</div>
+   <div class="mgrp">${row("Zufahrt",I.access)}${row("Ausstattung",I.equip)}${row("Preis",I.price)}${row("Geöffnet",I.open)}${row("Max. WOMOs",I.max)}${row("Kontakt",I.contact)}</div>${I.desc||I.long?"":`<p class="muted" style="font-size:13px">Zu diesem Platz ist noch keine Beschreibung importiert – die Tour-Datei (WOMO_…_Tour${q.tour||"…"}.json) über «Reiseführer importieren» einlesen.</p>`}
    <div class="muted" style="margin-top:8px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">${q.approx?`<span style="background:#fff3c4;color:#6b5200;border-radius:6px;padding:1px 7px;font-weight:600">Lage ungefähr</span>`:""}<button class="alink" data-coco="${q.lat.toFixed(5)}, ${q.lon.toFixed(5)}" title="Koordinaten kopieren">${q.lat.toFixed(5)}, ${q.lon.toFixed(5)}</button></div>
    <div class="actions">${PK.length?`<button class="btn" id="gdPgB">${mi("book",16)} Buchseite${PK.length>1?"n":""} (S. ${esc(PK.join(", "))})</button>`:""}<a class="btn or" href="geo:${q.lat},${q.lon}?q=${q.lat},${q.lon}(${encodeURIComponent(I.name||q.title||q.n)})">Navigieren</a><button class="btn sec" id="gdAdd">＋ Als Punkt</button>${q.tour&&g.tours&&g.tours[q.tour]?`<button class="btn sec" id="gdTr">Tour ${q.tour} – Übersicht</button>`:""}</div>`);
   const tr=$("#gdTr");if(tr)tr.onclick=()=>gdeTour(g,String(q.tour));const pb=$("#gdPgB");if(pb)pb.onclick=()=>gdePgView(g,PK,0);
@@ -4913,12 +4913,14 @@ function gdeTour(g,t){const T0=(g.tours||{})[t];if(!T0)return;const L0=(g.items|
    ${(T0.tips||[]).length?`<div class="mgh">Tipps</div><ul style="padding-left:20px;margin:6px 0;font-size:14px;line-height:1.45">${T0.tips.map(x=>`<li style="margin-bottom:4px">${esc(x)}</li>`).join("")}</ul>`:""}
    ${grp("Übernachten",bySort(L0.filter(q=>q.t==="camp"||q.t==="stell"||q.t==="uen")))}${grp("Ziele",bySort(L0.filter(q=>q.t==="ziel")))}${grp("Einkehr",bySort(L0.filter(q=>q.t==="food")))}`);
   $("#panel").querySelectorAll("[data-gq]").forEach(b=>b.onclick=()=>{const q=g.items.find(x=>x.n===b.dataset.gq);if(q)gdeDetail(g,q);});}
+/* «Ort – Name» aufteilen: Titel = Name, Ort in die graue Zeile (Kärtchen auf dem Handy bleibt kompakt) */
+function gdeNm(q){const I=q.info||{},T=GDE_T[q.t],nr=q.n.match(/^[A-Z]{1,4}(\d{2,4})$/),full=I.name||q.title||(nr?T.n:q.n),m=full.match(/^(.{2,40}?)\s+[–-]\s+(.{3,})$/);return m?[m[1],m[2]]:["",full];}
 function gdeCard(g,q){let c=$("#wptCard");if(!c){c=document.createElement("div");c.id="wptCard";$("#map").appendChild(c);L.DomEvent.disableClickPropagation(c);}
   const T=GDE_T[q.t],E=GDE_E[q.e],nr=q.n.match(/^[A-Z]{1,4}(\d{2,4})$/),I=q.info||{};
-  c.innerHTML=`<div class="wch"><span class="rwpb" style="background:${GDE_RING};color:#fff">${esc(g.name.split(" ")[0])} ${esc(nr?nr[1]:q.tour?"T"+q.tour:"")}</span>${gdeIco(q,22)}<b>${esc(q.title||(nr?T.n:q.n))}</b><button class="wcx" id="wcX" aria-label="Schliessen">✕</button></div>
-   <div class="wcs">${esc(g.name)}${nr?` · Nr. ${esc(nr[1])}`:""}${q.tour?` · Tour ${q.tour}`:""}${I.page?` · S. ${I.page}`:""} · ${esc(T.n)}${E?` · ${esc(E.n)}`:""}${I.ve?" · V/E":""}${I.wc?" · WC":""}${q.approx?" · Lage ungefähr":""}</div>
+  c.innerHTML=`<div class="wch"><span class="rwpb" style="background:${GDE_RING};color:#fff">${esc(g.name.split(" ")[0])} ${esc(nr?nr[1]:q.tour?"T"+q.tour:"")}</span>${gdeIco(q,22)}<b>${esc(gdeNm(q)[1])}</b><button class="wcx" id="wcX" aria-label="Schliessen">✕</button></div>
+   <div class="wcs">${gdeNm(q)[0]?`<b style="color:var(--ink)">${esc(gdeNm(q)[0])}</b> · `:""}${esc(g.name)}${nr?` · Nr. ${esc(nr[1])}`:""}${q.tour?` · Tour ${q.tour}`:""}${I.page?` · S. ${I.page}`:""} · ${esc(T.n)}${E?` · ${esc(E.n)}`:""}${I.ve?" · V/E":""}${I.wc?" · WC":""}${q.approx?" · Lage ungefähr":""}</div>
    ${I.price||I.open?`<div class="wcs">${[I.price,I.open].filter(Boolean).map(esc).join(" · ")}</div>`:""}
-   <div class="wcb">${I.desc||I.long?`<button class="btn sec" id="wcInf">Details</button>`:""}<button class="btn sec" id="wcAdd">＋ Als Punkt</button></div>`;
+   <div class="wcb"><button class="btn sec" id="wcInf">Details</button><button class="btn sec" id="wcAdd">＋ Als Punkt</button></div>`;
   c.style.display="block";c.dataset.r="";$("#map").classList.add("wcard");wcT=Date.now();
   wptSel.clearLayers();L.marker([q.lat,q.lon],{icon:L.divIcon({className:"",iconSize:[34,34],iconAnchor:[17,17],html:'<div class="rwpsel"></div>'}),interactive:false,zIndexOffset:2500}).addTo(wptSel);
   $("#wcX").onclick=wptCardHide;const ib=$("#wcInf");if(ib)ib.onclick=()=>gdeDetail(g,q);
