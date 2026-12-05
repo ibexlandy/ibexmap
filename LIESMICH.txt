@@ -1,4 +1,4 @@
-IbexMap – v14.12 (privates Projekt)
+IbexMap – v14.13 (privates Projekt)
 ==========================================
 
 Inhalt des Ordners
@@ -376,6 +376,10 @@ NEU IN v6.8
 NEU IN v7.1
 - Vektorkarte erstellen per Doppelklick: Offline-Daten › Land › «Karte erstellen (PC)» › «Startdatei herunterladen». Die Datei <Land>_laden.bat holt das Programm pmtiles, sucht die neueste Weltkarte von Protomaps und schneidet das Land heraus (Ordner IbexMap-Karten im Benutzerordner); danach in IbexMap «Datei laden». Kein cmd, kein Befehl, kein Datum mehr. Der Befehl von Hand bleibt unter «Von Hand (für Fortgeschrittene)».
 - Geprüft: Ganz in der App geht es nicht – der Protomaps-Server sperrt den Zugriff aus dem Browser (CORS).
+
+NEU IN v14.13
+  - Reiseführer-Details: neue Felder «Höhe» und «Durchfahrtshöhe»; «Max. WOMOs» wird nicht mehr angezeigt.
+  - Neue Kategorie «Offizieller Stellplatz» (Symbol: P-Schild mit weissem Defender mit aufgeklapptem Dachzelt); «Stellplatz» heisst jetzt «Freier Stellplatz» (Symbol: Baum mit weissem Defender mit aufgeklapptem Dachzelt). WOMO: offizielle Stellplätze erscheinen als «Offizieller Stellplatz», Plätze mit Übernachtung als «Freier Stellplatz». Eigene Bewertung (Umgebung, Sanitär, Kosten/Nutzen), Datum von–bis, Schnellknopf «Stellplatz» unterwegs.
 
 NEU IN v14.12
   - Fahrzeugsymbol (Defender) überarbeitet: Dachzelt vorne abfallend, kürzerer Dachträger und Sandblech, Alpinfenster unter dem Träger, Haubendeckel mit Fuge in einer Flucht zur Gürtellinie, Snow-Cowl als flacher Kasten mit Öffnung nach unten, durchgehendes Schnorchelrohr mit hellgrauem Filtertopf, Licht und Blinker vorne höher.

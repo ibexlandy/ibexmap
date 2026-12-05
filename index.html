@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Sicherheitsregeln: Code nur von hier (Fingerabdruck), cdnjs und unpkg (mit Prüfsumme). Fingerabdruck setzt /home/claude/tools/csp.py -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-LfRq22Z5YndIHy2SGqg84k+BBS2WD6bQ8zKc7zq0vRo=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-2VF4FbxfNy0or7OMmlqTNiXvcxUQ+DgbALvRu+p2U5M=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#92b78c">
 <title>IbexMap</title>
@@ -532,7 +532,8 @@ onmessage=async ev=>{if(ev.data&&ev.data.t==="ack"){if(ackR){const r=ackR;ackR=n
   setTimeout(()=>{try{window.close();}catch(e){}},msg.ok?200:4000);throw new Error("IbexMap: Anmeldefenster");})();
 /* ---------- Konstanten ---------- */
 const CATS={
-  wild:{n:"Stellplatz",c:"#2e7d32",i:"🌲"},
+  wild:{n:"Freier Stellplatz",c:"#2e7d32",i:"🌲"},
+  stell:{n:"Offizieller Stellplatz",c:"#3949ab",i:"P"},
   camp:{n:"Camping",c:"#1565c0",i:"⛺"},
   sight:{n:"Sehenswürdigkeit",c:"#a86b00",i:"★"},
   hike:{n:"Wanderung",c:"#6d4c41",i:"🏔️"},
@@ -548,7 +549,8 @@ const CATS={
 /* ---------- Eigene Symbole (wie OSM/OsmAnd: weisses Piktogramm auf Farbe) ---------- */
 const D="rgba(0,0,0,.38)";
 const ICON={
-  wild:`<path d="M7.5 2 3 9h2.4L2.5 14h10l-2.9-5H12z" fill="#fff"/><rect x="6.6" y="14" width="1.8" height="5" fill="#fff"/><path d="M13 12.5h9M13 15.5h9M14 15.5V20M21 15.5V20" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/>`,
+  stell:`<rect x="16.2" y="4" width="7.6" height="7.8" rx="1.5" fill="#fff"/><path d="M19 10.2V5.8h1.8a1.4 1.4 0 0 1 0 2.8H19" stroke="#3949ab" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(-2.422 5.422) scale(0.01222)"><path d="M440 505L840 -175L1232 505Z" fill="#fff" stroke="#3949ab" stroke-width="18" stroke-linejoin="round"/><path d="M770 482V215Q770 130 875 130Q980 130 980 215V482Z" fill="#3949ab"/><path d="M745 -10L390 125L570 286Z" fill="#fff" stroke="#3949ab" stroke-width="16" stroke-linejoin="round"/><path d="M391 128L470 505" stroke="#fff" stroke-width="14"/><path d="M808 -232L1278 488L1240 520L775 -200Z" fill="#fff" stroke="#3949ab" stroke-width="18" stroke-linejoin="round"/><rect x="430" y="490" width="835" height="62" rx="14" fill="#fff" stroke="#3949ab" stroke-width="16"/><path d="M345 578H1448L1530 845L1972 851Q2002 853 2002 885V1112H345Z" fill="#fff"/><rect x="735" y="592" width="210" height="44" rx="14" fill="#3949ab"/><rect x="388" y="662" width="345" height="205" rx="22" fill="#3949ab"/><rect x="800" y="662" width="262" height="205" rx="22" fill="#3949ab"/><path d="M1135 662H1392L1452 867H1135Z" fill="#3949ab" stroke="#3949ab" stroke-width="20" stroke-linejoin="round"/><path d="M766 600V1100M1102 600V1100M1574 896H1975" stroke="#3949ab" stroke-width="22" fill="none"/><rect x="1230" y="935" width="90" height="24" rx="10" fill="#3949ab"/><rect x="890" y="935" width="90" height="24" rx="10" fill="#3949ab"/><path d="M1514 1060V880L1455 650L1450 560" stroke="#3949ab" stroke-width="86" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M1514 1060V880L1455 650L1450 560" stroke="#fff" stroke-width="44" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="1395" y="505" width="120" height="78" rx="18" fill="#fff" stroke="#3949ab" stroke-width="20"/><rect x="1678" y="808" width="152" height="70" rx="16" fill="#fff" stroke="#3949ab" stroke-width="20"/><rect x="262" y="690" width="96" height="350" rx="44" fill="#fff" stroke="#3949ab" stroke-width="22"/><path d="M290 865H345" stroke="#3949ab" stroke-width="20" stroke-linecap="round"/><rect x="1990" y="1070" width="75" height="62" rx="12" fill="#fff"/><path d="M1596 965h56v34q0 30-28 44q-28-14-28-44z" fill="#3949ab"/><circle cx="715" cy="1225" r="215" fill="#3949ab"/><circle cx="715" cy="1225" r="172" fill="#fff"/><circle cx="715" cy="1225" r="100" fill="none" stroke="#3949ab" stroke-width="26"/><circle cx="715" cy="1225" r="34" fill="#3949ab"/><circle cx="1775" cy="1225" r="215" fill="#3949ab"/><circle cx="1775" cy="1225" r="172" fill="#fff"/><circle cx="1775" cy="1225" r="100" fill="none" stroke="#3949ab" stroke-width="26"/><circle cx="1775" cy="1225" r="34" fill="#3949ab"/></g>`,
+  wild:`<path d="M20 3.6 16.8 8.2h1.8L16.2 11.8h7.6L21.4 8.2h1.8z" fill="#fff"/><g transform="translate(-2.422 5.422) scale(0.01222)"><path d="M440 505L840 -175L1232 505Z" fill="#fff" stroke="#2e7d32" stroke-width="18" stroke-linejoin="round"/><path d="M770 482V215Q770 130 875 130Q980 130 980 215V482Z" fill="#2e7d32"/><path d="M745 -10L390 125L570 286Z" fill="#fff" stroke="#2e7d32" stroke-width="16" stroke-linejoin="round"/><path d="M391 128L470 505" stroke="#fff" stroke-width="14"/><path d="M808 -232L1278 488L1240 520L775 -200Z" fill="#fff" stroke="#2e7d32" stroke-width="18" stroke-linejoin="round"/><rect x="430" y="490" width="835" height="62" rx="14" fill="#fff" stroke="#2e7d32" stroke-width="16"/><path d="M345 578H1448L1530 845L1972 851Q2002 853 2002 885V1112H345Z" fill="#fff"/><rect x="735" y="592" width="210" height="44" rx="14" fill="#2e7d32"/><rect x="388" y="662" width="345" height="205" rx="22" fill="#2e7d32"/><rect x="800" y="662" width="262" height="205" rx="22" fill="#2e7d32"/><path d="M1135 662H1392L1452 867H1135Z" fill="#2e7d32" stroke="#2e7d32" stroke-width="20" stroke-linejoin="round"/><path d="M766 600V1100M1102 600V1100M1574 896H1975" stroke="#2e7d32" stroke-width="22" fill="none"/><rect x="1230" y="935" width="90" height="24" rx="10" fill="#2e7d32"/><rect x="890" y="935" width="90" height="24" rx="10" fill="#2e7d32"/><path d="M1514 1060V880L1455 650L1450 560" stroke="#2e7d32" stroke-width="86" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M1514 1060V880L1455 650L1450 560" stroke="#fff" stroke-width="44" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="1395" y="505" width="120" height="78" rx="18" fill="#fff" stroke="#2e7d32" stroke-width="20"/><rect x="1678" y="808" width="152" height="70" rx="16" fill="#fff" stroke="#2e7d32" stroke-width="20"/><rect x="262" y="690" width="96" height="350" rx="44" fill="#fff" stroke="#2e7d32" stroke-width="22"/><path d="M290 865H345" stroke="#2e7d32" stroke-width="20" stroke-linecap="round"/><rect x="1990" y="1070" width="75" height="62" rx="12" fill="#fff"/><path d="M1596 965h56v34q0 30-28 44q-28-14-28-44z" fill="#2e7d32"/><circle cx="715" cy="1225" r="215" fill="#2e7d32"/><circle cx="715" cy="1225" r="172" fill="#fff"/><circle cx="715" cy="1225" r="100" fill="none" stroke="#2e7d32" stroke-width="26"/><circle cx="715" cy="1225" r="34" fill="#2e7d32"/><circle cx="1775" cy="1225" r="215" fill="#2e7d32"/><circle cx="1775" cy="1225" r="172" fill="#fff"/><circle cx="1775" cy="1225" r="100" fill="none" stroke="#2e7d32" stroke-width="26"/><circle cx="1775" cy="1225" r="34" fill="#2e7d32"/></g>`,
   camp:`<path d="M12 3 2 20h20z" fill="#fff"/><path d="M12 11.5 8.8 20h6.4z" fill="${D}"/><path d="M10 2.5l2 3 2-3" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,
   sight:`<path d="M12 2.5 2.5 8h19z" fill="#fff"/><rect x="4.5" y="9.5" width="2.6" height="8" fill="#fff"/><rect x="10.7" y="9.5" width="2.6" height="8" fill="#fff"/><rect x="16.9" y="9.5" width="2.6" height="8" fill="#fff"/><rect x="2.5" y="18.5" width="19" height="2.5" rx=".5" fill="#fff"/>`,
   hike:`<path d="M1.5 20.5 9 7l4 6.5L16 9l6.5 11.5z" fill="#fff"/><path d="M9 7l-2.1 3.8L9 10l1.6 1.6z" fill="${D}"/>`,
@@ -684,6 +686,7 @@ const STATUS={idee:"Idee",fix:"Fixpunkt",besucht:"Besucht"};
 const WATERQ={trink:"Trinkwasser",brauch:"Nur Brauchwasser (abkochen/filtern)",unklar:"Unbekannt"};
 const RATE={
   wild:[["umgebung","Umgebung"],["wohl","Wohlfühlen"],["wasser","Am Wasser","ja"]],
+  stell:[["umgebung","Umgebung"],["sanitaer","Sanitär"],["preis","Kosten/Nutzen"]],
   sight:[],
   food:[["ambiente","Ambiente"],["qual","Qualität"]],
   camp:[["sanitaer","Sanitär"],["platz","Stellplatz"],["preis","Kosten/Nutzen"],["resto","Restaurant"],["wasser","Am Wasser","ja"]]
@@ -695,7 +698,7 @@ const fmtD=d=>{if(!d)return "";const x=new Date(String(d).length===10?d+"T12:00:
 const fmtDT=t=>{if(!t)return "";const x=new Date(t);return isNaN(x)?"":`${dmy(x)} ${z2(x.getHours())}:${z2(x.getMinutes())}`;};
 function ptTitle(p){if(p.title)return p.title;const c=CATS[p.cat]||CATS.other;
   return c.n+" "+fmtD(p.visited||p.created);}
-const STAY=["wild","camp"];
+const STAY=["wild","stell","camp"];
 const nights=(a,b)=>a&&b?Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/86400000):0;
 /* «Von» gesetzt: «Bis» auf den Tag danach, wenn leer oder nicht später */
 const dayAfter=d=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+1);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");};
@@ -724,7 +727,7 @@ const ADM=(()=>{try{if(new URLSearchParams(location.search).has("admin")){sessio
   return sessionStorage.getItem("rb_admin")==="1"&&matchMedia("(min-width:900px)").matches;}catch(e){return false;}})();
 if(ADM)document.body.classList.add("adm");
 const GROUP="IbexMap";
-const VERSION="v14.12";
+const VERSION="v14.13";
 /* Startzeit-Messung: Sekunden seit dem Öffnen der App (im Menü › Gerät › Startzeit) */
 const ST_MARKS=[];function stMark(t){if(ST_MARKS.some(m=>m.t===t))return;ST_MARKS.push({t,s:performance.now()/1000});}
 /* Vorschlag Marokko: Sektoren in Reihenfolge der Route. box=[Süd,West,Nord,Ost], erste passende Box gilt */
@@ -1924,7 +1927,7 @@ function showMapFilter(){
   $("#mfAll").onclick=()=>{hiddenCats=[];hiddenStat=[];mapTrip=[];mapCountry=[];mapStars=0;saveStars();saveMapScope();try{localStorage.setItem("rb_hidstat","[]");}catch(e){}save();};
   $("#mfSupply").onclick=()=>{poiShow=["1","6","8"];try{localStorage.setItem("rb_poishow",JSON.stringify(poiShow));}catch(e){}drawOsm();only(["shop","fuel","service","water"]);
     if(!poiOff.length)toast("Für das POI-Overlay zuerst ein Land laden (Filter › POI-Overlay)",4500);};
-  $("#mfNight").onclick=()=>{ls("rb_gdeshow","1");gdeFltSet([]);drawGuides();only(["wild","camp"]);};
+  $("#mfNight").onclick=()=>{ls("rb_gdeshow","1");gdeFltSet([]);drawGuides();only(["wild","stell","camp"]);};
   $("#mfPkEasy").onclick=()=>{ls("rb_rteshow","1");rteFltSet([]);rteSGSet([1,2]);drawRoutes();showMapFilter();toast("Nur Pistenkuh-Touren mit SG 1–2",2500);};
   $("#mfClose").onclick=closePanel;
   $("#panel").querySelectorAll("[data-pg]").forEach(b=>b.onclick=()=>{const k=b.dataset.pg;poiShow=poiShow.includes(k)?poiShow.filter(x=>x!==k):[...poiShow,k];try{localStorage.setItem("rb_poishow",JSON.stringify(poiShow));}catch(e){}drawOsm();
@@ -2664,10 +2667,11 @@ async function wizSave(){const g=wz.groups[wz.i];wz.rd();const f=g.form;
   catch(e){toast("Speichern fehlgeschlagen: "+e.message,5000);}
   $("#wzOk").disabled=false;wizNext();}
 /* ---------- OsmAnd-Favoriten übernehmen (ohne Reise) ---------- */
-const FAV_MAP={"möglicher stellplatz":["wild","idee"],"freier stellplatz":["wild","besucht"],"campingplätze":["camp","besucht"],"trinkwasser":["water","besucht"]};
+const FAV_MAP={"möglicher stellplatz":["wild","idee"],"freier stellplatz":["wild","besucht"],"offizieller stellplatz":["stell","besucht"],"campingplätze":["camp","besucht"],"trinkwasser":["water","besucht"]};
 function guessPoiCat(t){t=(t||"").toLowerCase();
   if(/fähre|faehre|ferry|gewicht|waage/.test(t))return "other";
   if(/picknick|kein übernacht/.test(t))return "sight";
+  if(/offiziell|wohnmobil-stellplatz|womo-stellplatz|aire de/.test(t))return "stell";
   if(/stellplatz|übernacht|schlafplatz|plätzli/.test(t))return "wild";
   if(/camping|campeggio|campsite/.test(t))return "camp";
   if(/quelle|brunnen|trinkwasser|wasserstelle/.test(t))return "water";
@@ -2686,7 +2690,7 @@ async function importOsmandFav(w,after,nImg){
     const desc=g("desc"),addr=gx("address"),am=gx("amenity_origin"),time=g("time");
     const cat=map?map[0]:guessPoiCat(name+" "+desc+" "+am);const status=map?map[1]:"besucht";
     const d=time?new Date(time):null;const ok=d&&!isNaN(d);
-    return {la,lo,typ,dup:known.has(la.toFixed(5)+","+lo.toFixed(5)),extra:{title:name,cat,status,trip:"",section:"",stars:(cat==="wild"||cat==="camp"||cat==="sight")&&stars?stars:0,
+    return {la,lo,typ,dup:known.has(la.toFixed(5)+","+lo.toFixed(5)),extra:{title:name,cat,status,trip:"",section:"",stars:(cat==="wild"||cat==="stell"||cat==="camp"||cat==="sight")&&stars?stars:0,
       desc:[desc,addr&&addr!==name?addr:""].filter(Boolean).join("\n"),source:am?"OsmAnd: "+am.replace(/^Amenity:[^:]*:\s*/,""):"OsmAnd-Favorit"+(typ?" ("+typ+")":""),
       water:cat==="water"?"trink":undefined,created:ok?d.getTime():Date.now(),updated:Date.now(),visited:status==="besucht"&&ok?time.slice(0,10):undefined}};});
   const todo=items.filter(x=>!x.dup);const cnt={};todo.forEach(x=>{const k=CATS[x.extra.cat].n+" · "+STATUS[x.extra.status];cnt[k]=(cnt[k]||0)+1;});
@@ -4705,7 +4709,7 @@ async function gdePgView(g,keys,i=0){const k=keys[i];const b=await gdePgBlob(g,k
 const GDE_T={camp:{n:"Campingplatz",c:"#827717"},stell:{n:"Offizieller Stellplatz",c:"#ef6c00"},uen:{n:"Platz mit Übernachtung",c:"#f9a825"},ziel:{n:"Ziel ohne Übernachtung",c:"#8e24aa"},food:{n:"Einkehr",c:"#c2185b"},anreise:{n:"Anreise",c:"#757575"}};
 const GDE_E={baden:{n:"Baden",c:"#0288d1"},wandern:{n:"Wandern",c:"#2e7d32"},gast:{n:"Gaststätte / Erzeuger",c:"#f4d03f"}};
 /* eigene Kategorien statt WOMO-Farben: Übernachtung → Camping/Stellplatz, Ziele → Sehenswürdigkeit/Wanderung, Einkehr → Restaurant */
-const gdeCat=q=>{if(q.c&&q.c in CATS)return q.c;const e=q.e||(q.info||{}).e;return q.t==="camp"?"camp":q.t==="stell"||q.t==="uen"?"wild":q.t==="food"?"food":q.t==="anreise"?"other":e==="wandern"?"hike":"sight";};
+const gdeCat=q=>{if(q.c&&q.c in CATS)return q.c;const e=q.e||(q.info||{}).e;return q.t==="camp"?"camp":q.t==="stell"?"stell":q.t==="uen"?"wild":q.t==="food"?"food":q.t==="anreise"?"other":e==="wandern"?"hike":"sight";};
 const gdeIco=(q,sz)=>{const k=gdeCat(q);return `<span class="gpin gico" style="width:${sz}px;height:${sz}px;background:${CATS[k].c}" title="${esc(CATS[k].n)}">${svgI(k,Math.round(sz*.66))}</span>`;};
 const gdeCol=q=>q.t==="camp"||q.t==="anreise"||q.t==="food"?GDE_T[q.t].c:(GDE_E[q.e]||GDE_T[q.t]).c;
 const gdeAlive=()=>gdes.filter(g=>!g.del);const GDE_RING="#1e3cff";
@@ -4893,13 +4897,13 @@ function gdeClickAt(lat,lon,z){if(rteDraw||placing)return false;const vis=gdeSin
   gdeOpen(hit[0][1],hit[0][2]);return true;}
 /* PC: Klick öffnet direkt die Details (kein Kärtchen unten); Handy: Kärtchen unten, «Details» öffnet das Fenster */
 function gdeOpen(g,q){if(IS_PC){wptCardHide();gdeDetail(g,q);}else gdeCard(g,q);}
-const gdeInfoTxt=I=>[I.long||I.desc,I.bg?"Hintergrund: "+I.bg:"",I.access?"Zufahrt: "+I.access:"",I.equip?"Ausstattung: "+I.equip:"",I.price?"Preis: "+I.price:"",I.open?"Geöffnet: "+I.open:"",I.max?"Max. WOMOs: "+I.max:"",I.contact?"Kontakt: "+I.contact:""].filter(Boolean).join("\n");
+const gdeInfoTxt=I=>[I.long||I.desc,I.bg?"Hintergrund: "+I.bg:"",I.access?"Zufahrt: "+I.access:"",I.equip?"Ausstattung: "+I.equip:"",I.price?"Preis: "+I.price:"",I.open?"Geöffnet: "+I.open:"",I.alt?"Höhe: "+I.alt+" m ü. M.":"",I.clear?"Durchfahrtshöhe: "+I.clear:"",I.contact?"Kontakt: "+I.contact:""].filter(Boolean).join("\n");
 function gdeDetail(g,q){const I=q.info||{},PK=gdePgKeys(g,I.pages||(I.page?[I.page]:[])),T=GDE_T[q.t],E=GDE_E[q.e],nr=q.n.match(/^[A-Z]{1,4}(\d{2,4})$/);
   const row=(k,v)=>v?`<div class="mrow" style="cursor:default"><span class="mtx"><small>${k}</small><b style="font-weight:500">${esc(String(v))}</b></span></div>`:"";
   openPanel(`<h2 style="display:flex;align-items:center;gap:12px">${gdeIco(q,26)}<span>${esc(I.name||q.title||q.n)}${I.page?`<b style="font-weight:800;white-space:nowrap"> · S. ${esc(String(I.page))}</b>`:""}</span></h2><p class="muted">${esc(g.name)}${nr?` · Nr. ${esc(nr[1])}`:""}${q.tour?` · Tour ${q.tour}`:""} · ${esc(T.n)}${E?` · ${esc(E.n)}`:""}${me?` · <b>${distKm(me,q).toFixed(distKm(me,q)<10?1:0)} km</b> Luftlinie`:""}</p>
    ${I.long||I.desc?`<p style="font-size:15px;line-height:1.45">${esc(I.long||I.desc)}</p>`:""}
    ${I.bg?`<div class="mgh">Hintergrund</div><p style="font-size:14px;line-height:1.45;margin-top:4px">${esc(I.bg)}</p>`:""}
-   <div class="mgrp">${row("Zufahrt",I.access)}${row("Ausstattung",I.equip)}${row("Preis",I.price)}${row("Geöffnet",I.open)}${row("Max. WOMOs",I.max)}${row("Kontakt",I.contact)}</div>${I.desc||I.long?"":`<p class="muted" style="font-size:13px">Zu diesem Platz ist noch keine Beschreibung importiert – die Tour-Datei (WOMO_…_Tour${q.tour||"…"}.json) über «Reiseführer importieren» einlesen.</p>`}
+   <div class="mgrp">${row("Zufahrt",I.access)}${row("Ausstattung",I.equip)}${row("Preis",I.price)}${row("Geöffnet",I.open)}${row("Höhe",I.alt?I.alt+" m ü. M.":"")}${row("Durchfahrtshöhe",I.clear)}${row("Kontakt",I.contact)}</div>${I.desc||I.long?"":`<p class="muted" style="font-size:13px">Zu diesem Platz ist noch keine Beschreibung importiert – die Tour-Datei (WOMO_…_Tour${q.tour||"…"}.json) über «Reiseführer importieren» einlesen.</p>`}
    <div class="muted" style="margin-top:8px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">${q.approx?`<span style="background:#fff3c4;color:#6b5200;border-radius:6px;padding:1px 7px;font-weight:600">Lage ungefähr</span>`:""}<button class="alink" data-coco="${q.lat.toFixed(5)}, ${q.lon.toFixed(5)}" title="Koordinaten kopieren">${q.lat.toFixed(5)}, ${q.lon.toFixed(5)}</button></div>
    <div class="actions">${PK.length?`<button class="btn" id="gdPgB">${mi("book",16)} Buchseite${PK.length>1?"n":""} (S. ${esc(PK.join(", "))})</button>`:""}<a class="btn or" href="geo:${q.lat},${q.lon}?q=${q.lat},${q.lon}(${encodeURIComponent(I.name||q.title||q.n)})">Navigieren</a><button class="btn sec" id="gdAdd">＋ Als Punkt</button>${q.tour&&g.tours&&g.tours[q.tour]?`<button class="btn sec" id="gdTr">Tour ${q.tour} – Übersicht</button>`:""}</div>`);
   const tr=$("#gdTr");if(tr)tr.onclick=()=>gdeTour(g,String(q.tour));const pb=$("#gdPgB");if(pb)pb.onclick=()=>gdePgView(g,PK,0);
@@ -4999,7 +5003,7 @@ function rteNavUpd(){const b=$("#navBox");if(!rteNav||!b)return;const r=rtes.fin
 /* ---------- Fahrmodus ----------
    Grosse Knöpfe für unterwegs: Karte folgt dem Standort, Bildschirm bleibt an, Punkt mit einem Tipp, Foto-Punkt, Fahne, Aufzeichnung. */
 let driveOn=false,driveWL=null;
-const QUICK=[["wild","Stellplatz"],["camp","Camping"],["water","Wasser"],["fuel","Tanken"],["shop","Einkauf"],["food","Restaurant"],["sight","Sehenswert"],["service","Auto"],["warn","Achtung"]];
+const QUICK=[["wild","Frei"],["stell","Stellplatz"],["camp","Camping"],["water","Wasser"],["fuel","Tanken"],["shop","Einkauf"],["food","Restaurant"],["sight","Sehenswert"],["service","Auto"],["warn","Achtung"]];
 function driveUI(){let bar=$("#driveBar");
   if(!driveOn){if(bar)bar.style.display="none";document.body.classList.remove("drive");return;}
   document.body.classList.add("drive");
