@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Sicherheitsregeln: Code nur von hier (Fingerabdruck), cdnjs und unpkg (mit Prüfsumme). Fingerabdruck setzt /home/claude/tools/csp.py -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-IqKJ+lLanl4TpZWYLgLYSL2r+B5CdJTeEnGySjzJUo4=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Rs6uv6E7Py4BRWkWxJcYXQEs98oKd9weKMieTvjgXk4=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#92b78c">
 <title>IbexMap</title>
@@ -724,7 +724,7 @@ const ADM=(()=>{try{if(new URLSearchParams(location.search).has("admin")){sessio
   return sessionStorage.getItem("rb_admin")==="1"&&matchMedia("(min-width:900px)").matches;}catch(e){return false;}})();
 if(ADM)document.body.classList.add("adm");
 const GROUP="IbexMap";
-const VERSION="v14.9";
+const VERSION="v14.10";
 /* Startzeit-Messung: Sekunden seit dem Öffnen der App (im Menü › Gerät › Startzeit) */
 const ST_MARKS=[];function stMark(t){if(ST_MARKS.some(m=>m.t===t))return;ST_MARKS.push({t,s:performance.now()/1000});}
 /* Vorschlag Marokko: Sektoren in Reihenfolge der Route. box=[Süd,West,Nord,Ost], erste passende Box gilt */
@@ -1881,7 +1881,7 @@ $("#legBtn").onclick=()=>{const dot=(bg,ring,inner)=>`<span style="display:inlin
   openPanel(`<h2>${mi("legend",22)} Legende</h2>
    <div class="mgh">Eigene Punkte</div><div class="mgrp">${Object.entries(CATS).map(([k,v])=>row(icoBadge(k,v.c,24),esc(v.n))).join("")}</div>
    <div class="mgh">Reiseführer WOMO</div><div class="mgrp">${row(dot(CATS.camp.c,"0 0 0 2px #fff,0 0 0 5px "+GDE_RING+",0 0 0 6.5px #fff",svgI("camp",16)),"WOMO-Platz","gleiche Symbole wie eigene Punkte, mit kräftig blauem Ring")}${row(`<div class="clu gdeclu" style="width:30px;height:30px;position:relative"><i style="font-size:9px">T5</i></div>`,"Tour-Blase","bis Zoom 8: alle Plätze einer Tour; antippen zoomt hinein")}${row(`<div class="clu gdeclu" style="width:30px;height:30px;position:relative"><i style="font-size:8px">WOMO</i></div>`,"Gruppe","mehrere nahe Plätze; antippen zoomt hinein")}</div>
-   <div class="mgh">Tourenbuch Pistenkuh</div><div class="mgrp">${row(`<svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 21V2" stroke="#5e1675" stroke-width="2" stroke-linecap="round"/><path d="M5 2.5h12l-3 4 3 4H5z" fill="#8e24aa"/></svg>`,"Start einer Tour","lila Fähnchen; ab Zoom 9 mit Kürzel und Schwierigkeit (SG)")}${row(`<svg width="34" height="10"><path d="M1 5h32" stroke="#8e24aa" stroke-width="3.5" stroke-dasharray="7 5"/></svg>`,"Tourenbuch-Strecke","lila gestrichelt")}${row(`<span class="rwp pk"><i></i></span>`,"Roadbook-Wegpunkt","bei gewählter Tour; Namen ab Zoom 12")}</div>
+   <div class="mgh">Tourenbuch Pistenkuh</div><div class="mgrp">${row(`<svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 21V2" stroke="#5e1675" stroke-width="2" stroke-linecap="round"/><path d="M5 2.5h12l-3 4 3 4H5z" fill="#2e7d32" stroke="#8e24aa" stroke-width="1.8"/></svg>`,"Start einer Tour","grünes Fähnchen mit lila Rand; ab Zoom 9 mit Kürzel und Schwierigkeit (SG)")}${row(`<svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 21V2" stroke="#5e1675" stroke-width="2" stroke-linecap="round"/><path d="M5 2.5h12l-3 4 3 4H5z" fill="#c62828" stroke="#8e24aa" stroke-width="1.8"/></svg>`,"Ende einer Tour","rotes Fähnchen mit lila Rand")}${row(`<svg width="34" height="10"><path d="M1 5h32" stroke="#8e24aa" stroke-width="3.5" stroke-dasharray="7 5"/></svg>`,"Tourenbuch-Strecke","lila gestrichelt")}${row(`<span class="rwp pk"><i></i></span>`,"Roadbook-Wegpunkt","bei gewählter Tour; Namen ab Zoom 12")}</div>
    <div class="mgh">Eigene Strecken</div><div class="mgrp">${row(`<svg width="34" height="10"><path d="M1 5h32" stroke="#1565c0" stroke-width="3.5" stroke-dasharray="7 5"/></svg>`,"Geplant","blau gestrichelt")}${row(`<svg width="34" height="10"><path d="M1 5h32" stroke="#1b5e20" stroke-width="3.5"/></svg>`,"Gefahren","grün")}${row(`<span class="rteend" style="background:#2e7d32">S</span>`,"Start / Ziel","S grün, Z rot (Z nur bei gewählter Strecke)")}</div>
    <div class="mgh">POI-Overlay</div><p class="muted">Kleine Symbole ohne Ring: Orte aus OpenStreetMap (Versorgung, Werkstatt, Wasser …), ab Zoom ${OSM_MINZOOM}.</p>`);};
 /* POI-Anzahlen je Gruppe: einmal in einem Durchgang zählen und merken, bis sich die geladenen Länder ändern (vorher bei jedem Öffnen des Filters alle Orte × alle Gruppen) */
@@ -4353,7 +4353,7 @@ function rteAddDialog(pid){const p=points.find(x=>x.id===pid);if(!p)return;
 function lineThin(l){if(l.length<3)return l;const o=[l[0]];for(let i=1;i<l.length-1;i++){const a=o[o.length-1];if(distKm({lat:a[0],lon:a[1]},{lat:l[i][0],lon:l[i][1]})>=.008)o.push(l[i]);}o.push(l[l.length-1]);
   return o.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)]);}
 /* Tourenbuch-Start: lila Fähnchen (Form statt nur Farbe – lila ist nur für Pistenkuh) */
-const pkFlag=(lb,big)=>L.divIcon({className:"",iconSize:big?[28,31]:[20,22],iconAnchor:big?[6,30]:[4,21],html:`<div class="pkflag${big?" big":""}"><svg width="${big?28:20}" height="${big?31:22}" viewBox="0 0 20 22"><path d="M4 21V2" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M4 21V2" stroke="#5e1675" stroke-width="2" stroke-linecap="round"/><path d="M5 2.5h12l-3 4 3 4H5z" fill="#8e24aa" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>${lb?`<span class="rtelbl" style="color:#5e1675;left:${big?22:16}px;top:${big?9:6}px">${esc(lb)}</span>`:""}</div>`});
+const pkFlag=(lb,big,fill)=>L.divIcon({className:"",iconSize:big?[28,31]:[20,22],iconAnchor:big?[6,30]:[4,21],html:`<div class="pkflag${big?" big":""}"><svg width="${big?28:20}" height="${big?31:22}" viewBox="0 0 20 22"><path d="M4 21V2" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M4 21V2" stroke="#5e1675" stroke-width="2" stroke-linecap="round"/><path d="M5 2.5h12l-3 4 3 4H5z" fill="${fill||"#2e7d32"}" stroke="#8e24aa" stroke-width="1.8" stroke-linejoin="round"/></svg>${lb?`<span class="rtelbl" style="color:#5e1675;left:${big?22:16}px;top:${big?9:6}px">${esc(lb)}</span>`:""}</div>`});
 const endIcon=(t,c,sm,pk)=>L.divIcon({className:"",iconSize:sm?[18,18]:[24,24],iconAnchor:sm?[9,9]:[12,12],html:`<div class="rteend${sm?" sm":""}${pk?" pk":""}" style="background:${c}">${t}</div>`});
 const numIcon=n=>L.divIcon({className:"",iconSize:[20,20],iconAnchor:[-4,26],html:`<div class="rtenum">${n}</div>`});
 /* Tempo bei vielen Touren: Linien auf Canvas statt SVG, je Zoom vereinfacht; S/Z-Marken erst ab Zoom 7 bzw. 9,
@@ -4402,7 +4402,8 @@ function drawRoutes(){rteLayer.clearLayers();if(ADM)return;
       /* Beschriftung: weit draussen keine (überlappt), ab Zoom 9 Kürzel + SG, nah dran (ab 13) nur bei der gewählten Strecke */
       const lb=foc||(z>=9&&z<13)?(r.code||(r.name&&r.name.length<=14?r.name:""))+(r.src&&pkSG(r)?" · SG "+pkSG(r):""):"";
       L.marker(a,{icon:r.src?pkFlag(lb+(foc&&r._wpStart?" · "+r._wpStart:""),foc):lb?L.divIcon({className:"",iconSize:foc?[24,24]:[18,18],iconAnchor:foc?[12,12]:[9,9],html:`<div class="rteend${foc?"":" sm"}${r.src?" pk":""}" style="background:#2e7d32">S</div><span class="rtelbl">${esc(lb)}</span>`}):endIcon("S","#2e7d32",!foc,!!r.src),zIndexOffset:900,title:"Start: "+(r.name||"Strecke")}).addTo(rteLayer).on("click",go);
-      if(foc)L.marker(b,{icon:endIcon("Z","#c62828",!foc,!!r.src),zIndexOffset:900,title:"Ziel: "+(r.name||"Strecke")}).addTo(rteLayer).on("click",go);}
+      if(r.src)L.marker(b,{icon:pkFlag("",foc,"#c62828"),zIndexOffset:880,title:"Ziel: "+(r.name||"Tour")}).addTo(rteLayer).on("click",go);
+      else if(foc)L.marker(b,{icon:endIcon("Z","#c62828",!foc,!!r.src),zIndexOffset:900,title:"Ziel: "+(r.name||"Strecke")}).addTo(rteLayer).on("click",go);}
     if(foc){
       /* Wegpunkt praktisch am Start (< 60 m): nicht unter der Startmarke verstecken – sein Name kommt an die Startmarke */
       const a0=r.line[0],near=q=>distKm({lat:a0[0],lon:a0[1]},q)<.06;
