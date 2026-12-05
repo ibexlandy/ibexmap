@@ -1,4 +1,4 @@
-IbexMap – v14.4 (privates Projekt)
+IbexMap – v14.5 (privates Projekt)
 ==========================================
 
 Inhalt des Ordners
@@ -376,6 +376,13 @@ NEU IN v6.8
 NEU IN v7.1
 - Vektorkarte erstellen per Doppelklick: Offline-Daten › Land › «Karte erstellen (PC)» › «Startdatei herunterladen». Die Datei <Land>_laden.bat holt das Programm pmtiles, sucht die neueste Weltkarte von Protomaps und schneidet das Land heraus (Ordner IbexMap-Karten im Benutzerordner); danach in IbexMap «Datei laden». Kein cmd, kein Befehl, kein Datum mehr. Der Befehl von Hand bleibt unter «Von Hand (für Fortgeschrittene)».
 - Geprüft: Ganz in der App geht es nicht – der Protomaps-Server sperrt den Zugriff aus dem Browser (CORS).
+
+NEU IN v14.5
+  - Pistenkuh-Strecke: Überschrift «Pistenkuh AAI» mit Sternen und Schwierigkeitsgrad (z. B. ★★★ SG 2).
+  - Menü › Reiseführer: pro Reiseführer (WOMO) und pro Tourenbuch (Pistenkuh) eine Reise wählbar. Beim Tourenbuch gilt sie für alle Touren auf einmal; neu importierte Touren übernehmen sie (vorher: die gerade aktive Reise des Geräts). Der Reisefilter der Karte blendet Führer und Touren anderer Reisen aus; «＋ Als Punkt» übernimmt die Reise des Führers.
+  - Pistenkuh-Übersicht: «Pistenkuh_Uebersicht.json» ergänzt alle 46 Touren mit Steckbrief (Sterne, FZK, SG, km, offroad-km, Zeit, Seite) – vorhandene Beschreibungen bleiben erhalten.
+  - Pistenkuh-Wegpunkte zeigen ihre Art aus dem Namen (4. Buchstabe): Kreuzung, Furt, Ort, Brunnen, Stellplatz, Tankstelle, Polizei …
+  - Steckbrief erklärt die Fahrzeugklassen (FZK 1 = Geländewagen wie Defender) und die Schwierigkeitsgrade.
 
 NEU IN v14.4
   - Pistenkuh-Beschreibungen: Reiseführer importieren › Pistenkuh › .json-Datei (z. B. «Pistenkuh_AAI.json») – die Strecke zeigt Steckbrief (Sterne, Gebiet, Start/Ziel, FZK, SG, Zeit, km, offroad-km, Reisezeit), Einführung, Routenbeschreibung, Weiterfahrt; die Wegpunkte im Roadbook und auf der Infokarte die Hinweise aus dem Buch.
