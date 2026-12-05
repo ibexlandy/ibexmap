@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Sicherheitsregeln: Code nur von hier (Fingerabdruck), cdnjs und unpkg (mit Prüfsumme). Fingerabdruck setzt /home/claude/tools/csp.py -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EzhPyKdJK4v5O/FxhqEi0ZEgBlfpFj25D0a0SYlLTH8=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-207WQjcZtIbW/ZgaqM9D3lrSOT+CtOUJl3gymp9pghk=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#92b78c">
 <title>IbexMap</title>
@@ -329,6 +329,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .rwp{display:flex;align-items:center;gap:3px;white-space:nowrap}.rteend.pk{box-shadow:0 0 0 3px #8e24aa,0 1px 5px rgba(0,0,0,.45)}.rwp.pk i{box-shadow:0 0 0 2.5px #8e24aa,0 1px 3px rgba(0,0,0,.5)}
 .rwp i{display:block;flex:none;width:10px;height:10px;background:#1565c0;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.5)}.rwp span{font:700 10.5px system-ui,sans-serif;color:#0d3c78;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff}
 .rwpb{flex:none;min-width:30px;padding:3px 5px;border-radius:6px;background:#e3edf8;color:#0d3c78;font:700 12px system-ui,sans-serif;text-align:center}
+.pkflag{position:relative;width:20px;height:22px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}.pkflag svg{display:block}
 .rteend.sm{width:18px;height:18px;font-size:10px;line-height:14px}
 .rtenum{position:relative;width:20px;height:20px;border-radius:50%;background:#13200f;color:#fff;font:700 11px/16px system-ui,sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4);display:inline-block;flex:none}.placebar .btn{padding:10px 12px}
 #map.placing .fab,#map.placing .leaflet-control-scale{display:none}
@@ -378,6 +379,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
     <button class="fab" id="driveBtn" title="Fahrmodus" style="left:12px;right:auto;bottom:calc(20px + var(--sb))"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/><path d="M3.8 10.5c2.6-.9 5.4-1.3 8.2-1.3s5.6.4 8.2 1.3M10.2 13.6 7.6 20M13.8 13.6l2.6 6.4"/></svg></button>
     <button class="fab" id="flagBtn" title="Fahnen (Vormerker)" style="top:76px;left:12px;right:auto;bottom:auto;display:none"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 22V3" stroke="#d84315" stroke-width="2.4" stroke-linecap="round"/><path d="M6 3.5h12l-3 4.5 3 4.5H6z" fill="#d84315"/></svg><b class="fcount"></b></button>
     <button class="fab" id="searchBtn" title="Ort suchen" style="top:12px;left:12px;right:auto;bottom:auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
+    <button class="fab" id="legBtn" title="Legende: was bedeuten die Symbole?" style="bottom:calc(260px + var(--sb))"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><circle cx="8" cy="9" r="1.6" fill="currentColor"/><path d="M11.5 9h6M11.5 15h6"/><path d="M6.4 16.6 8 13.4l1.6 3.2z" fill="currentColor"/></svg></button>
     <button class="fab" id="filtBtn" title="Filter: was auf der Karte angezeigt wird" style="bottom:calc(80px + var(--sb))"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg></button>
   </div>
 </div>
@@ -532,7 +534,7 @@ onmessage=async ev=>{if(ev.data&&ev.data.t==="ack"){if(ackR){const r=ackR;ackR=n
 const CATS={
   wild:{n:"Stellplatz",c:"#2e7d32",i:"🌲"},
   camp:{n:"Camping",c:"#1565c0",i:"⛺"},
-  sight:{n:"Sehenswürdigkeit",c:"#8e24aa",i:"★"},
+  sight:{n:"Sehenswürdigkeit",c:"#a86b00",i:"★"},
   hike:{n:"Wanderung",c:"#6d4c41",i:"🏔️"},
   shop:{n:"Einkauf",c:"#00897b",i:"🛒"},
   food:{n:"Restaurant",c:"#c2185b",i:"🍴"},
@@ -561,6 +563,8 @@ const ICON={
   other:`<circle cx="12" cy="12" r="9.5" fill="#fff"/><circle cx="12" cy="7.3" r="1.5" fill="${D}"/><rect x="10.8" y="10" width="2.4" height="8" rx="1" fill="${D}"/>`
 };
 const MI={
+  info:`<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/>`,
+  legend:`<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><circle cx="8" cy="9" r="1.6" fill="currentColor"/><path d="M11.5 9h6M11.5 15h6"/><path d="M6.4 16.6 8 13.4l1.6 3.2z" fill="currentColor"/>`,
   cal:`<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>`,
   bag:`<rect x="3" y="7.5" width="18" height="12.5" rx="2"/><path d="M9 7.5V5.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5.5v2M3 12.5h18"/>`,
   globe:`<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.8 3.8 5.8 3.8 9s-1.2 6.2-3.8 9c-2.6-2.8-3.8-5.8-3.8-9S9.4 5.8 12 3z"/>`,
@@ -720,7 +724,7 @@ const ADM=(()=>{try{if(new URLSearchParams(location.search).has("admin")){sessio
   return sessionStorage.getItem("rb_admin")==="1"&&matchMedia("(min-width:900px)").matches;}catch(e){return false;}})();
 if(ADM)document.body.classList.add("adm");
 const GROUP="IbexMap";
-const VERSION="v14.7";
+const VERSION="v14.8";
 /* Startzeit-Messung: Sekunden seit dem Öffnen der App (im Menü › Gerät › Startzeit) */
 const ST_MARKS=[];function stMark(t){if(ST_MARKS.some(m=>m.t===t))return;ST_MARKS.push({t,s:performance.now()/1000});}
 /* Vorschlag Marokko: Sektoren in Reihenfolge der Route. box=[Süd,West,Nord,Ost], erste passende Box gilt */
@@ -846,7 +850,10 @@ function inGeom(x,y,g){if(!g)return false;const polys=g.type==="Polygon"?[g.coor
   return polys.some(p=>inRing(x,y,p[0])&&!p.slice(1).some(h=>inRing(x,y,h)));}
 
 /* ---------- Karte ---------- */
-const map=L.map("map",{zoomControl:false});
+const map=L.map("map",{zoomControl:false,wheelPxPerZoomLevel:90});
+/* Neu zeichnen nach Zoom/Verschieben gesammelt und leicht verzögert: beim schnellen Zoomen (Mausrad, Pinch) nicht nach jedem Zwischenschritt
+   Punkte, Reiseführer und Strecken neu aufbauen – erst wenn die Karte kurz ruht, dann in einem Animationsframe */
+const mapIdle=(()=>{const q=new Map();let t=0;return (k,fn)=>{q.set(k,fn);clearTimeout(t);t=setTimeout(()=>requestAnimationFrame(()=>{const a=[...q.values()];q.clear();a.forEach(f=>{try{f();}catch(e){console.error(e);}});}),140);};})();
 /* Schnellstart: sofort die letzte Ansicht zeigen, damit nur die nötigen Kartenbilder geladen werden */
 (()=>{let lv=null;try{lv=JSON.parse(localStorage.getItem("rb_view")||"null");}catch(e){}
   if(lv&&isFinite(lv.lat)&&isFinite(lv.lon)&&isFinite(lv.z))map.setView([lv.lat,lv.lon],lv.z,{animate:false});else map.setView([31.8,-6.5],6);})();
@@ -1182,7 +1189,7 @@ const layer=L.layerGroup().addTo(map);
 let points=[];const thumbs={};
 
 /* Punkte einer Strecke: runde Marke in der Streckenfarbe (violett gefahren, blau geplant) mit Kamera bzw. Kategorie-Symbol */
-function rtePinIcon(p,r){const col=r.status==="gefahren"?"#6a1b9a":"#1565c0",S=26,ph=(p.photos||[]).length;
+function rtePinIcon(p,r){const col=r.status==="gefahren"?"#1b5e20":"#1565c0",S=26,ph=(p.photos||[]).length;
   return L.divIcon({className:"",iconSize:[S,S],iconAnchor:[S/2,S/2],popupAnchor:[0,-S/2],
     html:`<div class="rpin" style="background:${col}" title="Strecke: ${esc(r.name||"")}">${ph?`<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${MI.photo}</svg>`:svgI(p.cat in CATS?p.cat:"other",14)}</div>`});}
 function pinIcon(p,r){if(r)return rtePinIcon(p,r);const c=CATS[p.cat]||CATS.other;const S=p.imp?40:30;
@@ -1243,7 +1250,7 @@ function drawPoints(){layer.clearLayers();
        if(b.getNorthEast().equals(b.getSouthWest()))map.setView(b.getCenter(),CLUSTER_MAXZOOM);else map.fitBounds(b,{padding:[50,50],maxZoom:CLUSTER_MAXZOOM});});}}
 const CLUSTER_MAXZOOM=13,CLUSTER_MIXZOOM=9;let clusterOn=true;try{clusterOn=localStorage.getItem("rb_cluster")!=="0";}catch(e){}
 /* neu zeichnen nach Zoom; nah dran auch nach Verschieben, sobald der Bildausschnitt den gezeichneten Bereich verlässt */
-map.on("moveend",()=>{const z=map.getZoom();if(z!==ptDrawn.z){drawPoints();return;}if(ptDrawn.b){try{if(!ptDrawn.b.contains(map.getBounds()))drawPoints();}catch(e){}}});
+map.on("moveend",()=>mapIdle("pts",()=>{const z=map.getZoom();if(z!==ptDrawn.z){drawPoints();return;}if(ptDrawn.b){try{if(!ptDrawn.b.contains(map.getBounds()))drawPoints();}catch(e){}}}));
 
 /* Abgleich-Erinnerung: oranger Punkt am ⟳, wenn Änderungen noch nicht abgeglichen sind oder der letzte Abgleich über einen Tag her ist */
 let syncDotT=null;function syncDotSoon(){clearTimeout(syncDotT);syncDotT=setTimeout(syncDot,2500);}
@@ -1356,7 +1363,7 @@ function drawOsm(){osmLayer.clearLayers();
 const poiGridC=new WeakMap();
 function poiGrid(p){let g=poiGridC.get(p.items);if(g)return g;g=new Map();for(const x of p.items){const k=Math.floor(x.a*5)*4000+Math.floor(x.o*5);let c=g.get(k);if(!c)g.set(k,c=[]);c.push(x);}poiGridC.set(p.items,g);return g;}
 /* nach Zoom oder Verschieben einmal neu zeichnen (zoomend und moveend kommen beide – nur einmal rechnen) */
-let osmT=0;map.on("moveend",()=>{clearTimeout(osmT);osmT=setTimeout(drawOsm,60);});
+map.on("moveend",()=>mapIdle("osm",drawOsm));
 function showPoi(x){const k0=x.m.find(poiVis)||x.m[0],[gi,ii]=k0.split(".").map(Number),g=POI_GROUPS[gi],t=x.t,pi=poiInfo(k0,t),kind=pi.l;
   const nm=t.name||t["name:fr"]||t["name:de"]||t.brand||kind;const d="";
   const row=(l,v)=>v?`<div><b>${l}:</b> ${esc(v)}</div>`:"";
@@ -1562,7 +1569,7 @@ $("#sheet").addEventListener("click",e=>{const ok=e.target.id==="sheet"&&sheetDo
 /* ---------- Freie Suche wie OsmAnd: deutsche Begriffe → OpenStreetMap-Kategorien (Umgebung), plus Namen weltweit ---------- */
 /* Kategorien wie in OsmAnd: Gruppe → Arten (Name, Suchwörter, OSM-Abfrage) */
 const POI_GROUPS=[
- {g:"Café und Restaurant",i:"food",c:"#8e24aa",items:[
+ {g:"Café und Restaurant",i:"food",c:"#c2185b",items:[
   ["Restaurant",/^(restaurant|essen)/,'nwr["amenity"="restaurant"]'],["Café",/^(café|cafe|kaffee)/,'nwr["amenity"="cafe"]'],
   ["Bar",/^(bar|bier|pub)$/,'nwr["amenity"~"^(bar|pub)$"]'],["Imbiss",/^(imbiss|fast ?food|snack)/,'nwr["amenity"="fast_food"]']]},
  {g:"Lebensmittel und Supermarkt",i:"shop",c:"#00897b",items:[
@@ -1602,7 +1609,7 @@ const POI_GROUPS=[
   ["Grill- / Feuerstelle",/^(grill|feuerstelle|feuer)/,'nwr["leisure"="firepit"];nwr["amenity"="bbq"]'],
   ["Picknickplatz / Rastplatz",/^(picknick|rastplatz)/,'nwr["leisure"="picnic_table"];nwr["tourism"="picnic_site"];nwr["highway"="rest_area"]'],
   ["Sitzbank",/^(sitzbank|ruhebank)/,'node["amenity"="bench"]'],["Spielplatz",/^(spielplatz)/,'nwr["leisure"="playground"]'],["Schwimmbad",/^(schwimm|hallenbad|freibad)/,'nwr["leisure"="swimming_pool"]["access"!="private"]']]},
- {g:"Sehenswürdigkeiten und Kultur",i:"sight",c:"#8e24aa",items:[
+ {g:"Sehenswürdigkeiten und Kultur",i:"sight",c:"#a86b00",items:[
   ["Sehenswürdigkeit",/^(sehenswürdig|attraktion)/,'nwr["tourism"="attraction"]'],["Museum",/^(museum)/,'nwr["tourism"="museum"]'],
   ["Burg / Kasbah / Festung",/^(burg|schloss|kasbah|festung|ksar)/,'nwr["historic"~"^(castle|fort)$"]'],["Ruine",/^(ruine)/,'nwr["historic"="ruins"]'],
   ["Moschee",/^(moschee)/,'nwr["amenity"="place_of_worship"]["religion"="muslim"]'],["Kirche",/^(kirche)/,'nwr["amenity"="place_of_worship"]["religion"="christian"]'],
@@ -1824,7 +1831,7 @@ function googleFromCSV(t){const rows=parseCSV(t);if(rows.length<2)return [];cons
   return rows.slice(1).map(r=>{const url=iU>=0?r[iU]:"";return {name:iT>=0?r[iT]:"",note:iN>=0?r[iN]:"",url,addr:"",ll:coordsFromUrl(url)};}).filter(x=>x.name);}
 
 /* ---------- Fahnen: temporäre Vormerker wie die Markierungen in OsmAnd ---------- */
-const FLAG_COLORS=["#d84315","#1e6fd9","#2e9e44","#f57c00","#8e24aa","#00897b","#f9a825"];
+const FLAG_COLORS=["#d84315","#1e6fd9","#2e9e44","#f57c00","#5d4037","#00897b","#f9a825"];
 const flagColor=f=>FLAG_COLORS[(f.color??0)%FLAG_COLORS.length];
 let flags=[],flagDel=[];const flagLayer=L.layerGroup().addTo(map);
 async function loadFlags(){try{const m=await getOne("meta","flags");flags=m?m.list||[]:[];flagDel=m?m.del||[]:[];}catch(e){}drawFlags();}
@@ -1868,6 +1875,21 @@ function mergeFlags(rl,rd){const del=new Set([...flagDel,...(rd||[])].map(x=>x.i
   flags=[...m.values()].filter(f=>!del.has(f.id)).sort((a,b)=>a.created-b.created);}
 /* ---------- Kartenfilter ---------- */
 $("#filtBtn").onclick=showMapFilter;
+/* Legende: alle Arten von Markern auf einen Blick */
+$("#legBtn").onclick=()=>{const dot=(bg,ring,inner)=>`<span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:${bg};box-shadow:${ring};flex:none">${inner||""}</span>`;
+  const row=(ic,t,s)=>`<div class="mrow" style="cursor:default"><span class="mic">${ic}</span><span class="mtx"><b>${t}</b>${s?`<small>${s}</small>`:""}</span></div>`;
+  openPanel(`<h2>${mi("legend",22)} Legende</h2>
+   <div class="mgh">Eigene Punkte</div><div class="mgrp">${Object.entries(CATS).map(([k,v])=>row(icoBadge(k,v.c,24),esc(v.n))).join("")}</div>
+   <div class="mgh">Reiseführer WOMO</div><div class="mgrp">${row(dot(CATS.camp.c,"0 0 0 2px #fff,0 0 0 5px "+GDE_RING+",0 0 0 6.5px #fff",svgI("camp",16)),"WOMO-Platz","gleiche Symbole wie eigene Punkte, mit kräftig blauem Ring")}${row(`<div class="clu gdeclu" style="width:30px;height:30px;position:relative"><i style="font-size:9px">T5</i></div>`,"Tour-Blase","weit draussen: alle Plätze einer Tour; antippen zoomt hinein")}${row(`<div class="clu gdeclu" style="width:30px;height:30px;position:relative"><i style="font-size:8px">WOMO</i></div>`,"Gruppe","mehrere nahe Plätze; antippen zoomt hinein")}</div>
+   <div class="mgh">Tourenbuch Pistenkuh</div><div class="mgrp">${row(`<svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 21V2" stroke="#5e1675" stroke-width="2" stroke-linecap="round"/><path d="M5 2.5h12l-3 4 3 4H5z" fill="#8e24aa"/></svg>`,"Start einer Tour","lila Fähnchen; ab Zoom 8 mit Kürzel und Schwierigkeit (SG)")}${row(`<svg width="34" height="10"><path d="M1 5h32" stroke="#8e24aa" stroke-width="3.5" stroke-dasharray="7 5"/></svg>`,"Tourenbuch-Strecke","lila gestrichelt")}${row(`<span class="rwp pk"><i></i></span>`,"Roadbook-Wegpunkt","bei gewählter Tour; Namen ab Zoom 12")}</div>
+   <div class="mgh">Eigene Strecken</div><div class="mgrp">${row(`<svg width="34" height="10"><path d="M1 5h32" stroke="#1565c0" stroke-width="3.5" stroke-dasharray="7 5"/></svg>`,"Geplant","blau gestrichelt")}${row(`<svg width="34" height="10"><path d="M1 5h32" stroke="#1b5e20" stroke-width="3.5"/></svg>`,"Gefahren","grün")}${row(`<span class="rteend" style="background:#2e7d32">S</span>`,"Start / Ziel","S grün, Z rot (Z nur bei gewählter Strecke)")}</div>
+   <div class="mgh">POI-Overlay</div><p class="muted">Kleine Symbole ohne Ring: Orte aus OpenStreetMap (Versorgung, Werkstatt, Wasser …), ab Zoom ${OSM_MINZOOM}.</p>`);};
+/* POI-Anzahlen je Gruppe: einmal in einem Durchgang zählen und merken, bis sich die geladenen Länder ändern (vorher bei jedem Öffnen des Filters alle Orte × alle Gruppen) */
+let poiCntC={k:"",v:null};
+function poiCnt(){const k=poiOff.map(p=>p.cc+":"+p.items.length+":"+(p.upd||"")).join("|")+"#"+hotelCode();if(poiCntC.k===k&&poiCntC.v)return poiCntC.v;
+  const hc=hotelCode(),v={H:0};POI_GROUPS.forEach((g,gi)=>v[gi]=0);
+  for(const p of poiOff)for(const x of p.items){const seen={};for(const m of x.m){if(m===hc){if(!seen.H){v.H++;seen.H=1;}continue;}const gi=m.split(".")[0];if(!seen[gi]&&gi in v){v[gi]++;seen[gi]=1;}}}
+  poiCntC={k,v};return v;}
 function showMapFilter(){
   if(!poiOffDone)loadPoiOff().then(()=>{if($("#mfClose"))showMapFilter();});
   /* beim Neuzeichnen (an-/abwählen) die Scrollposition halten */
@@ -1880,8 +1902,8 @@ function showMapFilter(){
     <div class="chips"><button class="chip ${clusterOn?"on":""}" id="mfClu">◉ Nahe Punkte gruppieren (bis Zoom ${CLUSTER_MAXZOOM-1})</button></div>
     ${gdeFilterHtml()}
     <h3>POI-Overlay (wie OsmAnd)</h3>
-    ${poiOff.length?`<div class="chips">${POI_GROUPS.map((g,gi)=>`<button class="chip ${poiShow.includes(String(gi))?"on":""}" data-pg="${gi}">${icoBadge(g.i,g.c,20)}${esc(g.g)} (${poiOff.reduce((a,p)=>a+p.items.filter(x=>x.m.some(m=>m.startsWith(gi+".")&&m!==hotelCode())).length,0).toLocaleString("de-CH")})</button>`
-      +(hotelCode()&&String(gi)===hotelCode().split(".")[0]?`<button class="chip ${poiShow.includes("H")?"on":""}" data-pg="H">${icoBadge(g.i,"#6d4c8f",20)}Hotels / Riads (${poiOff.reduce((a,p)=>a+p.items.filter(x=>x.m.includes(hotelCode())).length,0).toLocaleString("de-CH")})</button>`:"")).join("")}</div>
+    ${poiOff.length?`<div class="chips">${POI_GROUPS.map((g,gi)=>`<button class="chip ${poiShow.includes(String(gi))?"on":""}" data-pg="${gi}">${icoBadge(g.i,g.c,20)}${esc(g.g)} (${poiCnt()[gi].toLocaleString("de-CH")})</button>`
+      +(hotelCode()&&String(gi)===hotelCode().split(".")[0]?`<button class="chip ${poiShow.includes("H")?"on":""}" data-pg="H">${icoBadge(g.i,"#6d4c8f",20)}Hotels / Riads (${poiCnt().H.toLocaleString("de-CH")})</button>`:"")).join("")}</div>
       <p class="muted">Offline gespeichert: ${esc(poiOff.map(p=>countryName(p.cc)).join(", "))}. Sichtbar ab Zoomstufe ${OSM_MINZOOM}. <button class="alink" id="pgMan">Länder verwalten</button></p>`
      :`<p class="muted">Orte wie Supermarkt, Tankstelle, Werkstatt, Wasser, Camping, Restaurant … als Overlay auf der Karte – auch offline. Zuerst ein Land laden.${osmData.items.length?" (Der frühere «Versorgung»-Download ist hier aufgegangen – bitte das Land einmal neu laden.)":""}</p><div class="actions"><button class="btn sec" id="pgMan">Orte für ein Land laden …</button></div>`}
 
@@ -1894,7 +1916,7 @@ function showMapFilter(){
     <h3>Reise <span class="muted" style="font-weight:400">· mehrere wählbar</span></h3><div class="chips"><button class="chip ${!mapTrip.length?"on":""}" data-mt="">Alle Reisen${trips.some(t=>t.hidden)?" (ohne ausgeblendete)":""}</button>${tripsSorted().map(t=>`<button class="chip ${mapTrip.includes(t.id)?"on":""}" data-mt="${t.id}">${esc(t.name)}${t.hidden?" "+hidI:""} (${points.filter(p=>p.trip===t.id).length})</button>`).join("")}</div>
     <h3>Land <span class="muted" style="font-weight:400">· mehrere wählbar</span></h3><div class="chips"><button class="chip ${!mapCountry.length?"on":""}" data-mc="">Alle Länder</button>${cList.map(c=>`<button class="chip ${mapCountry.includes(c)?"on":""}" data-mc="${c}">${esc(countryName(c))} (${points.filter(p=>p.country===c&&(!mapTrip.length||mapTrip.includes(p.trip))).length})</button>`).join("")}</div>
     <h3>Eigene Punkte</h3>
-    <div class="actions"><button class="btn sec" id="mfAll">Alle</button><button class="btn sec" id="mfSupply">Nur Versorgung (Einkauf, Tankstelle, Auto, Wasser – eigene Punkte und POI-Overlay)</button><button class="btn sec" id="mfNight">Nur Übernachten</button><button class="btn" id="mfClose">Fertig</button></div>`);
+    <div class="actions"><button class="btn sec" id="mfAll">Alle</button><button class="btn sec" id="mfSupply">Nur Versorgung (Einkauf, Tankstelle, Auto, Wasser – eigene Punkte und POI-Overlay)</button><button class="btn sec" id="mfNight">Nur Übernachten</button><button class="btn sec" id="mfPkEasy">Pistenkuh leicht (SG 1–2)</button><button class="btn" id="mfClose">Fertig</button></div>`);
   const save=()=>{try{localStorage.setItem("rb_hidden",JSON.stringify(hiddenCats));}catch(e){}drawPoints();showMapFilter();};
   $("#panel").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;hiddenCats=hiddenCats.includes(k)?hiddenCats.filter(x=>x!==k):[...hiddenCats,k];save();});
   const only=keep=>{hiddenCats=Object.keys(CATS).filter(k=>!keep.includes(k));save();};
@@ -1902,7 +1924,8 @@ function showMapFilter(){
   $("#mfAll").onclick=()=>{hiddenCats=[];hiddenStat=[];mapTrip=[];mapCountry=[];mapStars=0;saveStars();saveMapScope();try{localStorage.setItem("rb_hidstat","[]");}catch(e){}save();};
   $("#mfSupply").onclick=()=>{poiShow=["1","6","8"];try{localStorage.setItem("rb_poishow",JSON.stringify(poiShow));}catch(e){}drawOsm();only(["shop","fuel","service","water"]);
     if(!poiOff.length)toast("Für das POI-Overlay zuerst ein Land laden (Filter › POI-Overlay)",4500);};
-  $("#mfNight").onclick=()=>only(["wild","camp"]);
+  $("#mfNight").onclick=()=>{ls("rb_gdeshow","1");gdeFltSet([]);drawGuides();only(["wild","camp"]);};
+  $("#mfPkEasy").onclick=()=>{ls("rb_rteshow","1");rteFltSet([]);rteSGSet([1,2]);drawRoutes();showMapFilter();toast("Nur Pistenkuh-Touren mit SG 1–2",2500);};
   $("#mfClose").onclick=closePanel;
   $("#panel").querySelectorAll("[data-pg]").forEach(b=>b.onclick=()=>{const k=b.dataset.pg;poiShow=poiShow.includes(k)?poiShow.filter(x=>x!==k):[...poiShow,k];try{localStorage.setItem("rb_poishow",JSON.stringify(poiShow));}catch(e){}drawOsm();
     if(poiShow.includes(k)&&map.getZoom()<OSM_MINZOOM)toast("Näher hineinzoomen, dann erscheinen die Orte",3500);const sc=$("#panel").scrollTop;showMapFilter();$("#panel").scrollTop=sc;});
@@ -4251,7 +4274,7 @@ function simplifyLL(pts,tolM){if(!tolM||pts.length<3)return pts;const n=pts.leng
 const trkSimpC=new Map();let trkTolNow=-1;
 function trkLine(t,tol){const k=t.id+"|"+tol,c=trkSimpC.get(k);if(c&&c.n===t.pts.length)return c.l;
   const l=simplifyLL(t.pts.map(p=>[p[0],p[1]]),tol);trkSimpC.set(k,{n:t.pts.length,l});return l;}
-map.on("zoomend",()=>{if(trkTol(map.getZoom())!==trkTolNow)drawTracks();});
+map.on("zoomend",()=>mapIdle("trk",()=>{if(trkTol(map.getZoom())!==trkTolNow)drawTracks();}));
 function drawTracks(){trkLayer.clearLayers();trkTolNow=trkTol(map.getZoom());if(ls("rb_trkshow")==="0"||ADM)return;
   for(const t of trks){if(t.del||t.pts.length<2)continue;if(mapTrip.length&&t.trip&&!mapTrip.includes(t.trip))continue;
     const ll=trkLine(t,trkTolNow);
@@ -4323,22 +4346,24 @@ async function rteAddPoint(r,pid){r.pts=[...new Set([...(r.pts||[]),pid])];rteOr
 function rteAddDialog(pid){const p=points.find(x=>x.id===pid);if(!p)return;
   const l=rteAlive().filter(r=>!(r.pts||[]).includes(pid)).map(r=>({r,m:lineNear(r.line,p.lat,p.lon).m})).sort((a,b)=>a.m-b.m);
   openPanel(`<h2>Zu Strecke hinzufügen</h2><p class="muted">«${esc(ptTitle(p))}» einer Strecke zuordnen – nächste zuerst.</p>
-   <div class="mgrp">${l.length?l.map(({r,m})=>`<button class="mrow" data-ra="${r.id}"><span class="mic" style="color:${r.status==="gefahren"?"#6a1b9a":"#1565c0"}">${mi("route",20)}</span><span class="mtx"><b>${esc(r.name||"Strecke")}</b><small>${m<1000?Math.round(m)+" m":(m/1000).toFixed(1)+" km"} von der Linie · ${lineKm(r.line).toFixed(1)} km</small></span><span class="mchev">${mi("chev",18)}</span></button>`).join("")
+   <div class="mgrp">${l.length?l.map(({r,m})=>`<button class="mrow" data-ra="${r.id}"><span class="mic" style="color:${r.status==="gefahren"?"#1b5e20":"#1565c0"}">${mi("route",20)}</span><span class="mtx"><b>${esc(r.name||"Strecke")}</b><small>${m<1000?Math.round(m)+" m":(m/1000).toFixed(1)+" km"} von der Linie · ${lineKm(r.line).toFixed(1)} km</small></span><span class="mchev">${mi("chev",18)}</span></button>`).join("")
      :`<div class="mrow" style="cursor:default"><span class="mtx"><small>Keine (weiteren) Strecken vorhanden – Menü › Unterwegs › Strecken.</small></span></div>`}</div>`);
   $("#panel").querySelectorAll("[data-ra]").forEach(b=>b.onclick=async()=>{const r=rtes.find(x=>x.id===b.dataset.ra);await rteAddPoint(r,pid);toast(`Zur Strecke «${r.name||"Strecke"}» hinzugefügt`,2500);showDetail(pid);});}
 /* Linie vereinfachen: Punkte näher als 8 m am Vorgänger weglassen (GPX-Tracks haben oft zehntausende Punkte) */
 function lineThin(l){if(l.length<3)return l;const o=[l[0]];for(let i=1;i<l.length-1;i++){const a=o[o.length-1];if(distKm({lat:a[0],lon:a[1]},{lat:l[i][0],lon:l[i][1]})>=.008)o.push(l[i]);}o.push(l[l.length-1]);
   return o.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)]);}
+/* Tourenbuch-Start: lila Fähnchen (Form statt nur Farbe – lila ist nur für Pistenkuh) */
+const pkFlag=lb=>L.divIcon({className:"",iconSize:[20,22],iconAnchor:[4,21],html:`<div class="pkflag"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 21V2" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M4 21V2" stroke="#5e1675" stroke-width="2" stroke-linecap="round"/><path d="M5 2.5h12l-3 4 3 4H5z" fill="#8e24aa" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>${lb?`<span class="rtelbl" style="color:#5e1675;left:16px;top:6px">${esc(lb)}</span>`:""}</div>`});
 const endIcon=(t,c,sm,pk)=>L.divIcon({className:"",iconSize:sm?[18,18]:[24,24],iconAnchor:sm?[9,9]:[12,12],html:`<div class="rteend${sm?" sm":""}${pk?" pk":""}" style="background:${c}">${t}</div>`});
 const numIcon=n=>L.divIcon({className:"",iconSize:[20,20],iconAnchor:[-4,26],html:`<div class="rtenum">${n}</div>`});
 /* Tempo bei vielen Touren: Linien auf Canvas statt SVG, je Zoom vereinfacht; S/Z-Marken erst ab Zoom 7 bzw. 9,
    weisser Rand erst ab Zoom 10 – neu gezeichnet nur, wenn sich die Zoom-Stufe dafür ändert */
 /* tolerance: Tippbereich neben der dünnen Linie (Finger braucht mehr als die Maus) */
 const rteCanvas=L.canvas({padding:.4,tolerance:matchMedia("(pointer:coarse)").matches?16:8});let rteZKey="";
-const rteZk=z=>[trkTol(z),z>=7,z>=9,z>=10].join("|");
+const rteZk=z=>[trkTol(z),z>=7,z>=8,z>=9,z>=10,z>=12,z>=13].join("|");
 const rteSimpC=new Map();
 function rteLineZ(r,tol){if(!tol)return r.line;const k=r.id+"|"+tol+"|"+r.line.length+"|"+(r.updated||0);let l=rteSimpC.get(k);if(!l){l=simplifyLL(r.line,tol);rteSimpC.set(k,l);}return l;}
-map.on("zoomend",()=>{if(rteZk(map.getZoom())!==rteZKey)drawRoutes();});
+map.on("zoomend",()=>mapIdle("rte",()=>{if(rteZk(map.getZoom())!==rteZKey)drawRoutes();}));
 /* Tour antippen: eigene Trefferprüfung beim Kartenklick (mehrere Canvas-Ebenen liegen übereinander – POI, Oberfläche –,
    darum nicht auf die Canvas-Klicks verlassen). Tippbereich: Handy 18 px, PC 9 px neben der Linie. */
 map.on("click",e=>{const t=e.originalEvent&&e.originalEvent.target;if(t&&t.closest&&t.closest("#wptCard,#rteChip,#navBox,#driveBar"))return;if(gdeClickAt(e.latlng.lat,e.latlng.lng,map.getZoom()))return;rteClickAt(e.latlng.lat,e.latlng.lng,map.getZoom());});
@@ -4355,8 +4380,10 @@ function rteClickAt(lat,lon,z){if(rteDraw||ADM||!rtes.length)return;
 /* Tourenbücher (Pistenkuh): leere Auswahl = alle; sonst nur gewählte Touren – eigene Strecken sind nie betroffen */
 const rteFlt=()=>{let a=[];try{a=JSON.parse(ls("rb_rteflt")||"[]");}catch(e){}return a.filter(id=>rtes.some(r=>r.id===id&&!r.del&&r.src));},rteFltSet=a=>ls("rb_rteflt",JSON.stringify(a));
 /* Schwierigkeit (SG) aus der Tourenbuch-Beschreibung: erste Zahl = Grundwert (für FZK 1, z. B. «2 (3)» → 2, «3–4» → 3) */
-const pkSG=r=>{const m=String((r.info||{}).sg||"").match(/[1-5]/);return m?+m[0]:0;};
-const pkSGTxt=r=>{const t=String((r.info||{}).sg||"").trim();return t?"SG "+t.replace(/FZK 1\+2:\s*/,"").replace(/,\s*FZK 3\+4:.*$/,""):"";};
+/* «FZK 1+2: 2, FZK 3+4: 3» bzw. «2 (FZK 4: 3)»: die Ziffern der Fahrzeugklassen nicht als Schwierigkeit lesen */
+const pkSGd=r=>(String((r.info||{}).sg||"").replace(/FZK\s*\d(\s*[+–-]\s*\d)?\s*:?/g," ").match(/[1-5]/g)||[]).map(Number);
+const pkSG=r=>pkSGd(r)[0]||0;
+const pkSGTxt=r=>{const t=String((r.info||{}).sg||"").trim();if(!t)return "";if(!/FZK/.test(t))return "SG "+t;const d=pkSGd(r),mx=Math.max(...d);return "SG "+(mx>d[0]?`${d[0]} (${mx})`:d[0]);};
 const rteSGFlt=()=>{try{return JSON.parse(ls("rb_rtesg")||"[]").map(Number);}catch(e){return [];}},rteSGSet=a=>ls("rb_rtesg",JSON.stringify(a));
 const rteSrcOk=r=>{if(!r.src)return true;const F=rteFlt(),G=rteSGFlt();if(G.length&&!G.includes(pkSG(r)))return false;return !F.length||F.includes(r.id);};
 const rteCodeSort=(a,b)=>(a.code||a.name||"").localeCompare(b.code||b.name||"","de",{numeric:true});
@@ -4364,17 +4391,18 @@ function drawRoutes(){rteLayer.clearLayers();if(ADM)return;
   const z=map.getZoom(),tol=trkTol(z);rteZKey=rteZk(z);
   const show=ls("rb_rteshow")!=="0";
   for(const r of rteAlive()){const foc=rteFocus===r.id;if(rteFocus&&!foc)continue;if(!foc&&(!show||!rteSrcOk(r)||(mapTrip.length&&r.trip&&!mapTrip.includes(r.trip))))continue;
-    const plan=r.status!=="gefahren",col=plan?"#1565c0":"#6a1b9a";
+    const plan=r.status!=="gefahren",col=r.src?"#8e24aa":plan?"#1565c0":"#1b5e20";
     const ln=foc?r.line:rteLineZ(r,tol);
     if(foc||z>=10)L.polyline(ln,{color:"#fff",weight:foc?9:7,opacity:.8,interactive:false,renderer:rteCanvas}).addTo(rteLayer);
     L.polyline(ln,{color:col,weight:foc?5:3.5,opacity:.95,dashArray:plan?"9 7":null,renderer:rteCanvas,interactive:false}).addTo(rteLayer);
     /* Start (S) und Ziel (Z) immer zeigen – klein, gross wenn die Strecke gewählt ist; antippen öffnet die Strecke */
     if(foc||z>=7){const a=r.line[0],b=r.line[r.line.length-1],go=ev=>{L.DomEvent.stopPropagation(ev);if(!rteDraw)showRoute(r.id);};
-      const lb=(r.code||(r.name&&r.name.length<=14?r.name:""))+(r.src&&pkSG(r)?" · SG "+pkSG(r):"");
-      L.marker(a,{icon:lb?L.divIcon({className:"",iconSize:foc?[24,24]:[18,18],iconAnchor:foc?[12,12]:[9,9],html:`<div class="rteend${foc?"":" sm"}${r.src?" pk":""}" style="background:#2e7d32">S</div><span class="rtelbl">${esc(lb)}</span>`}):endIcon("S","#2e7d32",!foc,!!r.src),zIndexOffset:900,title:"Start: "+(r.name||"Strecke")}).addTo(rteLayer).on("click",go);
-      if(foc||z>=9)L.marker(b,{icon:endIcon("Z","#c62828",!foc,!!r.src),zIndexOffset:900,title:"Ziel: "+(r.name||"Strecke")}).addTo(rteLayer).on("click",go);}
+      /* Beschriftung: weit draussen keine (überlappt), ab Zoom 8 Kürzel + SG, nah dran (ab 13) nur bei der gewählten Strecke */
+      const lb=foc||(z>=8&&z<13)?(r.code||(r.name&&r.name.length<=14?r.name:""))+(r.src&&pkSG(r)?" · SG "+pkSG(r):""):"";
+      L.marker(a,{icon:r.src&&!foc?pkFlag(lb):lb?L.divIcon({className:"",iconSize:foc?[24,24]:[18,18],iconAnchor:foc?[12,12]:[9,9],html:`<div class="rteend${foc?"":" sm"}${r.src?" pk":""}" style="background:#2e7d32">S</div><span class="rtelbl">${esc(lb)}</span>`}):endIcon("S","#2e7d32",!foc,!!r.src),zIndexOffset:900,title:"Start: "+(r.name||"Strecke")}).addTo(rteLayer).on("click",go);
+      if(foc)L.marker(b,{icon:endIcon("Z","#c62828",!foc,!!r.src),zIndexOffset:900,title:"Ziel: "+(r.name||"Strecke")}).addTo(rteLayer).on("click",go);}
     if(foc){
-      (r.wpts||[]).forEach((q,i)=>L.marker([q.lat,q.lon],{icon:L.divIcon({className:"",iconSize:null,iconAnchor:[5,5],html:`<div class="rwp${r.src?" pk":""}"><i></i><span>${esc(q.n)}</span></div>`}),zIndexOffset:700}).addTo(rteLayer).on("click",ev=>{L.DomEvent.stopPropagation(ev);rteWptShow(r.id,i);}));
+      (r.wpts||[]).forEach((q,i)=>L.marker([q.lat,q.lon],{icon:L.divIcon({className:"",iconSize:null,iconAnchor:[5,5],html:`<div class="rwp${r.src?" pk":""}"><i></i>${z>=12?`<span>${esc(r.src?q.n.replace(/^[A-Z]{3}[a-z]?(?=[A-Z])/,""):q.n)}</span>`:""}</div>`}),zIndexOffset:700}).addTo(rteLayer).on("click",ev=>{L.DomEvent.stopPropagation(ev);rteWptShow(r.id,i);}));
       (r.pts||[]).forEach((id,i)=>{const p=points.find(x=>x.id===id);if(p)L.marker([p.lat,p.lon],{icon:numIcon(i+1),zIndexOffset:1500,interactive:false}).addTo(rteLayer);});}}}
 function rteSetFocus(id){if(rteFocus===id)return;rteFocus=id;wptCardHide();drawRoutes();drawPoints();if(!id&&rteNav)rteNavStop();}
 /* ---- Liste ---- */
@@ -4382,8 +4410,8 @@ function routesDialog(){rteSetFocus("");rteClearTemp();const l=rteAlive().sort((
   const tot=l.filter(r=>r.status==="gefahren").reduce((s,r)=>s+lineKm(r.line),0);
   openPanel(`<h2>${mi("route",22)} Strecken</h2><p class="muted">${l.length} Strecken · ${fmtN(Math.round(tot))} km gefahren. Strecke antippen = auf der Karte mit ihren Punkten zeigen.</p>
    <div class="actions"><button class="btn" id="rtNew">＋ Neue Strecke</button></div>
-   <div class="mgrp"><label class="mrow" style="cursor:pointer"><span class="mic">${mi("eye",20)}</span><span class="mtx"><b>Strecken auf der Karte zeigen</b><small>Geplant gestrichelt blau, gefahren violett</small></span><input type="checkbox" id="rtShow" style="width:22px;height:22px" ${ls("rb_rteshow")!=="0"?"checked":""}></label></div>
-   <div class="mgrp">${l.length?l.map(r=>`<button class="mrow" data-rt="${r.id}"><span class="mic" style="color:${r.status==="gefahren"?"#6a1b9a":"#1565c0"}">${mi("route",20)}</span><span class="mtx"><b>${esc(r.name||"Strecke")}</b><small>${lineKm(r.line).toFixed(1)} km · ${RTE_ST[r.status]||"Geplant"}${r.date?" · "+fmtD(r.date):""}${(r.pts||[]).length?" · "+r.pts.length+" Punkte":""}${r.stars?" · "+starTxt(r.stars):""}</small></span><span class="mchev">${mi("chev",18)}</span></button>`).join("")
+   <div class="mgrp"><label class="mrow" style="cursor:pointer"><span class="mic">${mi("eye",20)}</span><span class="mtx"><b>Strecken auf der Karte zeigen</b><small>Geplant gestrichelt blau, gefahren grün</small></span><input type="checkbox" id="rtShow" style="width:22px;height:22px" ${ls("rb_rteshow")!=="0"?"checked":""}></label></div>
+   <div class="mgrp">${l.length?l.map(r=>`<button class="mrow" data-rt="${r.id}"><span class="mic" style="color:${r.status==="gefahren"?"#1b5e20":"#1565c0"}">${mi("route",20)}</span><span class="mtx"><b>${esc(r.name||"Strecke")}</b><small>${lineKm(r.line).toFixed(1)} km · ${RTE_ST[r.status]||"Geplant"}${r.date?" · "+fmtD(r.date):""}${(r.pts||[]).length?" · "+r.pts.length+" Punkte":""}${r.stars?" · "+starTxt(r.stars):""}</small></span><span class="mchev">${mi("chev",18)}</span></button>`).join("")
      :`<div class="mrow" style="cursor:default"><span class="mtx"><small>Noch keine Strecken. Mit «Neue Strecke» einen GPX-Track laden, ein Stück aus der Fahrspur nehmen oder Punkte verbinden.</small></span></div>`}</div>`);
   $("#rtNew").onclick=routeNew;
   $("#rtShow").onchange=e=>{ls("rb_rteshow",e.target.checked?"1":"0");drawRoutes();};
@@ -4398,11 +4426,12 @@ function showRoute(id){const r=rtes.find(x=>x.id===id);if(!r||r.del)return;rteCl
     .concat([`<div class="mrow" style="cursor:default"><span class="rteend" style="background:#c62828">Z</span><span class="mtx"><b>Ende</b><small>${km.toFixed(1)} km</small></span></div>`]);
   const rt=[r.stars?`<div class="rrow"><b>Gesamt</b><span class="sv" style="font-size:20px">${starTxt(r.stars)}</span></div>`:""]
     .concat(RTE_RATE.map(([k,l])=>{const v=(r.rate||{})[k];return v&&(v.s||v.t)?`<div class="rrow"><b>${l}</b><span class="sv">${starTxt(v.s)}</span></div>${v.t?`<div class="muted">${esc(v.t)}</div>`:""}`:"";})).join("");
-  openPanel(`<h2>${mi("route",22)} ${r.src&&!(r.name||"").toLowerCase().startsWith(r.src.split(" ")[0].toLowerCase())?esc(r.src.split(" ")[0])+" ":""}${esc(r.name||"Strecke")}${r.info&&(r.info.stars||r.info.sg||r.info.page)?`<span style="font-weight:500;font-size:16px;margin-left:10px;white-space:nowrap">${r.info.stars?`<span style="color:#b8860b">${"★".repeat(r.info.stars)}</span>`:""}${r.info.sg?`<span class="muted" style="margin-left:8px">SG ${esc(String(r.info.sg))}</span>`:""}${r.info.page?`<b style="font-weight:800;margin-left:8px">S. ${esc(String(r.info.page))}</b>`:""}</span>`:""}</h2>
-   <div class="meta"><div class="mrow">${mi("ruler")}<span><b>${km.toFixed(1)} km</b> · ${RTE_ST[r.status]||"Geplant"}${r.belag?" · "+esc(RTE_BELAG[r.belag]):""}</span></div>
+  openPanel(`<h2>${mi("route",22)} <span style="white-space:nowrap">${r.src&&!(r.name||"").toLowerCase().startsWith(r.src.split(" ")[0].toLowerCase())?esc(r.src.split(" ")[0])+" ":""}${esc(r.name||"Strecke")}</span>${r.info&&(r.info.stars||r.info.sg||r.info.page)?`<span style="font-weight:500;font-size:16px;margin-left:10px;white-space:nowrap">${r.info.stars?`<span style="color:#b8860b">${"★".repeat(r.info.stars)}</span>`:""}${r.info.sg?`<span class="muted" style="margin-left:8px">${esc(pkSGTxt(r))}</span>`:""}${r.info.page?`<b style="font-weight:800;margin-left:8px">S. ${esc(String(r.info.page))}</b>`:""}</span>`:""}</h2>
+   ${r.src?`<div class="actions" style="margin-top:4px"><a class="btn or" href="geo:${r.line[0][0]},${r.line[0][1]}?q=${r.line[0][0]},${r.line[0][1]}(${encodeURIComponent((r.code||r.name||"Start")+" Start")})">${mi("pin",16)} Zum Start navigieren</a><button class="btn" id="rtNav2">▶ Tour fahren</button></div>`:""}
+   <div class="meta"><div class="mrow">${mi("ruler")}<span><b>${km.toFixed(1)} km</b>${r.src?(me?` · Start ${distKm(me,{lat:r.line[0][0],lon:r.line[0][1]}).toFixed(0)} km entfernt`:""):` · ${RTE_ST[r.status]||"Geplant"}`}${r.belag?" · "+esc(RTE_BELAG[r.belag]):""}</span></div>
     ${r.date?`<div class="mrow">${mi("cal")}<span>${fmtD(r.date)}</span></div>`:""}
     ${r.trip&&tripName(r.trip)?`<div class="mrow">${mi("book")}<span>${esc(tripName(r.trip))}</span></div>`:""}
-    <div class="mrow">${mi("route")}<span class="muted">Linie: ${esc(RTE_LINE[r.mode]||"")}</span></div></div>
+    ${r.src?"":`<div class="mrow">${mi("route")}<span class="muted">Linie: ${esc(RTE_LINE[r.mode]||"")}</span></div>`}</div>
    ${rt?`<div class="rate">${rt}</div>`:""}
    ${r.note?`<div class="desc">${esc(r.note)}</div>`:""}
    ${pkInfoHtml(r)}
@@ -4411,7 +4440,7 @@ function showRoute(id){const r=rtes.find(x=>x.id===id);if(!r||r.del)return;rteCl
    <label>Strecke mit Punkten</label><div class="mgrp">${rows.join("")}</div>
    <div class="actions"><button class="btn" id="rtNav">▶ Tour fahren</button><button class="btn sec" id="rtEd">Bearbeiten</button><button class="btn sec" id="rtGpx">${mi("download",18)} GPX</button><button class="btn sec" id="rtAll">Alle Strecken</button></div>`);
   $("#panel").querySelectorAll("[data-pt]").forEach(b=>b.onclick=()=>{const p=points.find(x=>x.id===b.dataset.pt);if(p)map.setView([p.lat,p.lon],Math.max(map.getZoom(),14));showDetail(b.dataset.pt);});
-  $("#rtEd").onclick=()=>routeEdit(r);$("#rtAll").onclick=routesDialog;$("#rtNav").onclick=()=>rteNavStart(r.id);
+  $("#rtEd").onclick=()=>routeEdit(r);{const n2=$("#rtNav2");if(n2)n2.onclick=()=>rteNavStart(r.id);}pkInfoBind();$("#rtAll").onclick=routesDialog;$("#rtNav").onclick=()=>rteNavStart(r.id);
   const pb=$("#rtPdf");if(pb)pb.onclick=()=>rtePdfOpen(r);
   $("#panel").querySelectorAll("[data-wi]").forEach(el=>el.onclick=e=>{if(e.target.closest("[data-wadd]"))return;const q=r.wpts[+el.dataset.wi];map.setView([q.lat,q.lon],Math.max(map.getZoom(),15));});
   $("#panel").querySelectorAll("[data-wadd]").forEach(b=>b.onclick=async e=>{e.stopPropagation();const q=r.wpts[+b.dataset.wadd];
@@ -4631,13 +4660,17 @@ async function pkInfoImport(js){let n=0;const miss=[],hit=[];
   const o=$("#pkO");if(o)o.onclick=()=>showRoute(hit[0].id);}
 /* Steckbrief + Beschreibung aus dem Tourenbuch in der Streckenansicht */
 function pkInfoHtml(r){const I=r.info;if(!I)return "";const tc=(k,v)=>v!=null&&v!==""?`<div style="flex:1 1 30%;min-width:88px;background:#fff;border-radius:10px;padding:6px 8px"><small class="muted" style="display:block;font-size:11px">${k}</small><b style="font-weight:600">${esc(String(v))}</b></div>`:"";
-  return `<div class="mgh">Tourenbuch${I.page?` · S. ${esc(String(I.page))}`:""}${I.stars?` · ${"★".repeat(I.stars)}`:""}</div>
+  const det=(k,h,body,open)=>`<details class="pkdet" ${open||ls("rb_pkd_"+k)==="1"?"open":""} data-pkd="${k}"><summary class="mgh" style="cursor:pointer;list-style:revert">${h}</summary>${body}</details>`;
+  return `<div class="mgh" style="display:flex;align-items:center;gap:6px">Tourenbuch<button class="iconbtn" id="pkInfoI" title="Erklärung FZK / SG" style="border:0;background:none;padding:0;color:var(--muted);cursor:pointer;line-height:1">${mi("info",16)}</button></div>
    ${I.title?`<p style="margin:4px 0;font-weight:600">${esc(I.title)}</p>`:""}
-   <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${tc("Gebiet",I.area)}${tc("Start",I.start)}${tc("Ziel",I.end)}${tc("Fahrzeugklassen",I.fzk)}${tc("Schwierigkeit",I.sg)}${tc("Zeitbedarf",I.days)}${tc("Kilometer gesamt",I.km)}${tc("davon offroad",I.kmOff)}${tc("Reisezeit",I.season)}</div>
-   <p class="muted" style="font-size:12px;margin:0 0 6px">FZK 1 = Geländewagen (z. B. Defender, ~5 m, Radstand 3 m) · 2 = kleine Allrad-WOMOs · 3 = grosse Allrad-WOMOs (Unimog, MAN) · 4 = über 7 m / 6×6. SG = Schwierigkeitsgrad 1–5, in Klammern einzelne schwierigere Stellen.</p>
+   <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${tc("Gebiet",I.area)}${tc("Start",I.start)}${tc("Ziel",I.end)}${tc("Fahrzeugklassen",I.fzk)}${tc("Schwierigkeit",pkSGTxt(r).replace(/^SG /,""))}${tc("Zeitbedarf",I.days)}${tc("davon offroad",I.kmOff)}${tc("Reisezeit",I.season)}</div>
+   <p class="muted" id="pkInfoT" style="font-size:12px;margin:0 0 6px;display:none">FZK 1 = Geländewagen (z. B. Defender, ~5 m, Radstand 3 m) · 2 = kleine Allrad-WOMOs · 3 = grosse Allrad-WOMOs (Unimog, MAN) · 4 = über 7 m / 6×6. SG = Schwierigkeitsgrad 1–5, in Klammern einzelne schwierigere Stellen. Kilometer laut Buch: ${esc(I.km||"–")}.</p>
    ${I.intro?`<p style="font-size:15px;line-height:1.45">${esc(I.intro)}</p>`:""}
-   ${I.desc?`<div class="mgh">Routenbeschreibung</div><p style="font-size:14px;line-height:1.45;margin-top:4px;white-space:pre-line">${esc(I.desc)}</p>`:""}
-   ${I.onward?`<div class="mgh">Weiterfahrt</div><p style="font-size:14px;line-height:1.45;margin-top:4px">${esc(I.onward)}</p>`:""}`;}
+   ${I.desc?det("desc","Routenbeschreibung",`<p style="font-size:14px;line-height:1.45;margin-top:4px;white-space:pre-line">${esc(I.desc)}</p>`):""}
+   ${I.onward?det("onw","Weiterfahrt & Hintergrund",`<p style="font-size:14px;line-height:1.45;margin-top:4px;white-space:pre-line">${esc(I.onward)}</p>`):""}`;}
+/* nach openPanel: Info-Knopf und Aufklapp-Zustand merken */
+function pkInfoBind(){const b=$("#pkInfoI"),t=$("#pkInfoT");if(b&&t)b.onclick=()=>{t.style.display=t.style.display==="none"?"block":"none";};
+  document.querySelectorAll("#panel details[data-pkd]").forEach(d=>d.ontoggle=()=>ls("rb_pkd_"+d.dataset.pkd,d.open?"1":"0"));}
 const pkWpNote=(r,q)=>((r.info||{}).wps||{})[q.n]||"";
 /* Pistenkuh-Wegpunkt-Namen: 3 Buchstaben Route, 4. Buchstabe = Art, dann Nummer (AAIX02 = Kreuzung) */
 const PK_WT={A:"Aussichtspunkt",C:"Campingplatz",F:"Furt / Oued",O:"Ort, Siedlung",P:"Polizei / Militärposten",Q:"Quelle / Brunnen",S:"Stell-/Nachtplatz",T:"Tankstelle",W:"Orientierung",X:"Kreuzung, Abzweig"};
@@ -4810,6 +4843,12 @@ let gdeDrawT=0;const gdeDrawSoon=(rt,gd)=>{clearTimeout(gdeDrawT);gdeDrawSoon.r=
 let gdeSingles=null,gdeB=null;
 function drawGuides(){gdeLayer.clearLayers();const z=map.getZoom();gdeZ=z;const big=z>=11;let vis=gdeVis(z);gdeSingles=null;
   /* Gruppieren wie bei den eigenen Punkten: Reiseführer-Punkte bis 48 px auseinander werden bis Zoom 12 zu einer Blase zusammengefasst */
+  /* weit draussen (bis Zoom 7): eine Blase pro Tour – «T5 · 23» an der Tourmitte; Plätze ohne Tour normal gruppiert */
+  if(clusterOn&&z<=7&&vis.length>1){const TG=new Map(),rest=[];for(const e of vis){const q=e[1];if(q.tour){const k=e[0].id+"|"+q.tour;if(!TG.has(k))TG.set(k,[]);TG.get(k).push(e);}else rest.push(e);}
+    for(const [k,list] of TG){if(list.length<2){rest.push(...list);continue;}const n=list.length,la=list.reduce((a,e)=>a+e[1].lat,0)/n,lo=list.reduce((a,e)=>a+e[1].lon,0)/n,sz=n<10?34:n<30?40:46;
+      L.marker([la,lo],{icon:L.divIcon({className:"",iconSize:[sz,sz],iconAnchor:[sz/2,sz/2],html:`<div class="clu gdeclu" style="width:${sz}px;height:${sz}px"><i style="font-size:${sz<40?10:11}px">T${esc(String(list[0][1].tour))}</i><b>${n}</b></div>`}),zIndexOffset:400,title:`${list[0][0].name} · Tour ${list[0][1].tour}`})
+       .addTo(gdeLayer).on("click",()=>{try{map.fitBounds(L.latLngBounds(list.map(e=>[e[1].lat,e[1].lon])),{padding:[50,50],maxZoom:11});}catch(e){}});}
+    vis=rest;}
   if(clusterOn&&z<CLUSTER_MAXZOOM&&vis.length>1){const one=[],cells=clusterPts(vis.map(([g,q])=>({lat:q.lat,lon:q.lon,cat:"gde",gq:[g,q]})),z,ll=>map.project(ll,z));
     for(const {list} of cells){if(list.length===1){one.push(list[0].gq);continue;}
       const la=list.reduce((a,p)=>a+p.lat,0)/list.length,lo=list.reduce((a,p)=>a+p.lon,0)/list.length,n=list.length,sz=n<10?34:n<50?40:46;const gs=new Set(list.map(p=>p.gq[0].name.split(" ")[0].toUpperCase())),gn=gs.size===1?[...gs][0].slice(0,6):"FÜHRER";
@@ -4819,24 +4858,40 @@ function drawGuides(){gdeLayer.clearLayers();const z=map.getZoom();gdeZ=z;const 
     vis=one;gdeSingles=one;gdeB=null;}
   else{/* nah dran bzw. ohne Gruppierung: nur Plätze im sichtbaren Bereich plus Rand zeichnen – beim Verschieben kommen die nächsten dazu */
     gdeB=null;try{gdeB=map.getBounds().pad(.6);}catch(e){}if(gdeB&&vis.length>60)vis=vis.filter(([,q])=>gdeB.contains([q.lat,q.lon]));}
-  for(const [,q] of vis){const k=gdeCat(q),sm=q.t==="ziel"||q.t==="anreise"||q.t==="food",sz=(big?24:20)-(sm?4:0);
-    L.marker([q.lat,q.lon],{interactive:false,keyboard:false,zIndexOffset:300,icon:L.divIcon({className:"",iconSize:[sz,sz],iconAnchor:[sz/2,sz/2],html:`<div class="gpin" style="width:${sz}px;height:${sz}px;background:${CATS[k].c}">${svgI(k,Math.round(sz*.66))}</div>`})}).addTo(gdeLayer);}}
-map.on("moveend",()=>{if(gdeB){try{if(!gdeB.contains(map.getBounds()))drawGuides();}catch(e){}}});
-map.on("zoomend",()=>{const z=map.getZoom(),k=v=>(v>=7)+(v>=9)+(v>=11);if(k(z)!==k(gdeZ)||(clusterOn&&z!==gdeZ&&Math.min(z,gdeZ)<CLUSTER_MAXZOOM))drawGuides();});
+  /* Symbole auf der Canvas-Ebene statt als HTML-Elemente: Zoomen und Verschieben bleiben flüssig, auch bei vielen Plätzen */
+  for(const [,q] of vis){const k=gdeCat(q),sm=q.t==="ziel"||q.t==="anreise"||q.t==="food",r=((big?24:20)-(sm?4:0))/2,o={renderer:gdeCanvas,interactive:false,stroke:false,fillOpacity:1};
+    L.circleMarker([q.lat,q.lon],{...o,radius:r+6.5,fillColor:"#fff",fillOpacity:.95}).addTo(gdeLayer);
+    L.circleMarker([q.lat,q.lon],{...o,radius:r+5,fillColor:GDE_RING}).addTo(gdeLayer);
+    L.circleMarker([q.lat,q.lon],{...o,radius:r+2,fillColor:"#fff"}).addTo(gdeLayer);
+    new GdeIcon([q.lat,q.lon],{...o,radius:r,fillColor:CATS[k].c,img:gdeImg(k),isz:Math.round(r*1.32)}).addTo(gdeLayer);}}
+/* Kreis mit weissem Piktogramm, direkt auf die Canvas gezeichnet */
+const GdeIcon=L.CircleMarker.extend({_updatePath(){const R0=this._renderer;if(!R0||!R0._drawing||this._empty())return;R0._updateCircle(this);
+  const im=this.options.img;if(im&&im.complete&&im.naturalWidth){const p=this._point,sz=this.options.isz;R0._ctx.drawImage(im,p.x-sz/2,p.y-sz/2,sz,sz);}}});
+const GDE_IMG={};function gdeImg(k){if(GDE_IMG[k])return GDE_IMG[k];const im=new Image();
+  im.onload=()=>mapIdle("gdeImg",drawGuides);im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="48" height="48">${ICON[k]||ICON.other}</svg>`);return GDE_IMG[k]=im;}
+map.on("moveend",()=>mapIdle("gdeM",()=>{if(gdeB&&map.getZoom()===gdeZ){try{if(!gdeB.contains(map.getBounds()))drawGuides();}catch(e){}}}));
+map.on("zoomend",()=>mapIdle("gde",()=>{const z=map.getZoom(),k=v=>(v>=7)+(v>=9)+(v>=11);if(k(z)!==k(gdeZ)||(clusterOn&&z!==gdeZ&&Math.min(z,gdeZ)<CLUSTER_MAXZOOM)||(gdeB&&z>=CLUSTER_MAXZOOM&&z!==gdeZ))drawGuides();}));
 function gdeClickAt(lat,lon,z){if(rteDraw||placing)return false;const vis=gdeSingles&&z===gdeZ?gdeSingles:gdeVis(z);if(!vis.length)return false;
   const mpp=40075016*Math.cos(lat*Math.PI/180)/(256*Math.pow(2,z)),tol=(matchMedia("(pointer:coarse)").matches?16:9)*mpp;let best=null,bd=tol;
-  for(const [g,q] of vis){const d=distKm({lat,lon},{lat:q.lat,lon:q.lon})*1000;if(d<bd){bd=d;best=[g,q];}}
-  if(!best)return false;gdeCard(best[0],best[1]);return true;}
+  const hit=[];for(const [g,q] of vis){const d=distKm({lat,lon},{lat:q.lat,lon:q.lon})*1000;if(d<tol)hit.push([d,g,q]);}
+  if(!hit.length)return false;hit.sort((a,b)=>a[0]-b[0]);
+  /* mehrere Plätze praktisch am gleichen Ort: Auswahl statt nur des nächsten */
+  if(hit.length>1){openPanel(`<h2>${hit.length} Plätze hier</h2><div class="mgrp">${hit.map(([,g,q],i)=>`<button class="mrow" data-hs="${i}"><span class="mic">${gdeIco(q,24)}</span><span class="mtx"><b>${esc((q.info||{}).name||q.title||q.n)}</b><small>${esc(g.name)}${q.tour?" · Tour "+q.tour:""} · ${esc(CATS[gdeCat(q)].n)}</small></span><span class="mchev">${mi("chev",18)}</span></button>`).join("")}</div>`);
+    $("#panel").querySelectorAll("[data-hs]").forEach(b=>b.onclick=()=>{const [,g,q]=hit[+b.dataset.hs];gdeOpen(g,q);});gdeSel(hit[0][2]);return true;}
+  gdeOpen(hit[0][1],hit[0][2]);return true;}
+/* PC: Klick öffnet direkt die Details (kein Kärtchen unten); Handy: Kärtchen unten, «Details» öffnet das Fenster */
+function gdeOpen(g,q){if(IS_PC){wptCardHide();gdeDetail(g,q);}else gdeCard(g,q);}
 const gdeInfoTxt=I=>[I.long||I.desc,I.bg?"Hintergrund: "+I.bg:"",I.access?"Zufahrt: "+I.access:"",I.equip?"Ausstattung: "+I.equip:"",I.price?"Preis: "+I.price:"",I.open?"Geöffnet: "+I.open:"",I.max?"Max. WOMOs: "+I.max:"",I.contact?"Kontakt: "+I.contact:""].filter(Boolean).join("\n");
 function gdeDetail(g,q){const I=q.info||{},PK=gdePgKeys(g,I.pages||(I.page?[I.page]:[])),T=GDE_T[q.t],E=GDE_E[q.e],nr=q.n.match(/^[A-Z]{1,4}(\d{2,4})$/);
   const row=(k,v)=>v?`<div class="mrow" style="cursor:default"><span class="mtx"><small>${k}</small><b style="font-weight:500">${esc(String(v))}</b></span></div>`:"";
-  openPanel(`<h2 style="display:flex;align-items:center;gap:12px">${gdeIco(q,26)}<span>${esc(I.name||q.title||q.n)}${I.page?`<b style="font-weight:800;white-space:nowrap"> · S. ${esc(String(I.page))}</b>`:""}</span></h2><p class="muted">${esc(g.name)}${nr?` · Nr. ${esc(nr[1])}`:""}${q.tour?` · Tour ${q.tour}`:""} · ${esc(T.n)}${E?` · ${esc(E.n)}`:""}</p>
+  openPanel(`<h2 style="display:flex;align-items:center;gap:12px">${gdeIco(q,26)}<span>${esc(I.name||q.title||q.n)}${I.page?`<b style="font-weight:800;white-space:nowrap"> · S. ${esc(String(I.page))}</b>`:""}</span></h2><p class="muted">${esc(g.name)}${nr?` · Nr. ${esc(nr[1])}`:""}${q.tour?` · Tour ${q.tour}`:""} · ${esc(T.n)}${E?` · ${esc(E.n)}`:""}${me?` · <b>${distKm(me,q).toFixed(distKm(me,q)<10?1:0)} km</b> Luftlinie`:""}</p>
    ${I.long||I.desc?`<p style="font-size:15px;line-height:1.45">${esc(I.long||I.desc)}</p>`:""}
    ${I.bg?`<div class="mgh">Hintergrund</div><p style="font-size:14px;line-height:1.45;margin-top:4px">${esc(I.bg)}</p>`:""}
-   <div class="mgrp">${row("Zufahrt",I.access)}${row("Ausstattung",I.equip)}${row("Preis",I.price)}${row("Geöffnet",I.open)}${row("Max. WOMOs",I.max)}${row("Kontakt",I.contact)}${row("Koordinaten",q.lat.toFixed(5)+", "+q.lon.toFixed(5)+(q.approx?" (ungefähr – nicht aus dem Buch)":""))}</div>
-   <div class="actions">${PK.length?`<button class="btn" id="gdPgB">${mi("book",16)} Buchseite${PK.length>1?"n":""} (S. ${esc(PK.join(", "))})</button>`:""}<button class="btn sec" id="gdMap">Auf der Karte</button>${q.tour&&g.tours&&g.tours[q.tour]?`<button class="btn sec" id="gdTr">Tour ${q.tour} – Übersicht</button>`:""}</div>`);
+   <div class="mgrp">${row("Zufahrt",I.access)}${row("Ausstattung",I.equip)}${row("Preis",I.price)}${row("Geöffnet",I.open)}${row("Max. WOMOs",I.max)}${row("Kontakt",I.contact)}</div>
+   <div class="muted" style="margin-top:8px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">${q.approx?`<span style="background:#fff3c4;color:#6b5200;border-radius:6px;padding:1px 7px;font-weight:600">Lage ungefähr</span>`:""}<button class="alink" data-coco="${q.lat.toFixed(5)}, ${q.lon.toFixed(5)}" title="Koordinaten kopieren">${q.lat.toFixed(5)}, ${q.lon.toFixed(5)}</button></div>
+   <div class="actions">${PK.length?`<button class="btn" id="gdPgB">${mi("book",16)} Buchseite${PK.length>1?"n":""} (S. ${esc(PK.join(", "))})</button>`:""}<a class="btn or" href="geo:${q.lat},${q.lon}?q=${q.lat},${q.lon}(${encodeURIComponent(I.name||q.title||q.n)})">Navigieren</a><button class="btn sec" id="gdAdd">＋ Als Punkt</button>${q.tour&&g.tours&&g.tours[q.tour]?`<button class="btn sec" id="gdTr">Tour ${q.tour} – Übersicht</button>`:""}</div>`);
   const tr=$("#gdTr");if(tr)tr.onclick=()=>gdeTour(g,String(q.tour));const pb=$("#gdPgB");if(pb)pb.onclick=()=>gdePgView(g,PK,0);
-  $("#gdMap").onclick=()=>{closePanel();map.setView([q.lat,q.lon],Math.max(map.getZoom(),14));gdeCard(g,q);};}
+  $("#gdAdd").onclick=()=>gdeAddPoint(g,q);gdeSel(q);}
 function gdeTour(g,t){const T0=(g.tours||{})[t];if(!T0)return;const L0=(g.items||[]).filter(q=>q.tour==+t);
   const nrOf=q=>(q.n.match(/^[A-Z]{1,4}(\d{2,4})$/)||[])[1]||"";
   const grp=(h,a)=>a.length?`<div class="mgh">${h}</div><div class="mgrp">${a.map(q=>`<button class="mrow" data-gq="${esc(q.n)}"><span class="mic">${icoBadge(gdeCat(q),CATS[gdeCat(q)].c,20)}</span><span class="mtx"><b>${esc((nrOf(q)?nrOf(q)+" ":"")+(q.title||(q.info||{}).name||q.n))}</b><small>${esc([GDE_T[q.t].n,(q.info||{}).price,(q.info||{}).ve?"V/E":"",q.approx?"Lage ungefähr":""].filter(Boolean).join(" · "))}</small></span><span class="mchev">${mi("chev",18)}</span></button>`).join("")}</div>`:"";
@@ -4855,9 +4910,11 @@ function gdeCard(g,q){let c=$("#wptCard");if(!c){c=document.createElement("div")
   c.style.display="block";c.dataset.r="";$("#map").classList.add("wcard");wcT=Date.now();
   wptSel.clearLayers();L.marker([q.lat,q.lon],{icon:L.divIcon({className:"",iconSize:[34,34],iconAnchor:[17,17],html:'<div class="rwpsel"></div>'}),interactive:false,zIndexOffset:2500}).addTo(wptSel);
   $("#wcX").onclick=wptCardHide;const ib=$("#wcInf");if(ib)ib.onclick=()=>gdeDetail(g,q);
-  $("#wcAdd").onclick=async()=>{const cat=q.t==="food"?"food":q.t==="camp"?"camp":q.t==="stell"||q.t==="uen"||q.t==="anreise"?"wild":q.e==="wandern"?"hike":"sight";
-    const p=newPoint(q.lat,q.lon,{title:q.title||(nr?`${g.name.split(" ")[0]} ${nr[1]} ${T.n}`:q.n),cat,desc:[[g.name,nr?"Nr. "+nr[1]:"",q.tour?"Tour "+q.tour:"",I.page?"S. "+I.page:"",T.n,E?E.n:""].filter(Boolean).join(" · "),gdeInfoTxt(I)].filter(Boolean).join("\n\n"),source:g.name,trip:g.trip&&tripOf(g.trip)?g.trip:curTrip||""});
-    await put("points",p);await loadPoints();wptCardHide();toast("Als eigener Punkt übernommen",2500);};}
+  $("#wcAdd").onclick=()=>gdeAddPoint(g,q);}
+async function gdeAddPoint(g,q){const T=GDE_T[q.t],E=GDE_E[q.e],nr=q.n.match(/^[A-Z]{1,4}(\d{2,4})$/),I=q.info||{},cat=gdeCat(q);
+  const p=newPoint(q.lat,q.lon,{title:q.title||(nr?`${g.name.split(" ")[0]} ${nr[1]} ${T.n}`:q.n),cat,desc:[[g.name,nr?"Nr. "+nr[1]:"",q.tour?"Tour "+q.tour:"",I.page?"S. "+I.page:"",T.n,E?E.n:""].filter(Boolean).join(" · "),gdeInfoTxt(I)].filter(Boolean).join("\n\n"),source:g.name,trip:g.trip&&tripOf(g.trip)?g.trip:curTrip||""});
+  await put("points",p);await loadPoints();wptCardHide();toast("Als eigener Punkt übernommen",2500);}
+const gdeSel=q=>{wptSel.clearLayers();L.marker([q.lat,q.lon],{icon:L.divIcon({className:"",iconSize:[34,34],iconAnchor:[17,17],html:'<div class="rwpsel"></div>'}),interactive:false,zIndexOffset:2500}).addTo(wptSel);};
 async function bookImport(files,src){if(!files.length)return toast("Keine GPX- oder PDF-Dateien gewählt",3000);
   const g=new Map();for(const f of files){const c=bookCode(f.name);if(!c)continue;if(!g.has(c))g.set(c,{gpx:[],pdf:null});const e=g.get(c);if(/\.pdf$/i.test(f.name))e.pdf=f;else e.gpx.push(f);}
   /* Varianten: TR-ATA-A.gpx + TR-ATA-B.gpx mit gemeinsamer WP-Liste-ATA.pdf → die PDF gehört zu ATA-A und ATA-B */

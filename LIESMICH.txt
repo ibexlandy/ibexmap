@@ -1,4 +1,4 @@
-IbexMap – v14.7 (privates Projekt)
+IbexMap – v14.8 (privates Projekt)
 ==========================================
 
 Inhalt des Ordners
@@ -376,6 +376,24 @@ NEU IN v6.8
 NEU IN v7.1
 - Vektorkarte erstellen per Doppelklick: Offline-Daten › Land › «Karte erstellen (PC)» › «Startdatei herunterladen». Die Datei <Land>_laden.bat holt das Programm pmtiles, sucht die neueste Weltkarte von Protomaps und schneidet das Land heraus (Ordner IbexMap-Karten im Benutzerordner); danach in IbexMap «Datei laden». Kein cmd, kein Befehl, kein Datum mehr. Der Befehl von Hand bleibt unter «Von Hand (für Fortgeschrittene)».
 - Geprüft: Ganz in der App geht es nicht – der Protomaps-Server sperrt den Zugriff aus dem Browser (CORS).
+
+NEU IN v14.8
+  - Klare Farben: Lila nur noch für Pistenkuh (Start = lila Fähnchen, Strecken lila gestrichelt). Sehenswürdigkeit jetzt ocker, POI-Restaurant rosa, eigene gefahrene Strecken grün.
+  - Ziel-Marke «Z» nur noch bei der gewählten Strecke.
+  - Weit draussen (bis Zoom 7) eine WOMO-Blase pro Tour («T5» mit Anzahl).
+  - Legende (neuer Knopf rechts): alle Arten von Markern erklärt.
+  - Mehrere Reiseführer-Plätze am gleichen Ort: Antippen zeigt eine Auswahl.
+  - PC: Klick auf einen Reiseführer-Platz öffnet direkt die Details (kein Kärtchen unten).
+  - Reiseführer-Details: Entfernung (Luftlinie), «Navigieren» und «＋ Als Punkt» im Fenster; «Lage ungefähr» als kleines Etikett, Koordinaten antippen zum Kopieren.
+  - Pistenkuh-Strecke: oben «Zum Start navigieren» und «Tour fahren», Entfernung zum Start; keine doppelten Angaben (Seite/Sterne/km), technische Zeilen weg; Routenbeschreibung und Weiterfahrt aufklappbar (Zustand bleibt), FZK/SG-Erklärung hinter dem Info-Symbol.
+  - WOMO-Plätze werden auf die Canvas gezeichnet statt als einzelne HTML-Elemente – deutlich flüssiger beim Zoomen und Verschieben.
+  - Schnellwahl im Filter: «Pistenkuh leicht (SG 1–2)»; «Nur Übernachten» blendet auch die WOMO-Plätze ein.
+  - Korrektur Schwierigkeit: Angaben wie «FZK 1+2: 2, FZK 3+4: 3» ergeben jetzt SG 2 (vorher fälschlich 1, z. B. HTA, HTM); Titel zeigt kurz «SG 2 (3)».
+  - Titel der Strecke bricht das Kürzel nicht mehr um («HTA-A»).
+  - Karte: Tourbeschriftung (Kürzel · SG) erst ab Zoom 8, ab Zoom 13 nur bei der gewählten Strecke – keine überlappenden Labels mehr in der Übersicht.
+  - Roadbook-Wegpunkte: Namen erst ab Zoom 12 und kurz ohne Tourkürzel («X13» statt «HTAaX13»).
+  - Filter öffnet schneller: POI-Anzahlen werden einmal gezählt und gemerkt (vorher bei jedem Öffnen alle Orte × alle Gruppen).
+  - Ruhigeres Zoomen: Punkte, Reiseführer, Strecken, Tracks und POI werden erst neu gezeichnet, wenn die Karte kurz ruht (nicht nach jedem Zoomschritt); Mausrad-Zoom etwas feiner.
 
 NEU IN v14.7
   - Pistenkuh-Strecke: Buchseite fett im Titel (z. B. «Pistenkuh STT ★★★ SG 2 S. 314»).
