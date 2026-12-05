@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Sicherheitsregeln: Code nur von hier (Fingerabdruck), cdnjs und unpkg (mit Prüfsumme). Fingerabdruck setzt /home/claude/tools/csp.py -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-207WQjcZtIbW/ZgaqM9D3lrSOT+CtOUJl3gymp9pghk=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-IqKJ+lLanl4TpZWYLgLYSL2r+B5CdJTeEnGySjzJUo4=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#92b78c">
 <title>IbexMap</title>
@@ -100,7 +100,7 @@ body.drive .leaflet-control-scale{margin-bottom:calc(150px + var(--sb))!importan
 .gpin{border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff,0 0 0 5px #1e3cff,0 0 0 6.5px #fff,0 1px 5px 6px rgba(0,0,0,.25)}
 .gico{display:inline-flex;flex:none;margin:0 4px}
 .gdeclu i{font-style:normal;font-weight:800;color:#1e3cff;letter-spacing:-.2px;line-height:1}
-.gdeclu{background:#fff;border:5px solid #1e3cff;box-shadow:0 0 0 2px #fff,0 1px 6px rgba(0,0,0,.45)}.clu.gdeclu b{right:-11px;top:-11px;background:#1e3cff}
+.gdeclu{background:#fff;border:5px solid #1e3cff;box-shadow:0 0 0 2px #fff,0 1px 6px rgba(0,0,0,.45)}.clu.gdeclu b{right:-14px;top:-13px;background:#1e3cff;min-width:18px;height:18px;font-size:10.5px}
 .clu b{position:absolute;right:-6px;top:-6px;background:#222;color:#fff;font-size:11px;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid #fff}
 /* gemischte Gruppe (weit herausgezoomt, alle Kategorien): dunkelgrün mit grosser Zahl */
 .clumix{background:#3f5a39}
@@ -329,7 +329,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .rwp{display:flex;align-items:center;gap:3px;white-space:nowrap}.rteend.pk{box-shadow:0 0 0 3px #8e24aa,0 1px 5px rgba(0,0,0,.45)}.rwp.pk i{box-shadow:0 0 0 2.5px #8e24aa,0 1px 3px rgba(0,0,0,.5)}
 .rwp i{display:block;flex:none;width:10px;height:10px;background:#1565c0;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.5)}.rwp span{font:700 10.5px system-ui,sans-serif;color:#0d3c78;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff}
 .rwpb{flex:none;min-width:30px;padding:3px 5px;border-radius:6px;background:#e3edf8;color:#0d3c78;font:700 12px system-ui,sans-serif;text-align:center}
-.pkflag{position:relative;width:20px;height:22px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}.pkflag svg{display:block}
+.pkflag.big{width:28px;height:31px}.pkflag{position:relative;width:20px;height:22px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}.pkflag svg{display:block}
 .rteend.sm{width:18px;height:18px;font-size:10px;line-height:14px}
 .rtenum{position:relative;width:20px;height:20px;border-radius:50%;background:#13200f;color:#fff;font:700 11px/16px system-ui,sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4);display:inline-block;flex:none}.placebar .btn{padding:10px 12px}
 #map.placing .fab,#map.placing .leaflet-control-scale{display:none}
@@ -724,7 +724,7 @@ const ADM=(()=>{try{if(new URLSearchParams(location.search).has("admin")){sessio
   return sessionStorage.getItem("rb_admin")==="1"&&matchMedia("(min-width:900px)").matches;}catch(e){return false;}})();
 if(ADM)document.body.classList.add("adm");
 const GROUP="IbexMap";
-const VERSION="v14.8";
+const VERSION="v14.9";
 /* Startzeit-Messung: Sekunden seit dem Öffnen der App (im Menü › Gerät › Startzeit) */
 const ST_MARKS=[];function stMark(t){if(ST_MARKS.some(m=>m.t===t))return;ST_MARKS.push({t,s:performance.now()/1000});}
 /* Vorschlag Marokko: Sektoren in Reihenfolge der Route. box=[Süd,West,Nord,Ost], erste passende Box gilt */
@@ -1880,8 +1880,8 @@ $("#legBtn").onclick=()=>{const dot=(bg,ring,inner)=>`<span style="display:inlin
   const row=(ic,t,s)=>`<div class="mrow" style="cursor:default"><span class="mic">${ic}</span><span class="mtx"><b>${t}</b>${s?`<small>${s}</small>`:""}</span></div>`;
   openPanel(`<h2>${mi("legend",22)} Legende</h2>
    <div class="mgh">Eigene Punkte</div><div class="mgrp">${Object.entries(CATS).map(([k,v])=>row(icoBadge(k,v.c,24),esc(v.n))).join("")}</div>
-   <div class="mgh">Reiseführer WOMO</div><div class="mgrp">${row(dot(CATS.camp.c,"0 0 0 2px #fff,0 0 0 5px "+GDE_RING+",0 0 0 6.5px #fff",svgI("camp",16)),"WOMO-Platz","gleiche Symbole wie eigene Punkte, mit kräftig blauem Ring")}${row(`<div class="clu gdeclu" style="width:30px;height:30px;position:relative"><i style="font-size:9px">T5</i></div>`,"Tour-Blase","weit draussen: alle Plätze einer Tour; antippen zoomt hinein")}${row(`<div class="clu gdeclu" style="width:30px;height:30px;position:relative"><i style="font-size:8px">WOMO</i></div>`,"Gruppe","mehrere nahe Plätze; antippen zoomt hinein")}</div>
-   <div class="mgh">Tourenbuch Pistenkuh</div><div class="mgrp">${row(`<svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 21V2" stroke="#5e1675" stroke-width="2" stroke-linecap="round"/><path d="M5 2.5h12l-3 4 3 4H5z" fill="#8e24aa"/></svg>`,"Start einer Tour","lila Fähnchen; ab Zoom 8 mit Kürzel und Schwierigkeit (SG)")}${row(`<svg width="34" height="10"><path d="M1 5h32" stroke="#8e24aa" stroke-width="3.5" stroke-dasharray="7 5"/></svg>`,"Tourenbuch-Strecke","lila gestrichelt")}${row(`<span class="rwp pk"><i></i></span>`,"Roadbook-Wegpunkt","bei gewählter Tour; Namen ab Zoom 12")}</div>
+   <div class="mgh">Reiseführer WOMO</div><div class="mgrp">${row(dot(CATS.camp.c,"0 0 0 2px #fff,0 0 0 5px "+GDE_RING+",0 0 0 6.5px #fff",svgI("camp",16)),"WOMO-Platz","gleiche Symbole wie eigene Punkte, mit kräftig blauem Ring")}${row(`<div class="clu gdeclu" style="width:30px;height:30px;position:relative"><i style="font-size:9px">T5</i></div>`,"Tour-Blase","bis Zoom 8: alle Plätze einer Tour; antippen zoomt hinein")}${row(`<div class="clu gdeclu" style="width:30px;height:30px;position:relative"><i style="font-size:8px">WOMO</i></div>`,"Gruppe","mehrere nahe Plätze; antippen zoomt hinein")}</div>
+   <div class="mgh">Tourenbuch Pistenkuh</div><div class="mgrp">${row(`<svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 21V2" stroke="#5e1675" stroke-width="2" stroke-linecap="round"/><path d="M5 2.5h12l-3 4 3 4H5z" fill="#8e24aa"/></svg>`,"Start einer Tour","lila Fähnchen; ab Zoom 9 mit Kürzel und Schwierigkeit (SG)")}${row(`<svg width="34" height="10"><path d="M1 5h32" stroke="#8e24aa" stroke-width="3.5" stroke-dasharray="7 5"/></svg>`,"Tourenbuch-Strecke","lila gestrichelt")}${row(`<span class="rwp pk"><i></i></span>`,"Roadbook-Wegpunkt","bei gewählter Tour; Namen ab Zoom 12")}</div>
    <div class="mgh">Eigene Strecken</div><div class="mgrp">${row(`<svg width="34" height="10"><path d="M1 5h32" stroke="#1565c0" stroke-width="3.5" stroke-dasharray="7 5"/></svg>`,"Geplant","blau gestrichelt")}${row(`<svg width="34" height="10"><path d="M1 5h32" stroke="#1b5e20" stroke-width="3.5"/></svg>`,"Gefahren","grün")}${row(`<span class="rteend" style="background:#2e7d32">S</span>`,"Start / Ziel","S grün, Z rot (Z nur bei gewählter Strecke)")}</div>
    <div class="mgh">POI-Overlay</div><p class="muted">Kleine Symbole ohne Ring: Orte aus OpenStreetMap (Versorgung, Werkstatt, Wasser …), ab Zoom ${OSM_MINZOOM}.</p>`);};
 /* POI-Anzahlen je Gruppe: einmal in einem Durchgang zählen und merken, bis sich die geladenen Länder ändern (vorher bei jedem Öffnen des Filters alle Orte × alle Gruppen) */
@@ -4353,7 +4353,7 @@ function rteAddDialog(pid){const p=points.find(x=>x.id===pid);if(!p)return;
 function lineThin(l){if(l.length<3)return l;const o=[l[0]];for(let i=1;i<l.length-1;i++){const a=o[o.length-1];if(distKm({lat:a[0],lon:a[1]},{lat:l[i][0],lon:l[i][1]})>=.008)o.push(l[i]);}o.push(l[l.length-1]);
   return o.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)]);}
 /* Tourenbuch-Start: lila Fähnchen (Form statt nur Farbe – lila ist nur für Pistenkuh) */
-const pkFlag=lb=>L.divIcon({className:"",iconSize:[20,22],iconAnchor:[4,21],html:`<div class="pkflag"><svg width="20" height="22" viewBox="0 0 20 22"><path d="M4 21V2" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M4 21V2" stroke="#5e1675" stroke-width="2" stroke-linecap="round"/><path d="M5 2.5h12l-3 4 3 4H5z" fill="#8e24aa" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>${lb?`<span class="rtelbl" style="color:#5e1675;left:16px;top:6px">${esc(lb)}</span>`:""}</div>`});
+const pkFlag=(lb,big)=>L.divIcon({className:"",iconSize:big?[28,31]:[20,22],iconAnchor:big?[6,30]:[4,21],html:`<div class="pkflag${big?" big":""}"><svg width="${big?28:20}" height="${big?31:22}" viewBox="0 0 20 22"><path d="M4 21V2" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M4 21V2" stroke="#5e1675" stroke-width="2" stroke-linecap="round"/><path d="M5 2.5h12l-3 4 3 4H5z" fill="#8e24aa" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>${lb?`<span class="rtelbl" style="color:#5e1675;left:${big?22:16}px;top:${big?9:6}px">${esc(lb)}</span>`:""}</div>`});
 const endIcon=(t,c,sm,pk)=>L.divIcon({className:"",iconSize:sm?[18,18]:[24,24],iconAnchor:sm?[9,9]:[12,12],html:`<div class="rteend${sm?" sm":""}${pk?" pk":""}" style="background:${c}">${t}</div>`});
 const numIcon=n=>L.divIcon({className:"",iconSize:[20,20],iconAnchor:[-4,26],html:`<div class="rtenum">${n}</div>`});
 /* Tempo bei vielen Touren: Linien auf Canvas statt SVG, je Zoom vereinfacht; S/Z-Marken erst ab Zoom 7 bzw. 9,
@@ -4388,21 +4388,25 @@ const rteSGFlt=()=>{try{return JSON.parse(ls("rb_rtesg")||"[]").map(Number);}cat
 const rteSrcOk=r=>{if(!r.src)return true;const F=rteFlt(),G=rteSGFlt();if(G.length&&!G.includes(pkSG(r)))return false;return !F.length||F.includes(r.id);};
 const rteCodeSort=(a,b)=>(a.code||a.name||"").localeCompare(b.code||b.name||"","de",{numeric:true});
 function drawRoutes(){rteLayer.clearLayers();if(ADM)return;
+  for(const r of rtes){r._wpStart="";if(r.src&&r.line&&r.line.length&&(r.wpts||[]).length){const a0=r.line[0],w=r.wpts.find(q=>distKm({lat:a0[0],lon:a0[1]},q)<.06);
+    if(w)r._wpStart=(w.n.replace(/^[A-Z]{3}[a-z]?(?=[A-Z])/,"")+(w.d?" "+w.d.split(",")[0]:"")).trim();}}
   const z=map.getZoom(),tol=trkTol(z);rteZKey=rteZk(z);
   const show=ls("rb_rteshow")!=="0";
   for(const r of rteAlive()){const foc=rteFocus===r.id;if(rteFocus&&!foc)continue;if(!foc&&(!show||!rteSrcOk(r)||(mapTrip.length&&r.trip&&!mapTrip.includes(r.trip))))continue;
     const plan=r.status!=="gefahren",col=r.src?"#8e24aa":plan?"#1565c0":"#1b5e20";
     const ln=foc?r.line:rteLineZ(r,tol);
     if(foc||z>=10)L.polyline(ln,{color:"#fff",weight:foc?9:7,opacity:.8,interactive:false,renderer:rteCanvas}).addTo(rteLayer);
-    L.polyline(ln,{color:col,weight:foc?5:3.5,opacity:.95,dashArray:plan?"9 7":null,renderer:rteCanvas,interactive:false}).addTo(rteLayer);
+    L.polyline(ln,{color:col,weight:foc?5:r.src&&z<10?2.2:3.5,opacity:r.src&&!foc&&z<10?.55:.95,dashArray:r.src&&z<10&&!foc?"5 5":plan||r.src?"9 7":null,renderer:rteCanvas,interactive:false}).addTo(rteLayer);
     /* Start (S) und Ziel (Z) immer zeigen – klein, gross wenn die Strecke gewählt ist; antippen öffnet die Strecke */
     if(foc||z>=7){const a=r.line[0],b=r.line[r.line.length-1],go=ev=>{L.DomEvent.stopPropagation(ev);if(!rteDraw)showRoute(r.id);};
-      /* Beschriftung: weit draussen keine (überlappt), ab Zoom 8 Kürzel + SG, nah dran (ab 13) nur bei der gewählten Strecke */
-      const lb=foc||(z>=8&&z<13)?(r.code||(r.name&&r.name.length<=14?r.name:""))+(r.src&&pkSG(r)?" · SG "+pkSG(r):""):"";
-      L.marker(a,{icon:r.src&&!foc?pkFlag(lb):lb?L.divIcon({className:"",iconSize:foc?[24,24]:[18,18],iconAnchor:foc?[12,12]:[9,9],html:`<div class="rteend${foc?"":" sm"}${r.src?" pk":""}" style="background:#2e7d32">S</div><span class="rtelbl">${esc(lb)}</span>`}):endIcon("S","#2e7d32",!foc,!!r.src),zIndexOffset:900,title:"Start: "+(r.name||"Strecke")}).addTo(rteLayer).on("click",go);
+      /* Beschriftung: weit draussen keine (überlappt), ab Zoom 9 Kürzel + SG, nah dran (ab 13) nur bei der gewählten Strecke */
+      const lb=foc||(z>=9&&z<13)?(r.code||(r.name&&r.name.length<=14?r.name:""))+(r.src&&pkSG(r)?" · SG "+pkSG(r):""):"";
+      L.marker(a,{icon:r.src?pkFlag(lb+(foc&&r._wpStart?" · "+r._wpStart:""),foc):lb?L.divIcon({className:"",iconSize:foc?[24,24]:[18,18],iconAnchor:foc?[12,12]:[9,9],html:`<div class="rteend${foc?"":" sm"}${r.src?" pk":""}" style="background:#2e7d32">S</div><span class="rtelbl">${esc(lb)}</span>`}):endIcon("S","#2e7d32",!foc,!!r.src),zIndexOffset:900,title:"Start: "+(r.name||"Strecke")}).addTo(rteLayer).on("click",go);
       if(foc)L.marker(b,{icon:endIcon("Z","#c62828",!foc,!!r.src),zIndexOffset:900,title:"Ziel: "+(r.name||"Strecke")}).addTo(rteLayer).on("click",go);}
     if(foc){
-      (r.wpts||[]).forEach((q,i)=>L.marker([q.lat,q.lon],{icon:L.divIcon({className:"",iconSize:null,iconAnchor:[5,5],html:`<div class="rwp${r.src?" pk":""}"><i></i>${z>=12?`<span>${esc(r.src?q.n.replace(/^[A-Z]{3}[a-z]?(?=[A-Z])/,""):q.n)}</span>`:""}</div>`}),zIndexOffset:700}).addTo(rteLayer).on("click",ev=>{L.DomEvent.stopPropagation(ev);rteWptShow(r.id,i);}));
+      /* Wegpunkt praktisch am Start (< 60 m): nicht unter der Startmarke verstecken – sein Name kommt an die Startmarke */
+      const a0=r.line[0],near=q=>distKm({lat:a0[0],lon:a0[1]},q)<.06;
+      (r.wpts||[]).forEach((q,i)=>near(q)?0:L.marker([q.lat,q.lon],{icon:L.divIcon({className:"",iconSize:null,iconAnchor:[5,5],html:`<div class="rwp${r.src?" pk":""}"><i></i>${z>=12?`<span>${esc(r.src?q.n.replace(/^[A-Z]{3}[a-z]?(?=[A-Z])/,""):q.n)}</span>`:""}</div>`}),zIndexOffset:700}).addTo(rteLayer).on("click",ev=>{L.DomEvent.stopPropagation(ev);rteWptShow(r.id,i);}));
       (r.pts||[]).forEach((id,i)=>{const p=points.find(x=>x.id===id);if(p)L.marker([p.lat,p.lon],{icon:numIcon(i+1),zIndexOffset:1500,interactive:false}).addTo(rteLayer);});}}}
 function rteSetFocus(id){if(rteFocus===id)return;rteFocus=id;wptCardHide();drawRoutes();drawPoints();if(!id&&rteNav)rteNavStop();}
 /* ---- Liste ---- */
@@ -4840,30 +4844,37 @@ function gdeFltSync(){const P=$("#panel");if(!P)return;const on=ls("rb_gdeshow")
     sp.textContent=k==="pk"?(n?`(${n} gewählt)`:G.length?`(${rteAlive().filter(r=>r.src&&G.includes(pkSG(r))).length} mit SG ${G.join(", ")})`:`(${rteAlive().filter(r=>r.src).length})`):(n?`(${n} gewählt)`:"");});}
 let gdeDrawT=0;const gdeDrawSoon=(rt,gd)=>{clearTimeout(gdeDrawT);gdeDrawSoon.r=gdeDrawSoon.r||rt;gdeDrawSoon.g=gdeDrawSoon.g||gd;
   gdeDrawT=setTimeout(()=>{if(gdeDrawSoon.r)drawRoutes();if(gdeDrawSoon.g)drawGuides();gdeDrawSoon.r=gdeDrawSoon.g=false;},120);};
-let gdeSingles=null,gdeB=null;
+let gdeSingles=null,gdeB=null,gdePos=new Map();
 function drawGuides(){gdeLayer.clearLayers();const z=map.getZoom();gdeZ=z;const big=z>=11;let vis=gdeVis(z);gdeSingles=null;
   /* Gruppieren wie bei den eigenen Punkten: Reiseführer-Punkte bis 48 px auseinander werden bis Zoom 12 zu einer Blase zusammengefasst */
-  /* weit draussen (bis Zoom 7): eine Blase pro Tour – «T5 · 23» an der Tourmitte; Plätze ohne Tour normal gruppiert */
-  if(clusterOn&&z<=7&&vis.length>1){const TG=new Map(),rest=[];for(const e of vis){const q=e[1];if(q.tour){const k=e[0].id+"|"+q.tour;if(!TG.has(k))TG.set(k,[]);TG.get(k).push(e);}else rest.push(e);}
+  /* weit draussen (bis Zoom 8): eine Blase pro Tour – «T5 · 23» an der Tourmitte; Plätze ohne Tour normal gruppiert */
+  if(clusterOn&&z<=8&&vis.length>1){const TG=new Map(),rest=[];for(const e of vis){const q=e[1];if(q.tour){const k=e[0].id+"|"+q.tour;if(!TG.has(k))TG.set(k,[]);TG.get(k).push(e);}else rest.push(e);}
     for(const [k,list] of TG){if(list.length<2){rest.push(...list);continue;}const n=list.length,la=list.reduce((a,e)=>a+e[1].lat,0)/n,lo=list.reduce((a,e)=>a+e[1].lon,0)/n,sz=n<10?34:n<30?40:46;
-      L.marker([la,lo],{icon:L.divIcon({className:"",iconSize:[sz,sz],iconAnchor:[sz/2,sz/2],html:`<div class="clu gdeclu" style="width:${sz}px;height:${sz}px"><i style="font-size:${sz<40?10:11}px">T${esc(String(list[0][1].tour))}</i><b>${n}</b></div>`}),zIndexOffset:400,title:`${list[0][0].name} · Tour ${list[0][1].tour}`})
+      L.marker([la,lo],{icon:L.divIcon({className:"",iconSize:[sz,sz],iconAnchor:[sz/2,sz/2],html:`<div class="clu gdeclu" style="width:${sz}px;height:${sz}px"><i style="font-size:${sz<40?11:12}px">T${esc(String(list[0][1].tour))}</i><b>${n}</b></div>`}),zIndexOffset:400,title:`${list[0][0].name} · Tour ${list[0][1].tour}`})
        .addTo(gdeLayer).on("click",()=>{try{map.fitBounds(L.latLngBounds(list.map(e=>[e[1].lat,e[1].lon])),{padding:[50,50],maxZoom:11});}catch(e){}});}
     vis=rest;}
   if(clusterOn&&z<CLUSTER_MAXZOOM&&vis.length>1){const one=[],cells=clusterPts(vis.map(([g,q])=>({lat:q.lat,lon:q.lon,cat:"gde",gq:[g,q]})),z,ll=>map.project(ll,z));
     for(const {list} of cells){if(list.length===1){one.push(list[0].gq);continue;}
       const la=list.reduce((a,p)=>a+p.lat,0)/list.length,lo=list.reduce((a,p)=>a+p.lon,0)/list.length,n=list.length,sz=n<10?34:n<50?40:46;const gs=new Set(list.map(p=>p.gq[0].name.split(" ")[0].toUpperCase())),gn=gs.size===1?[...gs][0].slice(0,6):"FÜHRER";
-      L.marker([la,lo],{icon:L.divIcon({className:"",iconSize:[sz,sz],iconAnchor:[sz/2,sz/2],html:`<div class="clu gdeclu" style="width:${sz}px;height:${sz}px"><i style="font-size:${sz<40?8:9}px">${esc(gn)}</i><b>${n}</b></div>`}),zIndexOffset:400})
+      L.marker([la,lo],{icon:L.divIcon({className:"",iconSize:[sz,sz],iconAnchor:[sz/2,sz/2],html:`<div class="clu gdeclu" style="width:${sz}px;height:${sz}px"><i style="font-size:${sz<40?7:8}px">${esc(gn)}</i><b>${n}</b></div>`}),zIndexOffset:400})
        .addTo(gdeLayer).on("click",()=>{const bb=L.latLngBounds(list.map(p=>[p.lat,p.lon]));
          if(bb.getNorthEast().equals(bb.getSouthWest()))map.setView(bb.getCenter(),CLUSTER_MAXZOOM);else map.fitBounds(bb,{padding:[50,50],maxZoom:CLUSTER_MAXZOOM});});}
     vis=one;gdeSingles=one;gdeB=null;}
   else{/* nah dran bzw. ohne Gruppierung: nur Plätze im sichtbaren Bereich plus Rand zeichnen – beim Verschieben kommen die nächsten dazu */
     gdeB=null;try{gdeB=map.getBounds().pad(.6);}catch(e){}if(gdeB&&vis.length>60)vis=vis.filter(([,q])=>gdeB.contains([q.lat,q.lon]));}
   /* Symbole auf der Canvas-Ebene statt als HTML-Elemente: Zoomen und Verschieben bleiben flüssig, auch bei vielen Plätzen */
-  for(const [,q] of vis){const k=gdeCat(q),sm=q.t==="ziel"||q.t==="anreise"||q.t==="food",r=((big?24:20)-(sm?4:0))/2,o={renderer:gdeCanvas,interactive:false,stroke:false,fillOpacity:1};
-    L.circleMarker([q.lat,q.lon],{...o,radius:r+6.5,fillColor:"#fff",fillOpacity:.95}).addTo(gdeLayer);
-    L.circleMarker([q.lat,q.lon],{...o,radius:r+5,fillColor:GDE_RING}).addTo(gdeLayer);
-    L.circleMarker([q.lat,q.lon],{...o,radius:r+2,fillColor:"#fff"}).addTo(gdeLayer);
-    new GdeIcon([q.lat,q.lon],{...o,radius:r,fillColor:CATS[k].c,img:gdeImg(k),isz:Math.round(r*1.32)}).addTo(gdeLayer);}}
+  /* nah dran: Plätze, die sich fast decken (< 16 px), wie ein Fächer leicht auseinanderrücken, dünne Linie zur echten Lage */
+  gdePos=new Map();if(z>=CLUSTER_MAXZOOM&&vis.length>1){const P=vis.map(e=>({e,p:map.project([e[1].lat,e[1].lon],z)})),done=new Set();
+    for(let i=0;i<P.length;i++){if(done.has(i))continue;const grp=[i];for(let j=i+1;j<P.length;j++)if(!done.has(j)&&P[i].p.distanceTo(P[j].p)<16)grp.push(j);
+      if(grp.length<2)continue;grp.forEach(x=>done.add(x));const c=P[i].p,rad=14+grp.length*3;
+      grp.forEach((x,n)=>{const a=-Math.PI/2+2*Math.PI*n/grp.length,pp=L.point(c.x+rad*Math.cos(a),c.y+rad*Math.sin(a)),ll=map.unproject(pp,z),q=P[x].e[1];
+        gdePos.set(q,ll);L.polyline([[q.lat,q.lon],ll],{renderer:gdeCanvas,interactive:false,color:GDE_RING,weight:1.2,opacity:.7}).addTo(gdeLayer);});
+      L.circleMarker([P[i].e[1].lat,P[i].e[1].lon],{renderer:gdeCanvas,interactive:false,radius:3,stroke:false,fillColor:GDE_RING,fillOpacity:1}).addTo(gdeLayer);}}
+  for(const [,q0] of vis){const q=q0,pos=gdePos.get(q)||[q.lat,q.lon],k=gdeCat(q),sm=q.t==="ziel"||q.t==="anreise"||q.t==="food",r=((big?24:20)-(sm?4:0))/2,o={renderer:gdeCanvas,interactive:false,stroke:false,fillOpacity:1};
+    L.circleMarker(pos,{...o,radius:r+6.5,fillColor:"#fff",fillOpacity:.95}).addTo(gdeLayer);
+    L.circleMarker(pos,{...o,radius:r+5,fillColor:GDE_RING}).addTo(gdeLayer);
+    L.circleMarker(pos,{...o,radius:r+2,fillColor:"#fff"}).addTo(gdeLayer);
+    new GdeIcon(pos,{...o,radius:r,fillColor:CATS[k].c,img:gdeImg(k),isz:Math.round(r*1.32)}).addTo(gdeLayer);}}
 /* Kreis mit weissem Piktogramm, direkt auf die Canvas gezeichnet */
 const GdeIcon=L.CircleMarker.extend({_updatePath(){const R0=this._renderer;if(!R0||!R0._drawing||this._empty())return;R0._updateCircle(this);
   const im=this.options.img;if(im&&im.complete&&im.naturalWidth){const p=this._point,sz=this.options.isz;R0._ctx.drawImage(im,p.x-sz/2,p.y-sz/2,sz,sz);}}});
@@ -4873,7 +4884,7 @@ map.on("moveend",()=>mapIdle("gdeM",()=>{if(gdeB&&map.getZoom()===gdeZ){try{if(!
 map.on("zoomend",()=>mapIdle("gde",()=>{const z=map.getZoom(),k=v=>(v>=7)+(v>=9)+(v>=11);if(k(z)!==k(gdeZ)||(clusterOn&&z!==gdeZ&&Math.min(z,gdeZ)<CLUSTER_MAXZOOM)||(gdeB&&z>=CLUSTER_MAXZOOM&&z!==gdeZ))drawGuides();}));
 function gdeClickAt(lat,lon,z){if(rteDraw||placing)return false;const vis=gdeSingles&&z===gdeZ?gdeSingles:gdeVis(z);if(!vis.length)return false;
   const mpp=40075016*Math.cos(lat*Math.PI/180)/(256*Math.pow(2,z)),tol=(matchMedia("(pointer:coarse)").matches?16:9)*mpp;let best=null,bd=tol;
-  const hit=[];for(const [g,q] of vis){const d=distKm({lat,lon},{lat:q.lat,lon:q.lon})*1000;if(d<tol)hit.push([d,g,q]);}
+  const hit=[];for(const [g,q] of vis){const ps=gdePos.get(q),d=distKm({lat,lon},ps?{lat:ps.lat,lon:ps.lng}:{lat:q.lat,lon:q.lon})*1000;if(d<tol)hit.push([d,g,q]);}
   if(!hit.length)return false;hit.sort((a,b)=>a[0]-b[0]);
   /* mehrere Plätze praktisch am gleichen Ort: Auswahl statt nur des nächsten */
   if(hit.length>1){openPanel(`<h2>${hit.length} Plätze hier</h2><div class="mgrp">${hit.map(([,g,q],i)=>`<button class="mrow" data-hs="${i}"><span class="mic">${gdeIco(q,24)}</span><span class="mtx"><b>${esc((q.info||{}).name||q.title||q.n)}</b><small>${esc(g.name)}${q.tour?" · Tour "+q.tour:""} · ${esc(CATS[gdeCat(q)].n)}</small></span><span class="mchev">${mi("chev",18)}</span></button>`).join("")}</div>`);
