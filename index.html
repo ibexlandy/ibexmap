@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Sicherheitsregeln: Code nur von hier (Fingerabdruck), cdnjs und unpkg (mit Prüfsumme). Fingerabdruck setzt /home/claude/tools/csp.py -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-zKJxuiyhbgiumCkDFenLmYl9cAc4dgrnZqs2O20THGw=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-e18IYORwbT5oZfB9N0I5roHExNR7WUPZnvD0eYcCBDw=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#92b78c">
 <title>IbexMap</title>
@@ -298,6 +298,9 @@ details.more summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--i
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}
 .detail .dtitle{font-size:23px;margin:2px 0 10px}
 .meta{display:flex;flex-direction:column;gap:7px;font-size:15.5px;color:#444;margin-bottom:6px}
+.dhead{display:flex;align-items:center;gap:10px;font-size:15px;color:#333;margin:2px 0 8px;line-height:1.35}.dhead small{display:block;color:#666;font-size:13px}
+.dflag{display:flex;align-items:center;gap:8px;font-size:14px;margin:0 0 6px}
+.dmeta{margin-top:12px;font-size:14px;color:#555}.dmeta .mrow{min-height:0;padding:4px 0}
 .mrow{display:flex;align-items:center;gap:10px}
 .dirar{display:inline-flex;width:22px;height:22px;flex:none;transition:transform .3s}
 .mrow>svg{margin:0 3px}
@@ -731,7 +734,7 @@ const ADM=(()=>{try{if(new URLSearchParams(location.search).has("admin")){sessio
   return sessionStorage.getItem("rb_admin")==="1"&&matchMedia("(min-width:900px)").matches;}catch(e){return false;}})();
 if(ADM)document.body.classList.add("adm");
 const GROUP="IbexMap";
-const VERSION="v15.3";
+const VERSION="v15.4";
 /* Startzeit-Messung: Sekunden seit dem Öffnen der App (im Menü › Gerät › Startzeit) */
 const ST_MARKS=[];function stMark(t){if(ST_MARKS.some(m=>m.t===t))return;ST_MARKS.push({t,s:performance.now()/1000});}
 /* Vorschlag Marokko: Sektoren in Reihenfolge der Route. box=[Süd,West,Nord,Ost], erste passende Box gilt */
@@ -1279,7 +1282,9 @@ function autoSyncSoon(ms=30000){if(!autoSyncOn()||!gdOk())return;clearTimeout(au
 setInterval(()=>{if(autoSyncOn()&&gdOk()&&navigator.onLine&&document.visibilityState==="visible"&&Date.now()-(+ls("rb_lastsync")||0)>9*60000)syncDrive(true);else syncDot();},60000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&autoSyncOn()&&gdOk()&&Date.now()-(+ls("rb_lastsync")||0)>5*60000)autoSyncSoon(2000);});
 window.addEventListener("online",()=>autoSyncSoon(3000));
-async function loadPoints(){points=(await getAll("points")).filter(p=>!p.deleted);syncDotSoon();points.sort((a,b)=>(a.title||"").localeCompare(b.title||""));drawPoints();if(ADM&&document.getElementById("adm"))admRender();}
+async function loadPoints(){points=(await getAll("points")).filter(p=>!p.deleted);syncDotSoon();points.sort((a,b)=>(a.title||"").localeCompare(b.title||""));drawPoints();if(ADM&&document.getElementById("adm"))admRender();
+  {const k=points.filter(p=>p.gref).map(p=>p.gref).sort().join(",");if(k!==gdeLinkSig){gdeLinkSig=k;try{if(typeof drawGuides==="function"&&gdeLayer)drawGuides();}catch(e){}}}}
+let gdeLinkSig="";
 
 /* ---------- OSM-Orte (wie OsmAnd-POI) ---------- */
 const OSM={
@@ -1951,6 +1956,12 @@ function costsHtml(p){const L=p.costs||[];if(!L.length)return "";
   return `<label>Kosten</label><div class="mgrp">${L.map((c,i)=>`<div class="mrow" style="cursor:default;align-items:center"><span class="mtx"><b style="font-weight:600">${fxNum(c.amt)} ${esc(c.cur)}${c.cur!=="CHF"&&costChf(c)!=null?` <span class="muted" style="font-weight:400">≈ CHF ${fxNum(costChf(c))}</span>`:""}</b><small>${esc([c.d?new Date(c.d).toLocaleDateString("de-CH"):"",c.what,c.pay==="cash"?"bar":"Karte",c.note].filter(Boolean).join(" · "))}</small></span>${c.rcpt?`<img data-rcpt="${esc(c.rcpt)}" style="width:44px;height:44px;object-fit:cover;border-radius:8px;cursor:pointer">`:""}</div>`).join("")}</div>
     ${L.length>1?`<p class="muted" style="margin:4px 0">Total ≈ CHF ${fxNum(costTot(L).t)}</p>`:""}`;}
 async function costsBind(){for(const im of document.querySelectorAll("#panel [data-rcpt]")){const id=im.dataset.rcpt;const u=await photoURL(id);if(u)im.src=u;im.onclick=()=>showGallery([id],0);}}
+/* Position eines Buch-Eintrags von Hand korrigieren (Original in lat0/lon0, über guides.json abgeglichen) */
+const gdeDist=q=>q.lat0==null?0:distKm({lat:q.lat0,lon:q.lon0},q)*1000;
+async function gdeSetPos(g,q,lat,lon,reset){if(!isFinite(lat)||!isFinite(lon))return;
+  if(reset){q.lat=lat;q.lon=lon;delete q.lat0;delete q.lon0;}else{if(q.lat0==null){q.lat0=q.lat;q.lon0=q.lon;}q.lat=+lat.toFixed(7);q.lon=+lon.toFixed(7);}
+  g.updated=Date.now();await gdeSave();drawGuides();autoSyncSoon(5000);syncDotSoon();
+  toast(reset?"Buch-Position wiederhergestellt":`Position korrigiert (${gdeDist(q).toFixed(0)} m verschoben)`,3000);gdeDetail(g,q);}
 /* ---------- Reiseführer-Plätze ergänzen: verknüpfter eigener Punkt (p.gref = Führer|Eintrag) ---------- */
 const gdeKey=(g,q)=>g.id+"|"+q.n;
 const gdeLinked=(g,q)=>{const k=gdeKey(g,q);return points.find(p=>p.gref===k&&!p.deleted)||null;};
@@ -2192,28 +2203,25 @@ async function showDetail(id){const p=points.find(x=>x.id===id);if(!p)return;con
   const d=me?` · ${distKm(me,p).toFixed(1)} km Luftlinie`:"",gL=gdeOf(p);
   openPanel(`<div class="detail">
     <h2 class="dtitle">${esc(ptTitle(p))}</h2>
-    <div class="meta">
-      <div class="mrow">${icoBadge(p.cat in CATS?p.cat:"other",c.c,24)}<span><b>${esc(c.n)}</b>${p.cat==="water"&&p.water==="trink"?" (Trinkwasser)":p.cat==="water"&&p.water==="brauch"?" (Brauchwasser)":""} · ${p.status==="besucht"?`<span class="lchk">✓</span>`:""}${esc(STATUS[p.status]||"")}</span></div>
-      ${p.closed?`<div class="mrow" style="color:#c62828"><span><b>Geschlossen / existiert nicht mehr</b></span></div>`:""}
-      <div class="mrow">${mi("cal")}<span>Erfasst ${esc(fmtDT(p.created))}${visTxt(p)?` · besucht ${esc(visTxt(p))}`:""}</span></div>
-      ${(p.visits||[]).length&&p.status==="besucht"?`<div class="mrow">${mi("cal")}<span><b>${p.visits.length+1} Besuche</b> · früher auch: ${esc(p.visits.map(v=>visOne(p,v)).join(", "))}</span></div>`:""}
-      ${p.trip&&tripName(p.trip)?`<div class="mrow">${mi("route")}<span>${esc(tripName(p.trip))}</span></div>`:""}
-      <div class="mrow">${mi("globe")}<span>${esc(countryName(p.country)||"Land unbekannt")}</span></div>
-      ${dirRow(p.lat,p.lon)}
-      ${p.cat==="water"?`<div class="mrow">${icoBadge("water","#0288d1",24)}<span><b>${esc(WATERQ[p.water||"unklar"])}</b></span></div>`:""}
-      ${p.imp?`<div class="mrow"><span class="vimp" style="position:static;display:inline-block;width:22px;height:22px;line-height:18px">!</span><span><b>Wichtig</b></span></div>`:""}
-      ${p.story?`<div class="mrow"><span class="lstory" style="width:22px;height:22px;margin:0">${storyI(13)}</span><span>Storypoint – wird publiziert</span></div>`:""}
-      ${rteOf(p.id).map(r=>`<button class="mrow" data-rteo="${r.id}" style="padding:4px 0">${mi("route")}<span>Teil der Strecke <b>${esc(r.name||"Strecke")}</b> ›</span></button>`).join("")}
-      ${rteAlive().some(r=>!(r.pts||[]).includes(p.id))?`<button class="mrow" data-rtea="${p.id}" style="padding:4px 0">${mi("route")}<span class="muted">＋ Zu einer Strecke hinzufügen</span></button>`:""}
-    </div>
-    ${RATE[p.cat]&&(p.stars||Object.keys(p.rate||{}).length)?`<div class="rate">${p.stars?`<div class="rrow"><b>Gesamt</b><span class="sv" style="font-size:20px">${starTxt(p.stars)}</span></div>`:""}
-      ${RATE[p.cat].map(([k,l,ty])=>{const v=(p.rate||{})[k];if(ty)return isOn(v)?`<div class="rrow"><b>${icoBadge("lake","#0288d1",22)} ${l}</b><span>✓</span></div>${v.t?`<div class="muted">${esc(v.t)}</div>`:""}`:"";return v&&(v.s||v.t)?`<div class="rrow"><b>${l}</b><span class="sv">${starTxt(v.s)}</span></div>${v.t?`<div class="muted">${esc(v.t)}</div>`:""}`:"";}).join("")}</div>`:""}
-    <hr>${imgs}
+    <div class="dhead">${icoBadge(p.cat in CATS?p.cat:"other",c.c,22)}<span><b>${esc(c.n)}</b>${p.cat==="water"&&p.water==="trink"?" (Trinkwasser)":p.cat==="water"&&p.water==="brauch"?" (Brauchwasser)":""} · ${p.status==="besucht"?`<span class="lchk">✓</span>`:""}${esc(STATUS[p.status]||"")}${visTxt(p)?" "+esc(visTxt(p)):""}${p.stars?" · "+starTxt(p.stars):""}<small>${esc([p.trip&&tripName(p.trip),countryName(p.country)].filter(Boolean).join(" · "))}${me?` · ${distKm(me,p).toFixed(1)} km`:""}</small></span></div>
+    ${p.closed?`<div class="dflag" style="color:#c62828"><b>Geschlossen / existiert nicht mehr</b></div>`:""}
+    ${p.imp?`<div class="dflag"><span class="vimp" style="position:static;display:inline-block;width:20px;height:20px;line-height:16px">!</span> <b>Wichtig</b></div>`:""}
+    ${p.story?`<div class="dflag"><span class="lstory" style="width:20px;height:20px;margin:0">${storyI(12)}</span> Storypoint – wird publiziert</div>`:""}
+    ${p.cat==="water"&&WATERQ[p.water||"unklar"]?`<div class="dflag">${icoBadge("water","#0288d1",20)} <b>${esc(WATERQ[p.water||"unklar"])}</b></div>`:""}
     ${p.desc?`<div class="desc">${esc(p.desc)}</div>`:""}
     ${p.note?`<label>Notiz unterwegs</label><div class="desc">${esc(p.note)}</div>`:""}
-    ${p.source?`<label>Quelle</label><div class="desc src">${linkify(p.source)}</div>`:""}
-    ${costsHtml(p)}
     ${gL?`<label>Aus dem Reiseführer</label><div class="mgrp" style="padding:8px 12px;font-size:14px;line-height:1.5"><b>${esc(gL.g.name)}</b>${gL.q.info&&gL.q.info.page?" · S. "+gL.q.info.page:""}${gdeInfoTxt(gL.q.info||{})?`<div style="white-space:pre-line;margin-top:4px">${esc(gdeInfoTxt(gL.q.info||{}))}</div>`:""}<div class="actions" style="margin:6px 0 0"><button class="btn sec" id="dGde">Buch-Eintrag öffnen</button></div></div>`:""}
+    ${costsHtml(p)}
+    ${RATE[p.cat]&&Object.keys(p.rate||{}).length?`<div class="rate">${p.stars?`<div class="rrow"><b>Gesamt</b><span class="sv" style="font-size:20px">${starTxt(p.stars)}</span></div>`:""}
+      ${RATE[p.cat].map(([k,l,ty])=>{const v=(p.rate||{})[k];if(ty)return isOn(v)?`<div class="rrow"><b>${icoBadge("lake","#0288d1",22)} ${l}</b><span>✓</span></div>${v.t?`<div class="muted">${esc(v.t)}</div>`:""}`:"";return v&&(v.s||v.t)?`<div class="rrow"><b>${l}</b><span class="sv">${starTxt(v.s)}</span></div>${v.t?`<div class="muted">${esc(v.t)}</div>`:""}`:"";}).join("")}</div>`:""}
+    ${imgs}
+    ${p.source&&!gL?`<label>Quelle</label><div class="desc src">${linkify(p.source)}</div>`:""}
+    <div class="meta dmeta">
+      ${dirRow(p.lat,p.lon)}
+      ${rteOf(p.id).map(r=>`<button class="mrow" data-rteo="${r.id}" style="padding:4px 0">${mi("route")}<span>Teil der Strecke <b>${esc(r.name||"Strecke")}</b> ›</span></button>`).join("")}
+      ${rteAlive().some(r=>!(r.pts||[]).includes(p.id))?`<button class="mrow" data-rtea="${p.id}" style="padding:4px 0">${mi("route")}<span class="muted">＋ Zu einer Strecke hinzufügen</span></button>`:""}
+      <div class="mrow">${mi("cal")}<span>Erfasst ${esc(fmtDT(p.created))}${(p.visits||[]).length&&p.status==="besucht"?` · ${p.visits.length+1} Besuche (früher: ${esc(p.visits.map(v=>visOne(p,v)).join(", "))})`:""}</span></div>
+    </div>
     <div class="muted" style="margin-top:10px">${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}</div>
     <div class="actions">
       <a class="btn or" href="geo:${p.lat},${p.lon}?q=${p.lat},${p.lon}(${encodeURIComponent(ptTitle(p))})">Navigieren (OsmAnd)</a>
@@ -5041,6 +5049,7 @@ async function guideImport(files,name){if(!files.length)return toast("Keine KMZ-
   /* Tour der nummerierten Plätze aus der GPX-Reihenfolge ist nicht sicher – darum nur bei «Tour N: …» */
   let g=gdes.find(x=>!x.del&&x.name.toLowerCase()===name.toLowerCase());const neu=!g;
   if(!g){g={id:"g"+uid(),name,type:"womo",created:Date.now()};gdes.push(g);}
+  {const old=new Map((g.items||[]).filter(q=>q.lat0!=null).map(q=>[q.n,q]));for(const q of list){const o=old.get(q.n);if(o){q.lat0=q.lat;q.lon0=q.lon;q.lat=o.lat;q.lon=o.lon;}}}
   g.items=list;g.updated=Date.now();g.hidden=false;await gdeSave();ls("rb_gdeshow","1");drawGuides();autoSyncSoon(5000);syncDotSoon();
   const cnt=t=>list.filter(q=>q.t===t).length;
   openPanel(`<h2>Reiseführer importiert ✓</h2><p style="font-size:16px"><b>${esc(name)}</b> ${neu?"neu angelegt":"aktualisiert"}: ${list.length} Einträge.</p>
@@ -5185,14 +5194,16 @@ const gdeInfoTxt=I=>[I.long||I.desc,I.bg?"Hintergrund: "+I.bg:"",I.access?"Zufah
 function gdeDetail(g,q){const I=q.info||{},PK=gdePgKeys(g,I.pages||(I.page?[I.page]:[])),T=GDE_T[q.t],E=GDE_E[q.e],nr=q.n.match(/^[A-Z]{1,4}(\d{2,4})$/);
   const row=(k,v)=>v?`<div class="mrow" style="cursor:default"><span class="mtx"><small>${k}</small><b style="font-weight:500">${esc(String(v))}</b></span></div>`:"";
   openPanel(`<h2 style="display:flex;align-items:center;gap:12px">${gdeIco(q,26)}<span>${esc(I.name||q.title||q.n)}${I.page?`<b style="font-weight:800;white-space:nowrap"> · S. ${esc(String(I.page))}</b>`:""}</span></h2><p class="muted">${esc(g.name)}${nr?` · Nr. ${esc(nr[1])}`:""}${q.tour?` · Tour ${q.tour}`:""} · ${esc(T.n)}${E?` · ${esc(E.n)}`:""}${me?` · <b>${distKm(me,q).toFixed(distKm(me,q)<10?1:0)} km</b> Luftlinie`:""}</p>
+   ${q.lat0!=null?`<div class="wznote" style="margin:0 0 8px">${mi("pin",15)} Position von Hand korrigiert (${gdeDist(q).toFixed(0)} m von der Buch-Koordinate).</div>`:""}
    ${gdeLinkHtml(gdeLinked(g,q))}
    ${I.long||I.desc?`<p style="font-size:15px;line-height:1.45">${esc(I.long||I.desc)}</p>`:""}
    ${I.bg?`<div class="mgh">Hintergrund</div><p style="font-size:14px;line-height:1.45;margin-top:4px">${esc(I.bg)}</p>`:""}
    <div class="mgrp">${row("Zufahrt",I.access)}${row("Ausstattung",I.equip)}${I.price?`<div class="mrow" style="cursor:default"><span class="mtx"><small>Preis</small><b style="font-weight:500">${fxHint(String(I.price))}</b></span></div>`:""}${row("Geöffnet",I.open)}${row("Höhe",I.alt?I.alt+" m ü. M.":"")}${row("Durchfahrtshöhe",I.clear)}${row("Kontakt",I.contact)}</div>${I.desc||I.long?"":`<p class="muted" style="font-size:13px">Zu diesem Platz ist noch keine Beschreibung importiert – die Tour-Datei (WOMO_…_Tour${q.tour||"…"}.json) über «Reiseführer importieren» einlesen.</p>`}
    <div class="muted" style="margin-top:8px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">${q.approx?`<span style="background:#fff3c4;color:#6b5200;border-radius:6px;padding:1px 7px;font-weight:600">Lage ungefähr</span>`:""}<button class="alink" data-coco="${q.lat.toFixed(5)}, ${q.lon.toFixed(5)}" title="Koordinaten kopieren">${q.lat.toFixed(5)}, ${q.lon.toFixed(5)}</button></div>
-   <div class="actions">${PK.length?`<button class="btn" id="gdPgB">${mi("book",16)} Buchseite${PK.length>1?"n":""} (S. ${esc(PK.join(", "))})</button>`:""}<a class="btn or" href="geo:${q.lat},${q.lon}?q=${q.lat},${q.lon}(${encodeURIComponent(I.name||q.title||q.n)})">Navigieren</a><button class="btn sec" id="gdAdd">${gdeLinked(g,q)?"Ergänzungen bearbeiten":"Ergänzen / bewerten"}</button>${q.tour&&g.tours&&g.tours[q.tour]?`<button class="btn sec" id="gdTr">Tour ${q.tour} – Übersicht</button>`:""}</div>`);
+   <div class="actions">${PK.length?`<button class="btn" id="gdPgB">${mi("book",16)} Buchseite${PK.length>1?"n":""} (S. ${esc(PK.join(", "))})</button>`:""}<a class="btn or" href="geo:${q.lat},${q.lon}?q=${q.lat},${q.lon}(${encodeURIComponent(I.name||q.title||q.n)})">Navigieren</a><button class="btn sec" id="gdAdd">${gdeLinked(g,q)?"Ergänzungen bearbeiten":"Ergänzen / bewerten"}</button>${gdeLinked(g,q)?"":`<button class="btn sec" id="gdPos">${mi("pin",16)} Position korrigieren</button>`}${q.lat0!=null&&!gdeLinked(g,q)?`<button class="btn sec" id="gdPos0">Buch-Position wiederherstellen</button>`:""}${q.tour&&g.tours&&g.tours[q.tour]?`<button class="btn sec" id="gdTr">Tour ${q.tour} – Übersicht</button>`:""}</div>`);
   const tr=$("#gdTr");if(tr)tr.onclick=()=>gdeTour(g,String(q.tour));const pb=$("#gdPgB");if(pb)pb.onclick=()=>gdePgView(g,PK,0);
   $("#gdAdd").onclick=()=>gdeEdit(g,q);
+  {const pb=$("#gdPos");if(pb)pb.onclick=()=>posMove([q.lat,q.lon],ll=>gdeSetPos(g,q,ll.lat,ll.lng));const p0=$("#gdPos0");if(p0)p0.onclick=()=>gdeSetPos(g,q,q.lat0,q.lon0,true);}
   $("#panel").querySelectorAll("[data-gpo]").forEach(b=>b.onclick=()=>showDetail(b.dataset.gpo));$("#panel").querySelectorAll("[data-gpe]").forEach(b=>b.onclick=()=>{const p=points.find(x=>x.id===b.dataset.gpe);if(p)editPoint(p);});gdeSel(q);}
 function gdeTour(g,t){const T0=(g.tours||{})[t];if(!T0)return;const L0=(g.items||[]).filter(q=>q.tour==+t);
   const nrOf=q=>(q.n.match(/^[A-Z]{1,4}(\d{2,4})$/)||[])[1]||"";
