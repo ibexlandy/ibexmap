@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Sicherheitsregeln: Code nur von hier (Fingerabdruck), cdnjs und unpkg (mit Prüfsumme). Fingerabdruck setzt /home/claude/tools/csp.py -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-2VF4FbxfNy0or7OMmlqTNiXvcxUQ+DgbALvRu+p2U5M=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Y3+jOELhWsWqxLUalg7GgDzPnkHjscrZGhV80lKNUcY=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#92b78c">
 <title>IbexMap</title>
@@ -108,6 +108,7 @@ body.drive .leaflet-control-scale{margin-bottom:calc(150px + var(--sb))!importan
 .ico{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;flex:none;vertical-align:middle}
 .chip .ico{margin-right:4px}
 .chip svg{vertical-align:-3px;margin-right:4px}
+.chip .ico svg{margin:0;vertical-align:baseline}
 .lfh{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:10px 0 2px}
 .catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;margin-top:4px}
 .catgrid button{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px 4px;font:inherit;font-size:12px;color:var(--ink);line-height:1.2;text-align:center}
@@ -565,6 +566,7 @@ const ICON={
   other:`<circle cx="12" cy="12" r="9.5" fill="#fff"/><circle cx="12" cy="7.3" r="1.5" fill="${D}"/><rect x="10.8" y="10" width="2.4" height="8" rx="1" fill="${D}"/>`
 };
 const MI={
+  coin:`<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.3a3 3 0 0 0-2.8-1.8c-1.6 0-2.8.9-2.8 2.2 0 3 5.8 1.6 5.8 4.6 0 1.3-1.3 2.2-3 2.2a3.2 3.2 0 0 1-3-1.8M12 6v1.5M12 16.5V18"/>`,
   info:`<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/>`,
   legend:`<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><circle cx="8" cy="9" r="1.6" fill="currentColor"/><path d="M11.5 9h6M11.5 15h6"/><path d="M6.4 16.6 8 13.4l1.6 3.2z" fill="currentColor"/>`,
   cal:`<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>`,
@@ -727,7 +729,7 @@ const ADM=(()=>{try{if(new URLSearchParams(location.search).has("admin")){sessio
   return sessionStorage.getItem("rb_admin")==="1"&&matchMedia("(min-width:900px)").matches;}catch(e){return false;}})();
 if(ADM)document.body.classList.add("adm");
 const GROUP="IbexMap";
-const VERSION="v14.13";
+const VERSION="v15.1";
 /* Startzeit-Messung: Sekunden seit dem Öffnen der App (im Menü › Gerät › Startzeit) */
 const ST_MARKS=[];function stMark(t){if(ST_MARKS.some(m=>m.t===t))return;ST_MARKS.push({t,s:performance.now()/1000});}
 /* Vorschlag Marokko: Sektoren in Reihenfolge der Route. box=[Süd,West,Nord,Ost], erste passende Box gilt */
@@ -1324,7 +1326,7 @@ function saveOsmShow(){try{localStorage.setItem("rb_osm",JSON.stringify(osmShow)
 let poiShow=[];try{poiShow=JSON.parse(localStorage.getItem("rb_poishow")||"[]");}catch(e){}
 /* Hotels, Riads, Auberges: eigener Schalter «H» – die Gruppe «Camping und Übernachten» zeigt sie nicht mehr (wer Camping sucht, will kein Hotel) */
 const POI_ITEM_I={"Restaurant":"food","Café":"cafe","Bar":"bar","Imbiss":"snack","Supermarkt / Laden":"shop","Bäckerei":"bread","Metzgerei":"meat","Gemüse / Obst":"fruit",
-  "Markt / Souk":"market","Gasflaschen":"gas","Outdoor / Camping-Bedarf":"outdoor","Baumarkt / Eisenwaren":"hardware","Wäscherei":"laundry","Handy / SIM":"phone","Geldautomat":"atm",
+  "Markt / Souk":"market","Gasflaschen":"gas","Outdoor / Camping-Bedarf":"outdoor","Baumarkt / Eisenwaren":"hardware","Wäscherei":"laundry","Waschsalon / Wäscherei":"laundry","Handy / SIM":"phone","Geldautomat":"atm",
   "Bank":"bank","Wechselstube":"exch","Apotheke":"pharm","Arzt / Klinik":"doctor","Spital":"hosp","Zahnarzt":"tooth","Tierarzt":"paw","Polizei / Gendarmerie":"police",
   "Spital / Notfall":"hosp","Feuerwehr":"fire","Tankstelle":"fuel","Autowerkstatt":"service","Reifen / Vulkaniseur":"tyre","Autoteile":"gear","Parkplatz":"park",
   "Autowaschanlage":"wash","Ladestation":"charge","Campingplatz":"camp","Wohnmobil-Stellplatz":"van","Hotel / Riad / Auberge":"bed","Berghütte":"hut","Unterstand":"shelter",
@@ -1342,6 +1344,15 @@ function poiInfo(code,t){const [gi,ii]=code.split(".").map(Number),g=POI_GROUPS[
 const dwTxt=t=>t&&t.drinking_water==="yes"?"ja":t&&t.drinking_water==="no"?"nein – nicht trinken":"";
 let HOTEL_C=null;const hotelCode=()=>{if(HOTEL_C===null){const gi=POI_GROUPS.findIndex(g=>/^Camping/.test(g.g));const ii=gi<0?-1:POI_GROUPS[gi].items.findIndex(x=>/^Hotel/.test(x[0]));HOTEL_C=gi<0||ii<0?"":gi+"."+ii;}return HOTEL_C;};
 const poiVis=m=>m===hotelCode()?poiShow.includes("H"):poiShow.includes(m.split(".")[0]);
+/* Overlay (Karte und Zahlen): Massenarten nur in der Suche; andere nur mit sinnvollen Merkmalen (private Pools, einzelne Picknicktische, Zierbrunnen) */
+const POI_OV={"Sitzbank":false,"Parkplatz":false,"Bushaltestelle":false,"WLAN":false,"Abfall / Recycling":false,"Weiler":false,
+  "Schwimmbad":t=>!!t.name||/^(yes|public|customers|permissive)$/.test(t.access||""),
+  "Picknickplatz / Rastplatz":t=>t.leisure!=="picnic_table"||!!t.name,
+  "Trinkwasser / Brunnen":t=>t.amenity!=="fountain"||t.drinking_water==="yes",
+  "Wäscherei":false,"Outdoor / Camping-Bedarf":t=>t.shop==="outdoor"||/camp|outdoor|randonn|trek|montagne|berg/i.test(t.name||""),
+  "Unterstand":t=>!/public_transport/.test(t.shelter_type||"")};
+let POI_OVK=null;const poiOvK=()=>POI_OVK||(POI_OVK=(()=>{const o={};POI_GROUPS.forEach((g,gi)=>g.items.forEach((it,ii)=>{if(it[0] in POI_OV)o[gi+"."+ii]=POI_OV[it[0]];}));return o;})());
+const poiOvOk=(m,t)=>{const r=poiOvK()[m];return r===undefined?true:r===false?false:r(t||{});};
 if(!poiShow.length&&osmShow.length){const m={shop:["1","2"],fuel:["6"],service:["6"],water:["8"]};poiShow=[...new Set(osmShow.flatMap(k=>m[k]||[]))];osmShow=[];
   try{localStorage.setItem("rb_poishow",JSON.stringify(poiShow));localStorage.setItem("rb_osm","[]");}catch(e){}}
 function drawOsm(){osmLayer.clearLayers();
@@ -1351,7 +1362,7 @@ function drawOsm(){osmLayer.clearLayers();
     /* nur die Rasterzellen im Bildausschnitt durchsuchen statt aller POI eines Landes (Frankreich: hunderttausende) */
     const s0=Math.floor(b.getSouth()*5),s1=Math.floor(b.getNorth()*5),w0=Math.floor(b.getWest()*5),w1=Math.floor(b.getEast()*5);
     const near=[];for(const p of poiOff){const g=poiGrid(p);for(let i=s0;i<=s1;i++)for(let j=w0;j<=w1;j++){const c=g.get(i*4000+j);if(c)near.push(c);}}
-    outer:for(const c of near)for(const x of c){if(n>1500)break outer;if(!b.contains([x.a,x.o]))continue;const k=x.m.find(poiVis);if(!k)continue;
+    outer:for(const c of near)for(const x of c){if(n>1500)break outer;if(!b.contains([x.a,x.o]))continue;const k=x.m.find(m=>poiVis(m)&&poiOvOk(m,x.t));if(!k)continue;
       const g=poiInfo(k,x.t);n++;
       const mk=big?L.marker([x.a,x.o],{icon:L.divIcon({className:"",iconSize:[24,24],iconAnchor:[12,12],html:`<div class="osmpin" style="width:24px;height:24px;background:${g.c}">${svgI(g.i,15)}${g.no?`<span class="pinno"></span>`:""}</div>`})})
         :L.circleMarker([x.a,x.o],{renderer:osmCanvas,radius:6,color:"#fff",weight:2,fillColor:g.c,fillOpacity:.95});
@@ -1579,17 +1590,17 @@ const POI_GROUPS=[
   ["Supermarkt / Laden",/^(supermarkt|einkauf|lebensmittel|laden|hanout|épicerie)/,'nwr["shop"~"^(supermarket|convenience|general)$"]'],
   ["Bäckerei",/^(bäckerei|baeckerei|brot)/,'nwr["shop"="bakery"]'],["Metzgerei",/^(metzger|fleisch|boucherie)/,'nwr["shop"="butcher"]'],
   ["Gemüse / Obst",/^(gemüse|gemuese|obst|früchte)/,'nwr["shop"="greengrocer"]'],["Markt / Souk",/^(markt|souk)/,'nwr["amenity"="marketplace"]']]},
- {g:"Geschäft",i:"shop",c:"#26a69a",items:[
+ {g:"Geschäft",i:"hardware",c:"#26a69a",items:[
   ["Gasflaschen",/^(gas|gasflasche|camping ?gaz|butan)/,'nwr["shop"="gas"]'],["Outdoor / Camping-Bedarf",/^(outdoor|campingbedarf|sport)/,'nwr["shop"~"^(outdoor|sports)$"]'],
   ["Baumarkt / Eisenwaren",/^(baumarkt|eisenwaren|hardware|quincaillerie)/,'nwr["shop"~"^(hardware|doityourself)$"]'],
   ["Wäscherei",/^(wäscherei|waescherei|waschsalon|laundry)/,'nwr["shop"~"^(laundry|dry_cleaning)$"]'],["Handy / SIM",/^(handy|sim|telefon|mobile)/,'nwr["shop"="mobile_phone"]']]},
- {g:"Finanzwesen",i:"other",c:"#6d4c41",items:[
+ {g:"Finanzwesen",i:"atm",c:"#6d4c41",items:[
   ["Geldautomat",/^(geldautomat|bancomat|atm)/,'nwr["amenity"="atm"]'],["Bank",/^(bank)$/,'nwr["amenity"="bank"]'],
   ["Wechselstube",/^(wechsel|geldwechsel|change)/,'nwr["amenity"="bureau_de_change"]']]},
- {g:"Gesundheit",i:"warn",c:"#c62828",items:[
+ {g:"Gesundheit",i:"pharm",c:"#c62828",items:[
   ["Apotheke",/^(apothek|pharma)/,'nwr["amenity"="pharmacy"]'],["Arzt / Klinik",/^(arzt|doktor|praxis|klinik)/,'nwr["amenity"~"^(doctors|clinic)$"]'],
   ["Spital",/^(spital|krankenhaus|hospital)/,'nwr["amenity"="hospital"]'],["Zahnarzt",/^(zahnarzt)/,'nwr["amenity"="dentist"]'],["Tierarzt",/^(tierarzt)/,'nwr["amenity"="veterinary"]']]},
- {g:"Notfall",i:"warn",c:"#b71c1c",items:[
+ {g:"Notfall",i:"police",c:"#b71c1c",items:[
   ["Polizei / Gendarmerie",/^(polizei|gendarmerie)/,'nwr["amenity"="police"]'],["Spital / Notfall",/^(notfall)/,'nwr["amenity"="hospital"]'],["Feuerwehr",/^(feuerwehr)/,'nwr["amenity"="fire_station"]']]},
  {g:"Auto und Unterwegs",i:"fuel",c:"#ef6c00",items:[
   ["Tankstelle",/^(tankstelle|tanken|diesel|benzin)/,'nwr["amenity"="fuel"]'],["Autowerkstatt",/^(werkstatt|garage|mechaniker)/,'nwr["shop"="car_repair"];nwr["craft"="mechanic"]'],
@@ -1608,7 +1619,7 @@ const POI_GROUPS=[
   ["Aussichtspunkt",/^(aussicht|viewpoint)/,'nwr["tourism"="viewpoint"]'],["Gipfel",/^(gipfel|berg)$/,'node["natural"="peak"]'],["Pass",/^(pass|col)$/,'node["mountain_pass"="yes"]'],
   ["Wasserfall",/^(wasserfall)/,'nwr["waterway"="waterfall"]'],["Höhle",/^(höhle|hoehle)/,'nwr["natural"="cave_entrance"]'],["Strand",/^(strand)/,'nwr["natural"="beach"]'],
   ["Badestelle",/^(baden|badestelle)/,'nwr["leisure"~"^(swimming_area|bathing_place)$"]'],["See",/^(see)$/,'nwr["natural"="water"]["water"="lake"]'],["Oase",/^(oase)/,'nwr["place"="oasis"];nwr["natural"="oasis"]']]},
- {g:"Freizeit",i:"wild",c:"#2e7d32",items:[
+ {g:"Freizeit",i:"picnic",c:"#2e7d32",items:[
   ["Grill- / Feuerstelle",/^(grill|feuerstelle|feuer)/,'nwr["leisure"="firepit"];nwr["amenity"="bbq"]'],
   ["Picknickplatz / Rastplatz",/^(picknick|rastplatz)/,'nwr["leisure"="picnic_table"];nwr["tourism"="picnic_site"];nwr["highway"="rest_area"]'],
   ["Sitzbank",/^(sitzbank|ruhebank)/,'node["amenity"="bench"]'],["Spielplatz",/^(spielplatz)/,'nwr["leisure"="playground"]'],["Schwimmbad",/^(schwimm|hallenbad|freibad)/,'nwr["leisure"="swimming_pool"]["access"!="private"]']]},
@@ -1617,12 +1628,15 @@ const POI_GROUPS=[
   ["Burg / Kasbah / Festung",/^(burg|schloss|kasbah|festung|ksar)/,'nwr["historic"~"^(castle|fort)$"]'],["Ruine",/^(ruine)/,'nwr["historic"="ruins"]'],
   ["Moschee",/^(moschee)/,'nwr["amenity"="place_of_worship"]["religion"="muslim"]'],["Kirche",/^(kirche)/,'nwr["amenity"="place_of_worship"]["religion"="christian"]'],
   ["Touristen-Information",/^(information|touristinfo|info)/,'nwr["tourism"="information"]["information"="office"]']]},
- {g:"Verkehr und Kommunikation",i:"other",c:"#546e7a",items:[
+ {g:"Verkehr und Kommunikation",i:"bus",c:"#546e7a",items:[
   ["Bahnhof",/^(bahnhof|zug)/,'nwr["railway"="station"]'],["Bushaltestelle",/^(bus|haltestelle)/,'nwr["highway"="bus_stop"]'],["Fähre / Hafen",/^(fähre|faehre|hafen)/,'nwr["amenity"="ferry_terminal"]'],
   ["Post",/^(post)$/,'nwr["amenity"="post_office"]'],["WLAN",/^(wifi|wlan|internet)/,'nwr["internet_access"~"^(wlan|yes)$"]']]},
  /* Ortschaften: damit Orte auch offline gefunden werden (immer als letzte Gruppe – die Nummern der anderen bleiben gleich) */
- {g:"Ortschaften",i:"other",c:"#5d4037",items:[
-  ["Stadt",/^(stadt|ville|city)/,'node["place"~"^(city|town)$"]'],["Dorf",/^(dorf|village|douar)/,'node["place"="village"]'],["Weiler",/^(weiler|hameau|hamlet)/,'node["place"="hamlet"]']]}
+ {g:"Ortschaften",i:"village",c:"#5d4037",items:[
+  ["Stadt",/^(stadt|ville|city)/,'node["place"~"^(city|town)$"]'],["Dorf",/^(dorf|village|douar)/,'node["place"="village"]'],["Weiler",/^(weiler|hameau|hamlet)/,'node["place"="hamlet"]']]},
+ /* neue Gruppen nur hinten anfügen (gespeicherte Länder merken die Nummern) */
+ {g:"Wäscherei",i:"laundry",c:"#5c6bc0",items:[
+  ["Waschsalon / Wäscherei",/^(wäscherei|waescherei|waschsalon|laundry|lavomat)/,'nwr["shop"="laundry"]']]}
 ];
 POI_GROUPS.forEach(g=>{if(!ICON[g.i])g.i="other";});
 const POI_DICT=POI_GROUPS.flatMap(g=>g.items.map(([l,re,sel])=>[re,sel,l,g]));
@@ -1672,11 +1686,33 @@ function parseLoc(t){t=(t||"").trim();if(!t)return null;let m;
 function goLoc(L0){if(!L0)return;if(!L0.ll){toast(L0.short&&/goo\.gl/.test(L0.url)?"Kurzlinks (maps.app.goo.gl) enthalten keine Position – bitte den langen Link aus der Adresszeile kopieren oder am Handy über «Teilen» senden.":"In diesem Link steht keine Position.",8000);return;}
   goTo(L0.ll[0],L0.ll[1],16,L0.label,{title:L0.name||"",source:L0.url||"",cat:L0.name?guessCat(L0.name):"sight",status:"idee"});}
 map.on("click",()=>{if(searchMark&&!placing){map.removeLayer(searchMark);searchMark=null;}});
+/* Volltextsuche in den Reiseführern (WOMO-Plätze, Touren, Pistenkuh-Routen) – Index wird nur neu gebaut, wenn sich die Daten ändern */
+let gsIdx=null,gsKey="";
+function gsBuild(){const key=gdeUpd+"|"+rtes.length+"|"+rtes.reduce((a,r)=>a+(r.info?1:0),0);if(gsIdx&&gsKey===key)return gsIdx;
+  const J=a=>a.filter(x=>x!=null&&x!=="").join(" · ");const it=[],tr=[],rt=[];
+  for(const g of gdeAlive()){
+    for(const q of g.items||[]){const I=q.info||{};const head=J([q.n,q.title,I.name,(CATS[gdeCat(q)]||{}).n,(GDE_T[q.t]||{}).n]);
+      const body=J([I.desc,I.long,I.bg,I.access?"Zufahrt: "+I.access:"",I.equip?"Ausstattung: "+I.equip:"",I.price?"Preis: "+I.price:"",I.open?"Geöffnet: "+I.open:"",I.alt?"Höhe: "+I.alt+" m":"",I.clear?"Durchfahrt: "+I.clear:"",I.contact,q.tour?"Tour "+q.tour:"",I.page?"S. "+I.page:""]);
+      it.push({g,q,head,body,h:head.toLowerCase(),b:body.toLowerCase()});}
+    for(const [k,T] of Object.entries(g.tours||{})){const head=J(["Tour "+k,T.title,T.places]),body=J([...(T.route||[]),...(T.tips||[])]);tr.push({g,k,T,head,body,h:head.toLowerCase(),b:body.toLowerCase()});}}
+  for(const r of rtes){if(!r.src||r.del)continue;const I=r.info||{};const head=J([r.code,r.name,I.title,I.area,I.start,I.end]);
+    const body=J([I.intro,I.desc,I.onward,I.season,I.fzk,I.sg,I.days,I.km?I.km+" km":"",I.page?"S. "+I.page:"",...Object.entries(I.wps||{}).map(([a,b])=>a+": "+b)]);
+    rt.push({r,head,body,h:head.toLowerCase(),b:body.toLowerCase()});}
+  gsKey=key;return gsIdx={it,tr,rt};}
+/* Ausschnitt rund um den ersten Treffer im Text, Suchwort fett */
+function gsSnip(txt,low,terms){let p=-1,w="";for(const t of terms){const i=low.indexOf(t);if(i>=0&&(p<0||i<p)){p=i;w=t;}}if(p<0)return "";
+  const a=Math.max(0,p-45),e=Math.min(txt.length,p+w.length+75);let s=esc(txt.slice(a,e));
+  for(const t of terms){s=s.replace(new RegExp("("+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi"),"<b>$1</b>");}
+  return (a?"…":"")+s+(e<txt.length?"…":"");}
+function gdeSearch(t){const terms=t.split(/\s+/).filter(x=>x.length>1);const R={it:[],tr:[],rt:[],itN:0};if(!terms.length)return R;const X=gsBuild();
+  const hit=x=>terms.every(w=>x.h.includes(w)||x.b.includes(w));const sc=x=>terms.reduce((a,w)=>a+(x.h.includes(w)?2:0),0);
+  const run=(L0,n)=>{const f=L0.filter(hit).sort((a,b)=>sc(b)-sc(a));return [f.slice(0,n).map(x=>Object.assign({},x,{sn:terms.every(w=>x.h.includes(w))&&!terms.some(w=>x.b.includes(w))?"":gsSnip(x.body,x.b,terms)})),f.length];};
+  const [it,n]=run(X.it,30);R.it=it;R.itN=n;R.tr=run(X.tr,10)[0];R.rt=run(X.rt,15)[0];return R;}
 function showSearch(){
   /* Neu geöffnet (Lupe): leeres Feld. Nur beim Zurückgehen aus einem Suchergebnis bleibt der Begriff stehen. */
   if(!(NAV_CUR&&NAV_CUR.back))lastQ="";
   openPanel(`<h2>Suchen</h2>
-   <div class="row"><input id="sQ" type="search" placeholder="Ort, eigener Punkt, Fahne, Art, Koordinaten oder Google-Link" value="${esc(lastQ)}" enterkeyhint="search" autocomplete="off"><button class="btn" id="sGo" style="flex:none">Suchen</button></div>
+   <div class="row"><input id="sQ" type="search" placeholder="Ort, eigener Punkt, Reiseführer, Fahne, Art, Koordinaten oder Google-Link" value="${esc(lastQ)}" enterkeyhint="search" autocomplete="off"><button class="btn" id="sGo" style="flex:none">Suchen</button></div>
    <div id="sRes"></div>`);
   const q=$("#sQ");
   const catList=()=>{$("#sRes").innerHTML=`<h3>Kategorien</h3>`+POI_GROUPS.map((g,i)=>`<div class="item" data-grp="${i}">${icoBadge(g.i,g.c,32)}<div style="flex:1"><div class="t">${esc(g.g)}</div><div class="s">${esc(g.items.map(x=>x[0]).join(", "))}</div></div><span class="muted">›</span></div>`).join("")
@@ -1720,6 +1756,10 @@ function showSearch(){
     const cm=POI_DICT.filter(([re,,l])=>re.test(t)||l.toLowerCase().includes(t)).slice(0,6);
     if(cm.length)h+=`<h3>Kategorien – in der Nähe suchen</h3>`+cm.map(([,,l,g],i)=>`<div class="item" data-cm="${i}">${icoBadge(g.i,g.c,30)}<div><div class="t">${esc(l)}</div><div class="s">${esc(g.g)}</div></div></div>`).join("");
     if(own.length)h+=`<h3>Eigene Punkte</h3>`+own.map(p=>{const c=CATS[p.cat]||CATS.other;return `<div class="item" data-own="${p.id}">${icoBadge(p.cat in CATS?p.cat:"other",c.c,30)}<div><div class="t">${esc(ptTitle(p))}</div><div class="s">${esc(c.n)}${p.country?" · "+esc(countryName(p.country)):""}</div></div></div>`;}).join("");
+    const gs=gdeSearch(t);
+    if(gs.it.length)h+=`<h3>Reiseführer – Plätze und Ziele${gs.itN>gs.it.length?` (${gs.it.length} von ${gs.itN})`:""}</h3>`+gs.it.map(({g,q,sn},i)=>{const k=gdeCat(q),[o,nm]=gdeNm(q),nr=(q.n.match(/^[A-Z]{1,4}(\d{2,4})$/)||[])[1];return `<div class="item" data-gs="${i}">${icoBadge(k,CATS[k].c,30)}<div style="min-width:0"><div class="t">${esc((nr?nr+" ":"")+nm)}</div><div class="s">${esc([o,g.name+(q.tour?" · Tour "+q.tour:""),(q.info||{}).page?"S. "+q.info.page:""].filter(Boolean).join(" · "))}</div>${sn?`<div class="s" style="color:var(--ink);opacity:.8">${sn}</div>`:""}</div></div>`;}).join("");
+    if(gs.tr.length)h+=`<h3>Reiseführer – Touren</h3>`+gs.tr.map(({g,k,T,sn},i)=>`<div class="item" data-gt="${i}"><span class="ico" style="background:${GDE_RING};width:30px;height:30px;color:#fff;font-weight:800;font-size:13px">T${esc(k)}</span><div style="min-width:0"><div class="t">Tour ${esc(k)}: ${esc(T.title||"")}</div><div class="s">${esc(g.name)}${T.page?" · ab S. "+T.page:""}</div>${sn?`<div class="s" style="color:var(--ink);opacity:.8">${sn}</div>`:""}</div></div>`).join("");
+    if(gs.rt.length)h+=`<h3>Reiseführer – Routen</h3>`+gs.rt.map(({r,sn},i)=>`<div class="item" data-gr="${i}"><span class="ico" style="background:#8e24aa;width:30px;height:30px;color:#fff">${mi("route",18)}</span><div style="min-width:0"><div class="t">${esc(((r.code?r.code+" ":"")+((r.info||{}).title||r.name||"")).trim())}</div><div class="s">${esc([r.src==="pk"?"Pistenkuh":r.src,(r.info||{}).page?"S. "+r.info.page:"",pkSG(r)?"SG "+pkSG(r):"",(r.info||{}).area||""].filter(Boolean).join(" · "))}</div>${sn?`<div class="s" style="color:var(--ink);opacity:.8">${sn}</div>`:""}</div></div>`).join("");
     if(fl.length)h+=`<h3>Fahnen</h3>`+fl.map(({f,i})=>`<div class="item" data-fl="${f.id}"><span class="ico" style="background:${flagColor(f)};width:30px;height:30px;color:#fff;font-weight:800">${i+1}</span><div><div class="t">${esc(flagLabel(f,i))}</div><div class="s">Fahne${me?" · "+kmTxt(distKm(me,f)):""}</div></div></div>`).join("");
     if(poi.length)h+=`<h3>Orte (offline gespeichert)</h3>`+poi.map((x,i)=>{const g=poiInfo(x.m[0],x.t);return `<div class="item" data-poi="${i}">${icoBadge(g.i,g.c,30)}<div><div class="t">${esc(pn(x))}</div><div class="s">${esc(g.l)} · ${kmTxt(x.d)}</div></div></div>`;}).join("");
     if(osm.length)h+=`<h3>Gespeicherte OSM-Orte</h3>`+osm.map((x,i)=>`<div class="item" data-osm="${i}">${icoBadge(x.ty,OSM[x.ty].c,30)}<div><div class="t">${esc(x.t.name||x.t["name:fr"]||x.t.brand)}</div><div class="s">${esc(osmKind(x.t))}</div></div></div>`).join("");
@@ -1727,6 +1767,9 @@ function showSearch(){
     const sl=$("#sLoc");if(sl)sl.onclick=()=>goLoc(loc);
     $("#sRes").querySelectorAll("[data-cm]").forEach(e=>e.onclick=()=>{const m=cm[+e.dataset.cm];catSearch(m[2],m[1],m[3]);});
     $("#sRes").querySelectorAll("[data-own]").forEach(e=>e.onclick=()=>{const p=points.find(x=>x.id===e.dataset.own);closePanel();map.setView([p.lat,p.lon],15);setTimeout(()=>showDetail(p.id),300);});
+    $("#sRes").querySelectorAll("[data-gs]").forEach(e=>e.onclick=()=>{const {g,q}=gs.it[+e.dataset.gs];closePanel();map.setView([q.lat,q.lon],Math.max(map.getZoom(),14));gdeSel(q);setTimeout(()=>gdeOpen(g,q),300);});
+    $("#sRes").querySelectorAll("[data-gt]").forEach(e=>e.onclick=()=>{const {g,k}=gs.tr[+e.dataset.gt];gdeTour(g,k);});
+    $("#sRes").querySelectorAll("[data-gr]").forEach(e=>e.onclick=()=>{const {r}=gs.rt[+e.dataset.gr];closePanel();setTimeout(()=>showRoute(r.id),200);});
     $("#sRes").querySelectorAll("[data-fl]").forEach(e=>e.onclick=()=>{const f=flags.find(x=>x.id===e.dataset.fl);if(!f)return;closePanel();map.setView([f.lat,f.lon],15);setTimeout(()=>showFlag(f.id),300);});
     $("#sRes").querySelectorAll("[data-poi]").forEach(e=>e.onclick=()=>{const x=poi[+e.dataset.poi];closePanel();map.setView([x.a,x.o],16);setTimeout(()=>showPoi(x),300);});
     $("#sRes").querySelectorAll("[data-osm]").forEach(e=>e.onclick=()=>{const x=osm[+e.dataset.osm];closePanel();map.setView([x.lat,x.lon],16);setTimeout(()=>showOsm(x),300);});};
@@ -1754,6 +1797,77 @@ function showSearch(){
   q.oninput=local;q.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();web();q.blur();}};$("#sGo").onclick=web;local();
   if(!poiOffDone)loadPoiOff().then(()=>{if($("#sQ")===q)local();});}
 $("#searchBtn").onclick=showSearch;
+
+/* ---------- Währungsrechner CHF: Tageskurs (open.er-api.com) plus effektiver Aufschlag aus den eigenen PostFinance-Abrechnungen ---------- */
+const FX_CUR={MA:"MAD",AL:"ALL",ES:"EUR",FR:"EUR",IT:"EUR",PT:"EUR",DE:"EUR",AT:"EUR",GR:"EUR",HR:"EUR",SI:"EUR",ME:"EUR",XK:"EUR",BE:"EUR",NL:"EUR",LU:"EUR",IE:"EUR",FI:"EUR",EE:"EUR",LV:"EUR",LT:"EUR",SK:"EUR",MT:"EUR",CY:"EUR",AD:"EUR",MC:"EUR",SM:"EUR",VA:"EUR",BG:"EUR",
+  GB:"GBP",NO:"NOK",SE:"SEK",DK:"DKK",IS:"ISK",PL:"PLN",CZ:"CZK",HU:"HUF",RO:"RON",RS:"RSD",BA:"BAM",MK:"MKD",TR:"TRY",TN:"TND",EG:"EGP",JO:"JOD",GE:"GEL",AM:"AMD",MR:"MRU",SN:"XOF",US:"USD",CA:"CAD",CH:"CHF",LI:"CHF"};
+const FX_NAME={MAD:"Marokkanischer Dirham",EUR:"Euro",ALL:"Albanischer Lek",GBP:"Britisches Pfund",NOK:"Norwegische Krone",SEK:"Schwedische Krone",DKK:"Dänische Krone",ISK:"Isländische Krone",PLN:"Polnischer Zloty",CZK:"Tschechische Krone",HUF:"Ungarischer Forint",RON:"Rumänischer Leu",RSD:"Serbischer Dinar",BAM:"Konvertible Mark",MKD:"Mazedonischer Denar",TRY:"Türkische Lira",TND:"Tunesischer Dinar",EGP:"Ägyptisches Pfund",JOD:"Jordanischer Dinar",GEL:"Georgischer Lari",AMD:"Armenischer Dram",MRU:"Mauretanische Ouguiya",XOF:"CFA-Franc (Westafrika)",USD:"US-Dollar",CAD:"Kanadischer Dollar"};
+const FX_KIND={card:"Kartenzahlung",cash:"Bargeldbezug"};
+const FX_DEF=0.02;/* Schätzung ohne eigene Abrechnung: 1.5 % Bearbeitungsgebühr PostFinance + ca. 0.5 % Kursaufschlag */
+let fx={recs:[],upd:0};
+async function loadFx(){try{const m=await getOne("meta","fx");if(m)fx={recs:m.recs||[],upd:m.upd||0};}catch(e){}}
+async function fxSave(touch=true){if(touch)fx.upd=Date.now();await put("meta",{id:"fx",recs:fx.recs,upd:fx.upd});}
+async function fxSync(files){const f=files.find(x=>x.name==="fx.json");const rup=f?+((f.appProperties||{}).upd)||0:0;let up=!f&&fx.recs.length>0;
+  if(f&&rup!==fx.upd){try{const d=await(await gd(`drive/v3/files/${f.id}?alt=media`)).json();const M=new Map((d.recs||[]).map(r=>[r.id,r]));
+    for(const r of fx.recs){const o=M.get(r.id);if(!o||(r.u||0)>(o.u||0)){M.set(r.id,r);up=true;}}fx.recs=[...M.values()];fx.upd=up?Date.now():rup;await fxSave(false);}catch(e){}}
+  if(up)await gdUpload("fx.json",new Blob([JSON.stringify({app:"ibexmap",updated:fx.upd,recs:fx.recs})],{type:"application/json"}),f&&f.id,{upd:String(fx.upd)});}
+const fxRates=()=>{try{return JSON.parse(ls("rb_fxrates")||"null");}catch(e){return null;}};
+async function fxFetch(force){const R=fxRates();if(!force&&R&&Date.now()-R.t<12*36e5)return R;if(!navigator.onLine)return R;
+  try{const d=await(await fetch("https://open.er-api.com/v6/latest/CHF",{cache:"no-store"})).json();
+    if(d&&d.result==="success"&&d.rates){const N={t:Date.now(),d:(d.time_last_update_unix||0)*1000,r:d.rates};ls("rb_fxrates",JSON.stringify(N));return N;}}catch(e){}return R;}
+/* CHF für 1 Einheit Fremdwährung (Mittelkurs) */
+const fxMid=cur=>{const R=fxRates();return cur==="CHF"?1:R&&R.r[cur]?1/R.r[cur]:0;};
+const fxAlive=()=>fx.recs.filter(r=>!r.del);
+/* effektiver Aufschlag: zuerst Abrechnungen derselben Währung und Art, sonst alle derselben Art, sonst Schätzung */
+function fxMark(cur,kind){const a=fxAlive().filter(r=>r.kind===kind&&r.mid>0&&r.amt>0&&r.chf>0);const one=a.filter(r=>r.cur===cur),use=one.length?one:a;
+  if(!use.length)return {m:kind==="card"?FX_DEF:null,n:0,own:false};
+  const m=use.reduce((s,r)=>s+(r.chf/(r.amt*r.mid)-1),0)/use.length;return {m,n:use.length,own:!!one.length};}
+const fxNum=(v,dec=2)=>{if(!isFinite(v))return "–";const [i,f]=Math.abs(v).toFixed(dec).split(".");return (v<0?"-":"")+i.replace(/\B(?=(\d{3})+(?!\d))/g,"'")+(f?"."+f:"");};
+const fxPct=m=>(m>=0?"+":"")+(m*100).toFixed(2)+" %";
+/* Währung des Ortes (Standort, sonst Kartenmitte), sonst die zuletzt benutzte */
+function fxHere(){let cc="";try{const c=me?me:{lat:map.getCenter().lat,lon:map.getCenter().lng};cc=countryOf(c.lat,c.lon);}catch(e){}const c=FX_CUR[cc];return c&&c!=="CHF"?c:(ls("rb_fxcur")||"MAD");}
+/* «100 DH» in einem Text → «100 DH (≈ CHF 9.40)», mit Karten-Aufschlag */
+function fxHint(txt){const mid=fxMid("MAD");if(!txt||!mid)return esc(txt||"");const m=fxMark("MAD","card").m||0;
+  return esc(txt).replace(/(\d[\d'.]*)(\s*[–-]\s*(\d[\d'.]*))?\s*(DH|MAD|Dirham)\b/g,(all,a,_,b)=>{const f=x=>fxNum(parseFloat(x.replace(/'/g,""))*mid*(1+m));return all+` <span class="muted">(≈ CHF ${f(a)}${b?"–"+f(b):""})</span>`;});}
+async function fxDialog(cur){cur=cur||fxHere();await fxFetch(false);
+  const R=fxRates(),curs=[...new Set(["MAD","EUR","ALL",...Object.keys(FX_NAME),...Object.keys((R||{}).r||{})])].filter(c=>c!=="CHF");
+  const mid=fxMid(cur),mc=fxMark(cur,"card"),mk=fxMark(cur,"cash");
+  const recs=fxAlive().sort((a,b)=>(b.d||"").localeCompare(a.d||"")||b.u-a.u);
+  const stand=R?`1 CHF = ${fxNum(R.r[cur]||0,4)} ${cur} · Stand ${new Date(R.d||R.t).toLocaleDateString("de-CH")}`:"Noch kein Kurs geladen – einmal mit Internet öffnen";
+  const effTxt=(x,k)=>x.m==null?"noch kein Bezug erfasst":`${fxPct(x.m)} ${x.n?`(aus ${x.n} eigenen Abrechnung${x.n==1?"":"en"}${x.own?"":" in anderen Währungen"})`:"(Schätzung: 1.5 % Gebühr + Kursaufschlag)"}`;
+  const tbl=[10,50,100,500,1000,5000].map(v=>`<tr><td style="text-align:right;padding:3px 10px 3px 0">${fxNum(v,0)} ${cur}</td><td style="text-align:right;padding:3px 10px">${mid?fxNum(v*mid*(1+(mc.m||0))):"–"}</td><td style="text-align:right;padding:3px 0 3px 10px">${mid&&mk.m!=null?fxNum(v*mid*(1+mk.m)):"–"}</td></tr>`).join("");
+  openPanel(`<h2>Währungsrechner</h2>
+   <div class="row"><select id="fxCur" style="flex:1">${curs.map(c=>`<option value="${c}" ${c===cur?"selected":""}>${c}${FX_NAME[c]?" – "+esc(FX_NAME[c]):""}</option>`).join("")}</select><button class="btn sec" id="fxRef" style="flex:none">${mi("refresh",16)}</button></div>
+   <p class="muted" style="margin:4px 0 10px">${esc(stand)}</p>
+   <div class="mgrp" style="padding:10px 12px">
+    <label class="muted" style="font-size:13px">Betrag in ${cur}</label><input id="fxA" type="text" inputmode="decimal" placeholder="z. B. 450" style="font-size:20px">
+    <label class="muted" style="font-size:13px;margin-top:8px;display:block">oder Betrag in CHF (Debitkarte)</label><input id="fxC" type="text" inputmode="decimal" placeholder="z. B. 40" style="font-size:20px">
+    <div id="fxOut" style="margin-top:10px;font-size:15px;line-height:1.6"></div></div>
+   <div class="mgh">Effektiver Aufschlag gegenüber Mittelkurs</div>
+   <div class="mgrp" style="padding:8px 12px;font-size:14px;line-height:1.55"><b>Debitkarte:</b> ${esc(effTxt(mc))}<br><b>Bargeld:</b> ${esc(effTxt(mk))}</div>
+   <div class="mgh">Spickzettel ${cur} → CHF</div>
+   <div class="mgrp" style="padding:6px 12px"><table style="width:100%;font-size:14px;border-collapse:collapse"><tr class="muted"><td style="text-align:right;padding:3px 10px 3px 0">${cur}</td><td style="text-align:right;padding:3px 10px">Karte CHF</td><td style="text-align:right;padding:3px 0 3px 10px">Bargeld CHF</td></tr>${tbl}</table></div>
+   <div class="mgh">Abgleich mit PostFinance</div>
+   <p class="muted" style="margin:0 0 6px">Sobald eine Belastung im PostFinance-App erscheint: Betrag in ${cur} und belastete CHF eintragen. Daraus lernt der Rechner deinen effektiven Kurs inklusive aller Gebühren.</p>
+   <div class="mgrp" style="padding:10px 12px">
+    <div class="row"><select id="fxK" style="flex:1"><option value="card">${FX_KIND.card}</option><option value="cash">${FX_KIND.cash}</option></select><input id="fxD" type="date" value="${new Date().toISOString().slice(0,10)}" style="flex:1"></div>
+    <div class="row" style="margin-top:8px"><input id="fxRA" type="text" inputmode="decimal" placeholder="Betrag ${cur}" style="flex:1"><input id="fxRC" type="text" inputmode="decimal" placeholder="belastet CHF" style="flex:1"></div>
+    <input id="fxRN" placeholder="Notiz (optional), z. B. Tankstelle Zagora" style="margin-top:8px">
+    <div class="actions"><button class="btn" id="fxRS">Abrechnung speichern</button></div></div>
+   ${recs.length?`<div class="mgh">Erfasste Abrechnungen</div><div class="mgrp">${recs.map(r=>`<div class="mrow" style="cursor:default"><span class="mtx"><b style="font-weight:600">${fxNum(r.amt)} ${esc(r.cur)} → CHF ${fxNum(r.chf)}</b><small>${esc([r.d?new Date(r.d).toLocaleDateString("de-CH"):"",FX_KIND[r.kind],r.mid?"Aufschlag "+fxPct(r.chf/(r.amt*r.mid)-1):"",r.note].filter(Boolean).join(" · "))}</small></span><button class="btn sec" data-fxdel="${r.id}" style="flex:none;padding:6px 10px">${mi("trash",16)}</button></div>`).join("")}</div>`:""}`);
+  const P=v=>parseFloat(String(v||"").replace(/'/g,"").replace(",","."));
+  const out=$("#fxOut"),A=$("#fxA"),C=$("#fxC");
+  const show=a=>{if(!mid){out.innerHTML=`<span class="muted">Kein Kurs für ${cur} vorhanden.</span>`;return;}if(!(a>0)){out.innerHTML="";return;}
+    out.innerHTML=`Mittelkurs: <b>CHF ${fxNum(a*mid)}</b><br>Debitkarte (${fxPct(mc.m||0)}): <b style="font-size:18px">CHF ${fxNum(a*mid*(1+(mc.m||0)))}</b>${mk.m!=null?`<br>Bargeld (${fxPct(mk.m)}): <b>CHF ${fxNum(a*mid*(1+mk.m))}</b>`:""}`;};
+  A.oninput=()=>{const a=P(A.value);C.value="";show(a);};
+  C.oninput=()=>{const c=P(C.value);A.value="";if(!(c>0)||!mid){out.innerHTML="";return;}const a=c/(mid*(1+(mc.m||0)));out.innerHTML=`CHF ${fxNum(c)} auf der Debitkarte ≈ <b style="font-size:18px">${fxNum(a)} ${cur}</b><br><span class="muted">Mittelkurs: ${fxNum(c/mid)} ${cur}</span>`;};
+  $("#fxCur").onchange=e=>{ls("rb_fxcur",e.target.value);fxDialog(e.target.value);};
+  $("#fxRef").onclick=async()=>{if(!navigator.onLine)return toast("Kein Internet – Kurs bleibt vom "+(R?new Date(R.d||R.t).toLocaleDateString("de-CH"):"–"),3500);await fxFetch(true);fxDialog(cur);};
+  $("#fxRS").onclick=async()=>{const amt=P($("#fxRA").value),chf=P($("#fxRC").value);if(!(amt>0&&chf>0))return toast("Betrag und belastete CHF eingeben",3000);
+    if(!mid)return toast("Für "+cur+" fehlt der Tageskurs – einmal mit Internet öffnen",4000);
+    fx.recs.push({id:"x"+uid(),cur,kind:$("#fxK").value,amt,chf,mid,d:$("#fxD").value,note:$("#fxRN").value.trim(),u:Date.now()});await fxSave();ls("rb_fxcur",cur);
+    toast(`Gespeichert – Aufschlag ${fxPct(chf/(amt*mid)-1)}`,3500);fxDialog(cur);};
+  $("#panel").querySelectorAll("[data-fxdel]").forEach(b=>b.onclick=async()=>{const r=fx.recs.find(x=>x.id===b.dataset.fxdel);if(!r)return;r.del=true;r.u=Date.now();await fxSave();fxDialog(cur);});}
 
 /* ---------- Von Google Maps übernehmen: Teilen-Ziel und Google-Takeout-Import ---------- */
 function guessCat(t){t=(t||"").toLowerCase();
@@ -1891,7 +2005,7 @@ $("#legBtn").onclick=()=>{const dot=(bg,ring,inner)=>`<span style="display:inlin
 let poiCntC={k:"",v:null};
 function poiCnt(){const k=poiOff.map(p=>p.cc+":"+p.items.length+":"+(p.upd||"")).join("|")+"#"+hotelCode();if(poiCntC.k===k&&poiCntC.v)return poiCntC.v;
   const hc=hotelCode(),v={H:0};POI_GROUPS.forEach((g,gi)=>v[gi]=0);
-  for(const p of poiOff)for(const x of p.items){const seen={};for(const m of x.m){if(m===hc){if(!seen.H){v.H++;seen.H=1;}continue;}const gi=m.split(".")[0];if(!seen[gi]&&gi in v){v[gi]++;seen[gi]=1;}}}
+  for(const p of poiOff)for(const x of p.items){const seen={};for(const m of x.m){if(!poiOvOk(m,x.t))continue;if(m===hc){if(!seen.H){v.H++;seen.H=1;}continue;}const gi=m.split(".")[0];if(!seen[gi]&&gi in v){v[gi]++;seen[gi]=1;}}}
   poiCntC={k,v};return v;}
 function showMapFilter(){
   if(!poiOffDone)loadPoiOff().then(()=>{if($("#mfClose"))showMapFilter();});
@@ -1906,7 +2020,7 @@ function showMapFilter(){
     ${gdeFilterHtml()}
     <h3>POI-Overlay (wie OsmAnd)</h3>
     ${poiOff.length?`<div class="chips">${POI_GROUPS.map((g,gi)=>`<button class="chip ${poiShow.includes(String(gi))?"on":""}" data-pg="${gi}">${icoBadge(g.i,g.c,20)}${esc(g.g)} (${poiCnt()[gi].toLocaleString("de-CH")})</button>`
-      +(hotelCode()&&String(gi)===hotelCode().split(".")[0]?`<button class="chip ${poiShow.includes("H")?"on":""}" data-pg="H">${icoBadge(g.i,"#6d4c8f",20)}Hotels / Riads (${poiCnt().H.toLocaleString("de-CH")})</button>`:"")).join("")}</div>
+      +(hotelCode()&&String(gi)===hotelCode().split(".")[0]?`<button class="chip ${poiShow.includes("H")?"on":""}" data-pg="H">${icoBadge("bed","#6d4c8f",20)}Hotels / Riads (${poiCnt().H.toLocaleString("de-CH")})</button>`:"")).join("")}</div>
       <p class="muted">Offline gespeichert: ${esc(poiOff.map(p=>countryName(p.cc)).join(", "))}. Sichtbar ab Zoomstufe ${OSM_MINZOOM}. <button class="alink" id="pgMan">Länder verwalten</button></p>`
      :`<p class="muted">Orte wie Supermarkt, Tankstelle, Werkstatt, Wasser, Camping, Restaurant … als Overlay auf der Karte – auch offline. Zuerst ein Land laden.${osmData.items.length?" (Der frühere «Versorgung»-Download ist hier aufgegangen – bitte das Land einmal neu laden.)":""}</p><div class="actions"><button class="btn sec" id="pgMan">Orte für ein Land laden …</button></div>`}
 
@@ -1918,17 +2032,15 @@ function showMapFilter(){
     <p class="muted">Gilt für bewertete Punkte (Stellplatz, Camping, Sehenswürdigkeit) – unbewertete werden dann ausgeblendet.</p>
     <h3>Reise <span class="muted" style="font-weight:400">· mehrere wählbar</span></h3><div class="chips"><button class="chip ${!mapTrip.length?"on":""}" data-mt="">Alle Reisen${trips.some(t=>t.hidden)?" (ohne ausgeblendete)":""}</button>${tripsSorted().map(t=>`<button class="chip ${mapTrip.includes(t.id)?"on":""}" data-mt="${t.id}">${esc(t.name)}${t.hidden?" "+hidI:""} (${points.filter(p=>p.trip===t.id).length})</button>`).join("")}</div>
     <h3>Land <span class="muted" style="font-weight:400">· mehrere wählbar</span></h3><div class="chips"><button class="chip ${!mapCountry.length?"on":""}" data-mc="">Alle Länder</button>${cList.map(c=>`<button class="chip ${mapCountry.includes(c)?"on":""}" data-mc="${c}">${esc(countryName(c))} (${points.filter(p=>p.country===c&&(!mapTrip.length||mapTrip.includes(p.trip))).length})</button>`).join("")}</div>
-    <h3>Eigene Punkte</h3>
-    <div class="actions"><button class="btn sec" id="mfAll">Alle</button><button class="btn sec" id="mfSupply">Nur Versorgung (Einkauf, Tankstelle, Auto, Wasser – eigene Punkte und POI-Overlay)</button><button class="btn sec" id="mfNight">Nur Übernachten</button><button class="btn sec" id="mfPkEasy">Pistenkuh leicht (SG 1–2)</button><button class="btn" id="mfClose">Fertig</button></div>`);
+    <div class="actions"><button class="btn" id="mfClose">Fertig</button></div>`);
   const save=()=>{try{localStorage.setItem("rb_hidden",JSON.stringify(hiddenCats));}catch(e){}drawPoints();showMapFilter();};
   $("#panel").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;hiddenCats=hiddenCats.includes(k)?hiddenCats.filter(x=>x!==k):[...hiddenCats,k];save();});
   const only=keep=>{hiddenCats=Object.keys(CATS).filter(k=>!keep.includes(k));save();};
   $("#panel").querySelectorAll("[data-sr]").forEach(b=>b.onclick=()=>{mapStars=+b.dataset.sr;saveStars();drawPoints();showMapFilter();});
-  $("#mfAll").onclick=()=>{hiddenCats=[];hiddenStat=[];mapTrip=[];mapCountry=[];mapStars=0;saveStars();saveMapScope();try{localStorage.setItem("rb_hidstat","[]");}catch(e){}save();};
-  $("#mfSupply").onclick=()=>{poiShow=["1","6","8"];try{localStorage.setItem("rb_poishow",JSON.stringify(poiShow));}catch(e){}drawOsm();only(["shop","fuel","service","water"]);
-    if(!poiOff.length)toast("Für das POI-Overlay zuerst ein Land laden (Filter › POI-Overlay)",4500);};
-  $("#mfNight").onclick=()=>{ls("rb_gdeshow","1");gdeFltSet([]);drawGuides();only(["wild","stell","camp"]);};
-  $("#mfPkEasy").onclick=()=>{ls("rb_rteshow","1");rteFltSet([]);rteSGSet([1,2]);drawRoutes();showMapFilter();toast("Nur Pistenkuh-Touren mit SG 1–2",2500);};
+  
+  
+  
+  
   $("#mfClose").onclick=closePanel;
   $("#panel").querySelectorAll("[data-pg]").forEach(b=>b.onclick=()=>{const k=b.dataset.pg;poiShow=poiShow.includes(k)?poiShow.filter(x=>x!==k):[...poiShow,k];try{localStorage.setItem("rb_poishow",JSON.stringify(poiShow));}catch(e){}drawOsm();
     if(poiShow.includes(k)&&map.getZoom()<OSM_MINZOOM)toast("Näher hineinzoomen, dann erscheinen die Orte",3500);const sc=$("#panel").scrollTop;showMapFilter();$("#panel").scrollTop=sc;});
@@ -2111,10 +2223,17 @@ async function renderDraftPhotos(){const box=$("#fPhotos");if(!box)return;let h=
   box.innerHTML=h||`<span class="muted">Noch keine Fotos</span>`;
   box.querySelectorAll("button").forEach(b=>b.onclick=()=>{draftPhotos=draftPhotos.filter(x=>x!==b.dataset.id);renderDraftPhotos();});}
 
-function confirmBox(text,onYes){const old=$("#cBox");if(old)old.remove();
-  const wrap=document.createElement("div");wrap.id="cBox";wrap.innerHTML=`<hr><p><b>${text}</b></p><div class="actions"><button class="btn warn" id="cYes">Ja</button><button class="btn sec" id="cNo">Nein</button></div>`;
-  $("#panel").appendChild(wrap);wrap.scrollIntoView();
-  $("#cYes").onclick=onYes;$("#cNo").onclick=()=>wrap.remove();}
+/* Rückfrage direkt an Stelle der Knopfzeile, aus der sie kam (statt unten anzuhängen): die Zeile mit «Löschen» verschwindet, bis «Nein» */
+let cbLastBtn=null;document.addEventListener("pointerdown",e=>{cbLastBtn=e.target.closest&&e.target.closest("button");},true);
+document.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")cbLastBtn=e.target.closest&&e.target.closest("button");},true);
+function confirmBox(text,onYes,yesLbl){const old=$("#cBox");if(old){if(old._row)old._row.style.display="";old.remove();}
+  const b=cbLastBtn&&$("#panel").contains(cbLastBtn)?cbLastBtn:null,row=b&&b.closest(".actions");
+  if(!yesLbl)yesLbl=b&&(b.classList.contains("warn")||/löschen|entfernen/i.test(b.textContent))?"Ja, "+b.textContent.trim().replace(/^./,c=>c.toLowerCase()):"Ja";
+  const wrap=document.createElement("div");wrap.id="cBox";
+  wrap.innerHTML=`<div style="background:#fff3e0;border:2px solid #c62828;border-radius:12px;padding:10px 12px;margin:8px 0"><p style="margin:0 0 8px"><b>${text}</b></p><div class="actions" style="margin:0"><button class="btn warn" id="cYes">${esc(yesLbl)}</button><button class="btn sec" id="cNo">Nein</button></div></div>`;
+  if(row){row.style.display="none";row.after(wrap);wrap._row=row;}else $("#panel").appendChild(wrap);
+  wrap.scrollIntoView({block:"nearest"});
+  $("#cYes").onclick=onYes;$("#cNo").onclick=()=>{if(wrap._row)wrap._row.style.display="";wrap.remove();};}
 
 function newPoint(lat,lon,extra={}){return Object.assign({id:uid(),title:"",cat:"sight",status:"idee",trip:curTrip,country:countryOf(lat,lon),section:sectorOf(lat,lon),desc:"",note:"",source:"",lat,lon,photos:[],created:Date.now(),updated:Date.now()},extra);}
 
@@ -2235,6 +2354,7 @@ $("#navMenu").onclick=async()=>{
    ${!ADM?grp("Unterwegs",
      row("mDrive","wheel","Fahrmodus","Grosse Knöpfe, Karte folgt dir, Punkt oder Foto mit einem Tipp, Bildschirm bleibt an",{act:driveOn?"aktiv":"Starten"})
      +row("mRte","route","Strecken",`Offroad-Strecken planen oder festhalten · ${rteAlive().length} Strecken`)
+     +row("mFx","coin","Währungsrechner","Betrag in CHF umrechnen – abgeglichen mit deinen PostFinance-Abrechnungen")
      +row("mGde","book","Reiseführer",`Stell- und Campingplätze aus Reiseführern (WOMO) · Tourenbücher (Pistenkuh)`)
      +row("mTrk","route","Fahrspuren",`${trkOn()?"Aufzeichnung ein":"Aufzeichnung aus"} · ${trks.filter(t=>!t.del&&t.pts.length>1).length} Tage`)
      +row("mNight","moon","Nachtmodus",{off:"Aus",on:"Ein",auto:"Automatisch (20–6 Uhr)"}[nightMode()],{act:"Ändern"})):""}
@@ -2252,7 +2372,7 @@ $("#navMenu").onclick=async()=>{
   $("#mTrips").onclick=manageTrips;
   $("#mFamSet").onclick=famSettings;const fp=$("#mFamPub");if(fp)fp.onclick=famPublish;
   $("#mGset").onclick=gdSettings;const ms=$("#mSync");if(ms)ms.onclick=syncDrive;$("#mOff").onclick=offOverview;
-  const md=$("#mDrive");if(md)md.onclick=()=>driveMode(!driveOn);const mt=$("#mTrk");if(mt)mt.onclick=tracksDialog;const mr=$("#mRte");if(mr)mr.onclick=routesDialog;const mg=$("#mGde");if(mg)mg.onclick=guidesDialog;
+  const md=$("#mDrive");if(md)md.onclick=()=>driveMode(!driveOn);const mt=$("#mTrk");if(mt)mt.onclick=tracksDialog;const mr=$("#mRte");if(mr)mr.onclick=routesDialog;const mg=$("#mGde");if(mg)mg.onclick=guidesDialog;const mfx=$("#mFx");if(mfx)mfx.onclick=()=>fxDialog();
   const mn=$("#mNight");if(mn)mn.onclick=()=>{const o=["off","on","auto"];const n=o[(o.indexOf(nightMode())+1)%3];ls("rb_night",n);nightApply();toast("Nachtmodus: "+{off:"aus",on:"ein",auto:"automatisch (20–6 Uhr)"}[n],3000);$("#navMenu").onclick();};
   $("#mPhotos").onclick=photoMenu;$("#mReady").onclick=readyDialog;$("#mTrash").onclick=trashDialog;
   $("#mExport").onclick=exportPackage;$("#mGpx").onclick=exportGPX;$("#mImport").onclick=()=>pickWait($("#fileImport"),"Datei importieren","GPX, OsmAnd-.osf, Google-Orte oder eine Sicherung (IbexMap_Paket_….json) auswählen. Google-Orte vorher über Google Takeout «Maps (Meine Orte)» bzw. «Gespeichert» als .json oder .csv exportieren.");
@@ -2873,7 +2993,7 @@ async function syncDrive(quiet){if(syncing||offRun)return false;let ok=false;qui
     try{tlDriveSet(files);}catch(e){}try{vecDriveSet(files);}catch(e){}
     try{await trkSync(files);}catch(e){}
     try{await rteSync(files);}catch(e){}
-    try{await gdeSync(files);}catch(e){}
+    try{await gdeSync(files);}catch(e){}     try{await fxSync(files);}catch(e){}
     try{poiDriveSet(files);await loadPoiOff();
       for(const p of poiOff){const r=poiDrive().find(x=>x.cc===p.cc);if(!r||(p.loaded||0)>(r.loaded||0)+1000){tq(`POI ${countryName(p.cc)} auf Google Drive speichern …`,120000);await poiToDrive(p,r&&r.id);}}
       poiDriveSet(await gdList());}catch(e){}
@@ -3727,9 +3847,13 @@ let poiOff=[];/* [{cc,loaded,n,items:[{a:lat,o:lon,t:{…},m:["g.i",…]}]}] */
 let poiOffP=null;
 /* POI der Länder sind gross (zehntausende Orte) – erst laden, wenn sie gebraucht werden (Overlay an, Suche, Filter) */
 let poiOffDone=false;
-function loadPoiOff(){return poiOffP||(poiOffP=(async()=>{try{const m=await getOne("meta","poioff");poiOff=m?m.list||[]:[];}catch(e){poiOff=[];}poiOffDone=true;stMark("POI geladen");})());}
+function loadPoiOff(){return poiOffP||(poiOffP=(async()=>{try{const m=await getOne("meta","poioff");poiOff=m?m.list||[]:[];}catch(e){poiOff=[];}poiRemap();poiOffDone=true;stMark("POI geladen");})());}
+/* ältere Downloads: Wäschereien stehen unter «Geschäft» – zusätzlich der eigenen Gruppe zuordnen (nur im Arbeitsspeicher, schnell) */
+function poiRemap(){const key=l=>{for(const [gi,g] of POI_GROUPS.entries()){const ii=g.items.findIndex(x=>x[0]===l);if(ii>=0)return gi+"."+ii;}return "";};
+  const a=key("Wäscherei"),b=key("Waschsalon / Wäscherei");if(!a||!b)return;
+  for(const p of poiOff)for(const x of p.items)if(x.m.includes(a)&&!x.m.includes(b)&&x.t&&x.t.shop==="laundry")x.m.push(b);}
 async function savePoiOff(){await put("meta",{id:"poioff",list:poiOff});}
-const POI_KEYS=(()=>{const k=new Set(["name","name:fr","name:ar","name:de","name:en","brand","opening_hours","phone","contact:phone","website","addr:city","fee","drinking_water"]);
+const POI_KEYS=(()=>{const k=new Set(["shelter_type","name","name:fr","name:ar","name:de","name:en","brand","opening_hours","phone","contact:phone","website","addr:city","fee","drinking_water"]);
   POI_GROUPS.forEach(g=>g.items.forEach(it=>[...it[2].matchAll(/\["([^"]+)"/g)].forEach(m=>k.add(m[1]))));return [...k];})();
 function poiSelOk(sel,t){return sel.split(";").some(one=>{const cs=[...one.matchAll(/\["([^"]+)"(?:(=|~)"([^"]*)")?\]/g)];
   return cs.length&&cs.every(([,k,op,v])=>t[k]!=null&&(!op||(op==="="?t[k]===v:new RegExp(v).test(t[k]))));});}
@@ -4832,13 +4956,19 @@ function gdeFilterHtml(){const al=gdeAlive(),PK=rteAlive().filter(r=>r.src),pk=P
   const tourN=(g,t)=>(g.items||[]).filter(q=>q.tour==+t).length,tourList=g=>[...new Set([...(g.items||[]).map(q=>q.tour).filter(Boolean),...Object.keys(g.tours||{}).map(Number)])].sort((a,b)=>a-b);
   const sum=`style="cursor:pointer;font-size:14px;color:var(--ink);padding:6px 2px;list-style:revert"`;
   /* kompakt: Führer- und Tourenbuch-Zeilen immer sichtbar, einzelne Touren in aufklappbaren Bereichen; Zustand der Chips wird beim Antippen direkt umgeschaltet (kein Neuaufbau) */
+  /* je Buch ein eigener Block: Buch ein/aus, darunter zugeklappt die einzelnen Touren (bei Pistenkuh zusätzlich Schwierigkeit) */
+  const box=`style="background:rgba(255,255,255,.55);border-radius:12px;padding:8px 10px;margin:6px 0"`;
+  const srcs=[...new Set(PK.map(r=>r.src))].sort();
   return `<h3>Reiseführer <span class="muted" style="font-weight:400">· mehrere wählbar</span></h3>
-   ${al.length?`<div class="chips"><button class="chip" data-gf="all">Alle Führer</button><button class="chip" data-gf="off">Aus</button>${al.map(g=>`<button class="chip" data-gf="${g.id}">${mi("book",15)} ${esc(g.name)} (${(g.items||[]).length})</button>`).join("")}</div>
-   ${al.filter(g=>tourList(g).length).map(g=>`<details data-det="g_${g.id}" ${det("g_"+g.id)}><summary ${sum}>${esc(short(g))} – einzelne Touren <span class="muted" data-dsum="${g.id}"></span></summary><div class="chips">${tourList(g).map(t=>`<button class="chip" data-gf="${g.id}|${t}">Tour ${t} (${tourN(g,t)})</button>`).join("")}</div></details>`).join("")}`:""}
-   ${pk?`<div class="chips" style="margin-top:6px"><button class="chip" data-gf="rte">${mi("route",15)} Tourenbücher als Strecken (${pk})</button></div>
-   ${PK.some(r=>pkSG(r))?`<div class="chips"><span class="muted" style="align-self:center;font-size:13px">Schwierigkeit:</span><button class="chip" data-sg="0">Alle</button>${[1,2,3,4,5].map(v=>`<button class="chip" data-sg="${v}">SG ${v} (${PK.filter(r=>pkSG(r)===v).length})</button>`).join("")}</div>`:""}
-   <details data-det="pk" ${det("pk")}><summary ${sum}>Tourenbuch – einzelne Touren <span class="muted" data-dsum="pk"></span></summary><div class="chips">${PK.sort((a,b)=>(a.src||"").localeCompare(b.src||"")||rteCodeSort(a,b)).map(r=>`<button class="chip" data-gf="pk|${r.id}" data-psg="${pkSG(r)}" title="${esc(r.name||"")}">${esc(r.code||r.name||"Tour")}${pkSG(r)?` <small style="opacity:.7">SG ${pkSG(r)}</small>`:""}</button>`).join("")}</div></details>`:""}
-   <p class="muted" style="font-size:12px">WOMO-Plätze blauer Ring, Pistenkuh-Touren lila. SG = Grundschwierigkeit für FZK 1. Ohne Auswahl erscheinen alle.</p>`;}
+   <div class="chips"><button class="chip" data-gf="all">Alle Bücher</button><button class="chip" data-gf="off">Aus</button></div>
+   ${al.map(g=>{const T=tourList(g),nP=(g.items||[]).filter(q=>q.t!=="ziel"&&q.t!=="anreise"&&q.t!=="food").length,nZ=(g.items||[]).length-nP;
+     return `<div ${box}><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="chip" data-gf="${g.id}" style="margin:0">${mi("book",15)} ${esc(g.name)}</button><span class="muted" style="font-size:12px">Reiseführer · ${nP} Plätze · ${nZ} Ziele</span></div>
+     ${T.length?`<details data-det="g_${g.id}" ${det("g_"+g.id)}><summary ${sum}>Einzelne Touren (${T.length}) <span class="muted" data-dsum="${g.id}"></span></summary><div class="chips">${T.map(t=>`<button class="chip" data-gf="${g.id}|${t}">Tour ${t} (${tourN(g,t)})</button>`).join("")}</div></details>`:""}</div>`;}).join("")}
+   ${srcs.map(sc=>{const L1=PK.filter(r=>r.src===sc).sort(rteCodeSort);
+     return `<div ${box}><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="chip" data-gf="rte" style="margin:0">${mi("route",15)} ${esc(/pistenkuh/i.test(sc)?sc:"Pistenkuh "+sc)}</button><span class="muted" style="font-size:12px">Tourenbuch · ${L1.length} Touren als Strecken</span></div>
+     ${L1.some(r=>pkSG(r))?`<div class="chips"><span class="muted" style="align-self:center;font-size:13px">Schwierigkeit:</span><button class="chip" data-sg="0">Alle</button>${[1,2,3,4,5].filter(v=>L1.some(r=>pkSG(r)===v)).map(v=>`<button class="chip" data-sg="${v}">SG ${v} (${L1.filter(r=>pkSG(r)===v).length})</button>`).join("")}</div>`:""}
+     <details data-det="pk" ${det("pk")}><summary ${sum}>Einzelne Touren <span class="muted" data-dsum="pk"></span></summary><div class="chips">${L1.map(r=>`<button class="chip" data-gf="pk|${r.id}" data-psg="${pkSG(r)}" title="${esc(r.name||"")}">${esc(r.code||r.name||"Tour")}${pkSG(r)?` <small style="opacity:.7">SG ${pkSG(r)}</small>`:""}</button>`).join("")}</div></details></div>`;}).join("")}
+   <p class="muted" style="font-size:12px">Reiseführer-Plätze blauer Ring, Tourenbuch-Strecken lila. SG = Grundschwierigkeit für FZK 1. Ohne Auswahl erscheinen alle.</p>`;}
 /* Chips des Reiseführer-Filters aus dem gespeicherten Zustand setzen – schnell, ohne das Fenster neu aufzubauen */
 function gdeFltSync(){const P=$("#panel");if(!P)return;const on=ls("rb_gdeshow")!=="0",F=gdeFlt(),rOn=ls("rb_rteshow")!=="0",RF=rteFlt(),G=rteSGFlt();
   P.querySelectorAll("[data-gf]").forEach(b=>{const v=b.dataset.gf;let o;
@@ -4903,7 +5033,7 @@ function gdeDetail(g,q){const I=q.info||{},PK=gdePgKeys(g,I.pages||(I.page?[I.pa
   openPanel(`<h2 style="display:flex;align-items:center;gap:12px">${gdeIco(q,26)}<span>${esc(I.name||q.title||q.n)}${I.page?`<b style="font-weight:800;white-space:nowrap"> · S. ${esc(String(I.page))}</b>`:""}</span></h2><p class="muted">${esc(g.name)}${nr?` · Nr. ${esc(nr[1])}`:""}${q.tour?` · Tour ${q.tour}`:""} · ${esc(T.n)}${E?` · ${esc(E.n)}`:""}${me?` · <b>${distKm(me,q).toFixed(distKm(me,q)<10?1:0)} km</b> Luftlinie`:""}</p>
    ${I.long||I.desc?`<p style="font-size:15px;line-height:1.45">${esc(I.long||I.desc)}</p>`:""}
    ${I.bg?`<div class="mgh">Hintergrund</div><p style="font-size:14px;line-height:1.45;margin-top:4px">${esc(I.bg)}</p>`:""}
-   <div class="mgrp">${row("Zufahrt",I.access)}${row("Ausstattung",I.equip)}${row("Preis",I.price)}${row("Geöffnet",I.open)}${row("Höhe",I.alt?I.alt+" m ü. M.":"")}${row("Durchfahrtshöhe",I.clear)}${row("Kontakt",I.contact)}</div>${I.desc||I.long?"":`<p class="muted" style="font-size:13px">Zu diesem Platz ist noch keine Beschreibung importiert – die Tour-Datei (WOMO_…_Tour${q.tour||"…"}.json) über «Reiseführer importieren» einlesen.</p>`}
+   <div class="mgrp">${row("Zufahrt",I.access)}${row("Ausstattung",I.equip)}${I.price?`<div class="mrow" style="cursor:default"><span class="mtx"><small>Preis</small><b style="font-weight:500">${fxHint(String(I.price))}</b></span></div>`:""}${row("Geöffnet",I.open)}${row("Höhe",I.alt?I.alt+" m ü. M.":"")}${row("Durchfahrtshöhe",I.clear)}${row("Kontakt",I.contact)}</div>${I.desc||I.long?"":`<p class="muted" style="font-size:13px">Zu diesem Platz ist noch keine Beschreibung importiert – die Tour-Datei (WOMO_…_Tour${q.tour||"…"}.json) über «Reiseführer importieren» einlesen.</p>`}
    <div class="muted" style="margin-top:8px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">${q.approx?`<span style="background:#fff3c4;color:#6b5200;border-radius:6px;padding:1px 7px;font-weight:600">Lage ungefähr</span>`:""}<button class="alink" data-coco="${q.lat.toFixed(5)}, ${q.lon.toFixed(5)}" title="Koordinaten kopieren">${q.lat.toFixed(5)}, ${q.lon.toFixed(5)}</button></div>
    <div class="actions">${PK.length?`<button class="btn" id="gdPgB">${mi("book",16)} Buchseite${PK.length>1?"n":""} (S. ${esc(PK.join(", "))})</button>`:""}<a class="btn or" href="geo:${q.lat},${q.lon}?q=${q.lat},${q.lon}(${encodeURIComponent(I.name||q.title||q.n)})">Navigieren</a><button class="btn sec" id="gdAdd">＋ Als Punkt</button>${q.tour&&g.tours&&g.tours[q.tour]?`<button class="btn sec" id="gdTr">Tour ${q.tour} – Übersicht</button>`:""}</div>`);
   const tr=$("#gdTr");if(tr)tr.onclick=()=>gdeTour(g,String(q.tour));const pb=$("#gdPgB");if(pb)pb.onclick=()=>gdePgView(g,PK,0);
@@ -5054,7 +5184,7 @@ function quickPoint(photo){if(!me){toast("Noch keine GPS-Position – kurz warte
   if(!localStorage.getItem("rb_view")&&points.length){const b=L.latLngBounds(points.map(p=>[p.lat,p.lon]));map.fitBounds(b,{padding:[30,30]});}
   map.on("moveend",()=>{const c=map.getCenter();try{localStorage.setItem("rb_view",JSON.stringify({lat:+c.lat.toFixed(5),lon:+c.lng.toFixed(5),z:map.getZoom()}));}catch(e){}});
   showHeaderTrip();$("#ver").textContent=VERSION;
-  await loadFlags();await loadTracks();await loadRoutes();await loadGuides();wakeAcquire();if(surfOn&&!ADM)surfLayer.addTo(map);await loadOffPacks();drawOffAreas();
+  await loadFlags();await loadTracks();await loadRoutes();await loadGuides();await loadFx();wakeAcquire();if(surfOn&&!ADM)surfLayer.addTo(map);await loadOffPacks();drawOffAreas();
   if(!ADM)startGPS();
   if(!ADM&&ls("rb_drive")==="1")driveMode(true);
   $("#driveBtn").onclick=()=>driveMode(true);if(ADM)$("#driveBtn").style.display="none";nightApply();setInterval(nightApply,300000);
