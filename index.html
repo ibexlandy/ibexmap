@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Sicherheitsregeln: Code nur von hier (Fingerabdruck), cdnjs und unpkg (mit Prüfsumme). Fingerabdruck setzt /home/claude/tools/csp.py -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-wLxpHvBLEqW3yCecSXqE49oP1cXfFq0qS3AKN+wtFzY=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-c7AEcy4hGsOkCqTbyxAU7vDjcIO1d/xWun9FAMRjKv4=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#92b78c">
 <title>IbexMap</title>
@@ -734,7 +734,7 @@ const ADM=(()=>{try{if(new URLSearchParams(location.search).has("admin")){sessio
   return sessionStorage.getItem("rb_admin")==="1"&&matchMedia("(min-width:900px)").matches;}catch(e){return false;}})();
 if(ADM)document.body.classList.add("adm");
 const GROUP="IbexMap";
-const VERSION="v15.5";
+const VERSION="v15.6";
 /* Startzeit-Messung: Sekunden seit dem Öffnen der App (im Menü › Gerät › Startzeit) */
 const ST_MARKS=[];function stMark(t){if(ST_MARKS.some(m=>m.t===t))return;ST_MARKS.push({t,s:performance.now()/1000});}
 /* Vorschlag Marokko: Sektoren in Reihenfolge der Route. box=[Süd,West,Nord,Ost], erste passende Box gilt */
@@ -1388,7 +1388,7 @@ const OV_DEF=[
  {k:"relig",g:"Kirchen und Moscheen",i:"mosque",c:"#8d6e63",it:[["Moschee"],["Kirche"]]},
  {k:"traffic",g:"Fähre und Verkehr",i:"ferry",c:"#546e7a",it:[["Fähre / Hafen"],["Bahnhof"],["Post"]]}];
 /* Schnellwahl für unterwegs */
-const OV_OVERLANDER=["water.0","water.1","fuel.0","garage.0","garage.1","garage.2","camp.0","camp.1","sanit.2","super.0","shop.0","money.0"];
+const OV_OVERLANDER=["water.0","water.1","fuel.0","garage.0","garage.1","garage.2","camp.0","camp.1","sanit.0","super.0","shop.0","money.0"];
 let OV=null,OV_BY=null;
 function ovBuild(){if(OV)return OV;const key=l=>{for(const [gi,g] of POI_GROUPS.entries()){const ii=g.items.findIndex(x=>x[0]===l);if(ii>=0)return gi+"."+ii;}return "";};
   OV_BY={};OV=OV_DEF.map(G=>{const o=Object.assign({},G);o.items=G.it.map(([l,f,n],j)=>({id:G.k+"."+j,l,n:n||l,code:key(l),f,grp:o})).filter(x=>x.code);
@@ -2131,7 +2131,7 @@ function showMapFilter(){
     <h3>POI-Overlay (wie OsmAnd)</h3>
     ${poiOff.length?(()=>{const C=poiCnt(),f=n=>n.toLocaleString("de-CH"),O=ovBuild(),on=G=>G.items.filter(x=>poiShow.includes(x.id)).length;
       return `<div class="chips"><button class="chip ${OV_OVERLANDER.every(id=>poiShow.includes(id))?"on":""}" data-og="*ovl">${mi("wheel",15)} Overlander-Versorgung</button><button class="chip" data-og="*off">Alle aus</button></div>
-      <p class="muted" style="font-size:12px;margin-top:-4px">Overlander: Trinkwasser, Quelle, Tankstelle, Werkstatt, Reifen, Autoteile, Camping, Stellplatz, Entsorgung, Supermarkt, Gasflaschen, Bancomat.</p>
+      <p class="muted" style="font-size:12px;margin-top:-4px">Overlander: Trinkwasser, Quelle, Tankstelle, Werkstatt, Reifen, Autoteile, Camping, Stellplatz, Toilette, Supermarkt, Gasflaschen, Bancomat.</p>
       <div class="chips">${O.filter(G=>C.g[G.k]).map(G=>{const n=on(G);return `<button class="chip ${n?"on":""}" data-og="${G.k}" ${n&&n<G.items.length?'style="opacity:.75"':""}>${icoBadge(G.i,G.c,20)}${esc(G.g)} (${f(C.g[G.k])})${n&&n<G.items.length?` <small>${n}/${G.items.length}</small>`:""}</button>`;}).join("")}</div>
       <details data-det="ovd" ${ls("rb_det_ovd")==="1"?"open":""}><summary style="cursor:pointer;font-size:14px;padding:6px 2px;list-style:revert">Einzelne Arten wählen</summary>
        ${O.filter(G=>C.g[G.k]&&G.items.length>1).map(G=>`<div class="lfh" style="margin-top:6px">${esc(G.g)}</div><div class="chips" style="margin-top:2px">${G.items.map(x=>`<button class="chip ${poiShow.includes(x.id)?"on":""}" data-oi="${x.id}">${icoBadge(poiInfo(x.code,{}).i,G.c,18)}${esc(x.n)} (${f(C.i[x.id])})</button>`).join("")}</div>`).join("")}</details>`;})()+`
@@ -4928,19 +4928,23 @@ function guideImportUI(typ){typ=typ||ls("rb_gdeTyp")||"pk";const pc=window.inner
   $("#gdFiles").onclick=()=>pick(false);const d=$("#gdDir");if(d)d.onclick=()=>pick(true);}
 const bookImportUI=()=>guideImportUI("pk");
 /* Pistenkuh-Beschreibungen: {"type":"pk-info","routes":{"AAI":{…}}} → r.info der Strecke mit gleichem Kürzel (auch Varianten AAI-A …) */
-async function pkInfoImport(js){let n=0;const miss=[],hit=[];
+async function pkInfoImport(js){let n=0,np=0,pg=null;const miss=[],hit=[];
   for(const f of js){let d;try{d=JSON.parse(await f.text());}catch(e){toast(f.name+": keine gültige Datei",4000);continue;}
     if(d.type!=="pk-info"){toast(f.name+": keine Pistenkuh-Beschreibung",4000);continue;}
     const pk=Object.keys(d.pages||{});if(pk.length){const nm=d.book||"Tourenbuch",id="pkb_"+nm.toLowerCase().replace(/[^a-z0-9]+/g,"_");
       let g=gdes.find(x=>x.id===id);if(!g){g={id,name:nm,pagesOnly:true,items:[],pages:[],updated:Date.now()};gdes.push(g);}g.del=false;let pi=0;
       for(const k of pk){progress("Buchseiten speichern",pi++,pk.length,"S. "+k);try{const b=await(await fetch(d.pages[k])).blob();await put("meta",{id:`gdepg_${g.id}_${k}`,blob:b});g.pgv=g.pgv||{};g.pgv[k]=b.size;}catch(e){}}
-      progress("Buchseiten speichern",pk.length,pk.length,"fertig");g.pages=[...new Set([...(g.pages||[]),...pk])];g.updated=Date.now();await gdeSave();n+=0;toast(pk.length+" Buchseiten gespeichert",3000);}
+      progress("Buchseiten speichern",pk.length,pk.length,"fertig");g.pages=[...new Set([...(g.pages||[]),...pk])];g.updated=Date.now();await gdeSave();np+=pk.length;pg=g;}
     for(const [code,info] of Object.entries(d.routes||{})){const L0=rteAlive().filter(r=>r.src&&r.code&&(r.code===code||r.code.startsWith(code+"-")||r.code.startsWith(code+"_")));
       if(!L0.length){miss.push(code);continue;}
       for(const r of L0){r.info=d.merge?Object.assign({},info,r.info||{}):Object.assign({},r.info||{},info);r.updated=Date.now();await put("routes",r);n++;hit.push(r);}}}
   drawRoutes();autoSyncSoon(5000);syncDotSoon();
   if(hit.length===1&&!miss.length){toast("Beschreibung übernommen",2500);showRoute(hit[0].id);return;}
+  if(np&&!n&&!miss.length){openPanel(`<h2>Buchseiten gespeichert ✓</h2><p style="font-size:16px"><b>${esc(pg.name)}</b>: ${np} Doppelseiten eingelesen (bestehende ersetzt). Sie werden beim nächsten Abgleich über Google Drive auf die anderen Geräte übertragen.</p>
+   <p class="muted">Aufrufen: in einer Pistenkuh-Tour «Buchseite» oder «Ganzes Buch».</p>
+   <div class="actions"><button class="btn" id="pkB">Buch ansehen</button></div>`);const k=(pg.pages||[]).slice().sort((a,b)=>parseInt(a)-parseInt(b));$("#pkB").onclick=()=>gdePgView(pg,k,0);return;}
   openPanel(`<h2>Beschreibungen übernommen ✓</h2><p style="font-size:16px">${n} Tour${n===1?"":"en"} mit Beschreibung${hit.length?": "+esc(hit.map(r=>r.code).join(", ")):""}.</p>
+   ${np?`<p>Dazu ${np} Buchseiten eingelesen.</p>`:""}
    ${miss.length?`<div class="wznote">Keine Strecke mit diesem Kürzel gefunden: ${esc(miss.join(", "))} – zuerst die GPX-Dateien der Tour importieren.</div>`:""}
    <div class="actions">${hit.length?`<button class="btn" id="pkO">${esc(hit[0].code)} ansehen</button>`:""}</div>`);
   const o=$("#pkO");if(o)o.onclick=()=>showRoute(hit[0].id);}
