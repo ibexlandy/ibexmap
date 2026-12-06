@@ -1,4 +1,4 @@
-IbexMap – v15.1 (privates Projekt)
+IbexMap – v15.2 (privates Projekt)
 ==========================================
 
 Inhalt des Ordners
@@ -376,6 +376,18 @@ NEU IN v6.8
 NEU IN v7.1
 - Vektorkarte erstellen per Doppelklick: Offline-Daten › Land › «Karte erstellen (PC)» › «Startdatei herunterladen». Die Datei <Land>_laden.bat holt das Programm pmtiles, sucht die neueste Weltkarte von Protomaps und schneidet das Land heraus (Ordner IbexMap-Karten im Benutzerordner); danach in IbexMap «Datei laden». Kein cmd, kein Befehl, kein Datum mehr. Der Befehl von Hand bleibt unter «Von Hand (für Fortgeschrittene)».
 - Geprüft: Ganz in der App geht es nicht – der Protomaps-Server sperrt den Zugriff aus dem Browser (CORS).
+
+NEU IN v15.2
+  - Neues App-Symbol: der eigene Defender mittig vor dem Steinbock im Höhenlinien-Hintergrund (alle Grössen, Android rund/maskable, Apple, Favicon). Installierte App: Symbol aktualisiert sich je nach Handy erst nach einiger Zeit oder nach Neu-Installieren.
+  - Währungsrechner: Kurszeile zeigt «Tageskurs vom … · abgerufen heute HH:MM»; Aktualisieren mit drehendem Symbol und Meldung (aktualisiert / unverändert / nicht geladen / kein Internet).
+  - Kartenfilter Reiseführer: «Alle Bücher» schaltet alle Bücher ein (WOMO und Pistenkuh, Teilfilter zurückgesetzt), «Aus» blendet alle aus (auch die Pistenkuh-Strecken). Die Buch-Knöpfe zeigen richtig an, ob das Buch sichtbar ist, und lassen sich einzeln aus- und einschalten.
+  - POI-Overlay neu gegliedert (gilt sofort für gespeicherte Länder): Trinkwasser, Tankstelle, Werkstatt und Reifen, Waschanlage und Ladestation, Camping und Stellplatz, Hotels / Riads, Hütten und Unterstände, Sanitär, Supermarkt (gross) und Laden und Markt (Hanout, Bäckerei, Metzgerei, Gemüse, Souk), Café und Restaurant, Geschäft, Wäscherei, Geld, Gesundheit und Notfall (zusammengelegt), Aussicht und Natur, Baden, Berg, Picknick und Grill, Sehenswürdigkeiten, Kirchen und Moscheen, Fähre und Verkehr. Unter «Einzelne Arten wählen» jede Art einzeln an/aus. Knopf «Overlander-Versorgung» schaltet Wasser, Diesel, Werkstatt, Camping, Entsorgung, Supermarkt, Gas und Bancomat auf einmal ein. Spielplätze, Ortschaften, Bushaltestellen usw. nur noch in der Suche. Bisherige Auswahl wird übernommen.
+  - Reiseführer-Plätze ergänzen und korrigieren: Knopf «Ergänzen / bewerten» (statt «＋ Als Punkt») in den Details und im Kärtchen legt einen eigenen, mit dem Buch-Eintrag verknüpften Punkt an. Darin Position verschieben, Kategorie ändern, Besuch, Sterne, Notiz, Fotos, «Geschlossen / existiert nicht mehr» (Pin blass). Der Buchtext bleibt unverändert und steht im Punkt unter «Aus dem Reiseführer»; in den Buch-Details erscheint «Deine Ergänzungen». Auf der Karte zeigt dann nur noch dein Punkt den Platz. Abgleich über Google Drive wie alle Punkte.
+  - Kosten bei jedem eigenen Punkt: «Kosten erfassen» mit Betrag, Währung (nach Land), Art (Übernachtung, Essen, Diesel …), Datum, Karte/Bar, Notiz und Foto der Quittung (Kamera oder Bild). Umrechnung ≈ CHF mit Tageskurs plus eigenem PostFinance-Aufschlag, Total. Quittungsfotos werden über Google Drive mit abgeglichen.
+  - Pistenkuh-Buchseiten: Datei «Pistenkuh_Marokko_Buchseiten.json» über Reiseführer importieren › Pistenkuh-Beschreibung einlesen. In den Pistenkuh-Details dann «Buchseite (S. a–b)» und «Ganzes Buch» (Seiten 12–335, ohne 224 und 254).
+  - Karte am PC: über anklickbaren Symbolen (Reiseführer, Pistenkuh-Wegpunkte) zeigt der Mauszeiger die Zeigehand statt der Greifhand.
+  - Menü › Reiseführer: Knopf «Reiseführer importieren» steht jetzt zuoberst.
+  - Menüführung: «Zurück» geht jetzt auch aus Währungsrechner, Reiseführer-Details und Tour-Übersicht genau einen Schritt zurück (nicht mehr direkt ins Hauptmenü oder auf die Karte).
 
 NEU IN v15.1
   - Kartenfilter: Symbole in den Knöpfen wieder mittig; Schnellfilter unten (Alle, Nur Versorgung, Nur Übernachten, Pistenkuh leicht) entfernt. POI: eigene Gruppe «Wäscherei» (Waschsalons; chemische Reinigungen weggelassen), «Geschäft» ohne normale Sportgeschäfte, «Unterstand» ohne Bus-Wartehäuschen (wirkt nach dem nächsten Neuladen eines Landes).
