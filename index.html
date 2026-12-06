@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Sicherheitsregeln: Code nur von hier (Fingerabdruck), cdnjs und unpkg (mit Prüfsumme). Fingerabdruck setzt /home/claude/tools/csp.py -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-5bT4QgxGDTsh9qCqyqynEVEXMAQKXmUTppt2ZM/sdu4=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-zKJxuiyhbgiumCkDFenLmYl9cAc4dgrnZqs2O20THGw=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#92b78c">
 <title>IbexMap</title>
@@ -731,7 +731,7 @@ const ADM=(()=>{try{if(new URLSearchParams(location.search).has("admin")){sessio
   return sessionStorage.getItem("rb_admin")==="1"&&matchMedia("(min-width:900px)").matches;}catch(e){return false;}})();
 if(ADM)document.body.classList.add("adm");
 const GROUP="IbexMap";
-const VERSION="v15.2";
+const VERSION="v15.3";
 /* Startzeit-Messung: Sekunden seit dem Öffnen der App (im Menü › Gerät › Startzeit) */
 const ST_MARKS=[];function stMark(t){if(ST_MARKS.some(m=>m.t===t))return;ST_MARKS.push({t,s:performance.now()/1000});}
 /* Vorschlag Marokko: Sektoren in Reihenfolge der Route. box=[Süd,West,Nord,Ost], erste passende Box gilt */
@@ -2239,6 +2239,7 @@ async function editPoint(p,isNew=false){await loadGeo();
    <label>Titel <span class="muted">(freiwillig)</span></label><input id="fTitle" value="${esc(p.title)}" placeholder="leer = automatisch, z. B. ${esc(ptTitle(Object.assign({},p,{title:""})))}">
    <label>Kategorie</label><div class="catgrid" id="fCatGrid">${Object.entries(CATS).map(([k,v])=>`<button type="button" data-cat="${k}" class="${p.cat===k?"on":""}">${icoBadge(k,v.c,34)}<span>${esc(v.n)}</span></button>`).join("")}</div>
    <select id="fCat" style="display:none">${catOpts}</select>
+   <label>Position</label><div class="row" style="align-items:center;gap:10px"><span class="muted" id="fPosTx" style="flex:1;font-variant-numeric:tabular-nums">${(+p.lat).toFixed(6)}, ${(+p.lon).toFixed(6)}</span><button type="button" class="btn sec" id="fPosMv" style="flex:none">${mi("pin",16)} Auf der Karte verschieben</button></div>
    <label>Status</label><select id="fStatus">${stOpts}</select>
    <div id="fVisWrap" style="display:${p.status==="besucht"?"block":"none"}"><div class="row"><div><label id="fVisLbl">Besucht am</label><input id="fVisited" type="date" value="${esc(p.visited||(p.early?"":new Date().toISOString().slice(0,10)))}" ${p.early&&!p.visited?"disabled":""}>
 </div>
@@ -2308,6 +2309,8 @@ async function editPoint(p,isNew=false){await loadGeo();
   /* «30.3387, -5.8430» oder ein Google-Maps-Link in eines der Felder eingefügt: beide Felder auf einmal füllen */
   const both=e=>{const v=e.target.value;if(/[,;\s].*\d|https?:/.test(v.trim())){const r=parseLoc(v);if(r&&r.ll){$("#fLat").value=+r.ll[0].toFixed(7);$("#fLon").value=+r.ll[1].toFixed(7);toast("Breite und Länge übernommen",2500);}}};
   $("#fLat").oninput=both;$("#fLon").oninput=both;
+  $("#fPosMv").onclick=()=>{const la=parseFloat($("#fLat").value.replace(",",".")),lo=parseFloat($("#fLon").value.replace(",","."));if(!isFinite(la)||!isFinite(lo))return toast("Koordinaten ungültig");
+    posMove([la,lo],ll=>{$("#fLat").value=+ll.lat.toFixed(7);$("#fLon").value=+ll.lng.toFixed(7);$("#fPosTx").textContent=ll.lat.toFixed(6)+", "+ll.lng.toFixed(6);toast("Position übernommen – mit «Speichern» festhalten",3000);});};
   const addFiles=async files=>{for(const f of files){if(!f.type.startsWith("image/"))continue;
       try{const b=await resize(f);const id=uid();await put("photos",{id,blob:b});draftPhotos.push(id);}catch(e){toast(e.message);}}
     renderDraftPhotos();};
@@ -2372,17 +2375,22 @@ const crossIcon=L.divIcon({className:"",iconSize:[64,120],iconAnchor:[32,32],htm
   <g stroke="#c62828" stroke-width="2.5"><line x1="32" y1="2" x2="32" y2="24"/><line x1="32" y1="40" x2="32" y2="62"/><line x1="2" y1="32" x2="24" y2="32"/><line x1="40" y1="32" x2="62" y2="32"/></g>
   <circle cx="32" cy="32" r="3" fill="#c62828" stroke="#fff" stroke-width="1.5"/><circle cx="32" cy="32" r="12" fill="none" stroke="#c62828" stroke-width="1.5" stroke-dasharray="3 3"/></svg>
   <div class="stem"></div><div class="grip">✥</div></div>`});
-function pbInfo(){if(!cross)return;const ll=cross.getLatLng();$("#pbInfo").textContent=`${ll.lat.toFixed(5)}, ${ll.lng.toFixed(5)} · am Griff ✥ ziehen`;}
+function pbInfo(){if(!cross)return;const ll=cross.getLatLng();$("#pbInfo").textContent=placeMode==="pos"?`${ll.lat.toFixed(6)}, ${ll.lng.toFixed(6)} · am Griff ✥ ziehen oder in die Karte tippen`:`${ll.lat.toFixed(5)}, ${ll.lng.toFixed(5)} · am Griff ✥ ziehen`;}
 function setPlacing(on){placing=on;if(!on){placeMode="point";}const pk=document.getElementById("pbOk");if(pk)pk.textContent=placeMode==="flag"?"Fahne hier setzen":"✓ Punkt hier setzen";$("#hint").style.display=on&&!cross?"block":"none";map.getContainer().classList.toggle("placing",on);
   if(!on){if(cross){map.removeLayer(cross);cross=null;}$("#placebar").style.display="none";}}
 function putCross(ll){if(!cross){cross=L.marker(ll,{icon:crossIcon,draggable:true,autoPan:true,zIndexOffset:2000,keyboard:false}).addTo(map);cross.on("drag",pbInfo);}
   else cross.setLatLng(ll);$("#hint").style.display="none";$("#placebar").style.display="block";pbInfo();}
 $("#hintCancel").onclick=e=>{e.stopPropagation();setPlacing(false);};
-$("#pbNo").onclick=e=>{e.stopPropagation();placeExtra=null;placeMode="point";setPlacing(false);};
+$("#pbNo").onclick=e=>{e.stopPropagation();placeExtra=null;const ps=placeMode==="pos";posCb=null;placeMode="point";setPlacing(false);if(ps)$("#sheet").classList.add("open");};
+/* Position eines Punkts beim Bearbeiten genau setzen: Formular weg, Fadenkreuz ziehen oder in die Karte tippen, übernehmen */
+let posCb=null;
+function posMove(ll,cb){setPlacing(false);setPlacing(true);placeMode="pos";posCb=cb;$("#sheet").classList.remove("open");
+  map.setView(ll,Math.max(map.getZoom(),17));putCross(ll);$("#pbOk").textContent="✓ Position übernehmen";pbInfo();}
 let placeExtra=null;
 function startPlace(ll,mode){setPlacing(false);setPlacing(true);placeMode=mode||"point";
   $("#pbOk").textContent=placeMode==="flag"?"Fahne hier setzen":"✓ Punkt hier setzen";putCross(ll);}
 $("#pbOk").onclick=e=>{e.stopPropagation();if(!cross)return;const ll=cross.getLatLng();
+  if(placeMode==="pos"){const cb=posCb;posCb=null;setPlacing(false);$("#sheet").classList.add("open");if(cb)cb(ll);return;}
   if(placeMode==="flag"){placeMode="point";setPlacing(false);addFlag(ll.lat,ll.lng);return;}
   const ex=placeExtra;placeExtra=null;setPlacing(false);
   const p=newPoint(+ll.lat.toFixed(6),+ll.lng.toFixed(6),ex||{});if(ex&&ex.cat==="camp"&&!p.section)p.section=sectorOf(p.lat,p.lon);editPoint(p,true);};
