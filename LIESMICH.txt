@@ -1,4 +1,4 @@
-IbexMap – v15.4 (privates Projekt)
+IbexMap – v15.5 (privates Projekt)
 ==========================================
 
 Inhalt des Ordners
@@ -376,6 +376,11 @@ NEU IN v6.8
 NEU IN v7.1
 - Vektorkarte erstellen per Doppelklick: Offline-Daten › Land › «Karte erstellen (PC)» › «Startdatei herunterladen». Die Datei <Land>_laden.bat holt das Programm pmtiles, sucht die neueste Weltkarte von Protomaps und schneidet das Land heraus (Ordner IbexMap-Karten im Benutzerordner); danach in IbexMap «Datei laden». Kein cmd, kein Befehl, kein Datum mehr. Der Befehl von Hand bleibt unter «Von Hand (für Fortgeschrittene)».
 - Geprüft: Ganz in der App geht es nicht – der Protomaps-Server sperrt den Zugriff aus dem Browser (CORS).
+
+NEU IN v15.5
+  - Buchseiten neu einlesen ersetzt die Seiten auf allen Geräten: geänderte Seiten werden auf Google Drive überschrieben und auf den anderen Geräten neu geladen. Von Hand korrigierte Positionen bleiben auch bei den zusätzlichen Zielen erhalten.
+  - Neue Buchseiten-Dateien (Pistenkuh_Marokko_Buchseiten.json, WOMO_Marokko_Tour01–15.json): Tisch/Hintergrund weggeschnitten, Licht ausgeglichen, Papier weiss, Schrift schärfer; Pistenkuh S. 298–299, 302–303 und 306–307 richtig gedreht.
+  - Buchseiten (Pistenkuh und WOMO): beim Blättern bleibt das Buch offen – die nächste Seite ersetzt die alte erst, wenn sie fertig geladen ist (kein kurzes Zurückspringen auf die App mehr); Nachbarseiten werden im Voraus geladen.
 
 NEU IN v15.4
   - Reiseführer-Plätze: «Position korrigieren» in den Details – Fadenkreuz auf der Karte genau setzen, ohne dass ein eigener Punkt entsteht. Hinweis «Position von Hand korrigiert (… m)», Knopf «Buch-Position wiederherstellen». Korrekturen gehen über Google Drive auf alle Geräte und bleiben bei erneutem Import des Führers erhalten.

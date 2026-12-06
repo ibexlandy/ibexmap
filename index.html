@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Sicherheitsregeln: Code nur von hier (Fingerabdruck), cdnjs und unpkg (mit Prüfsumme). Fingerabdruck setzt /home/claude/tools/csp.py -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-e18IYORwbT5oZfB9N0I5roHExNR7WUPZnvD0eYcCBDw=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-wLxpHvBLEqW3yCecSXqE49oP1cXfFq0qS3AKN+wtFzY=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#92b78c">
 <title>IbexMap</title>
@@ -734,7 +734,7 @@ const ADM=(()=>{try{if(new URLSearchParams(location.search).has("admin")){sessio
   return sessionStorage.getItem("rb_admin")==="1"&&matchMedia("(min-width:900px)").matches;}catch(e){return false;}})();
 if(ADM)document.body.classList.add("adm");
 const GROUP="IbexMap";
-const VERSION="v15.4";
+const VERSION="v15.5";
 /* Startzeit-Messung: Sekunden seit dem Öffnen der App (im Menü › Gerät › Startzeit) */
 const ST_MARKS=[];function stMark(t){if(ST_MARKS.some(m=>m.t===t))return;ST_MARKS.push({t,s:performance.now()/1000});}
 /* Vorschlag Marokko: Sektoren in Reihenfolge der Route. box=[Süd,West,Nord,Ost], erste passende Box gilt */
@@ -4933,7 +4933,7 @@ async function pkInfoImport(js){let n=0;const miss=[],hit=[];
     if(d.type!=="pk-info"){toast(f.name+": keine Pistenkuh-Beschreibung",4000);continue;}
     const pk=Object.keys(d.pages||{});if(pk.length){const nm=d.book||"Tourenbuch",id="pkb_"+nm.toLowerCase().replace(/[^a-z0-9]+/g,"_");
       let g=gdes.find(x=>x.id===id);if(!g){g={id,name:nm,pagesOnly:true,items:[],pages:[],updated:Date.now()};gdes.push(g);}g.del=false;let pi=0;
-      for(const k of pk){progress("Buchseiten speichern",pi++,pk.length,"S. "+k);try{const b=await(await fetch(d.pages[k])).blob();await put("meta",{id:`gdepg_${g.id}_${k}`,blob:b});}catch(e){}}
+      for(const k of pk){progress("Buchseiten speichern",pi++,pk.length,"S. "+k);try{const b=await(await fetch(d.pages[k])).blob();await put("meta",{id:`gdepg_${g.id}_${k}`,blob:b});g.pgv=g.pgv||{};g.pgv[k]=b.size;}catch(e){}}
       progress("Buchseiten speichern",pk.length,pk.length,"fertig");g.pages=[...new Set([...(g.pages||[]),...pk])];g.updated=Date.now();await gdeSave();n+=0;toast(pk.length+" Buchseiten gespeichert",3000);}
     for(const [code,info] of Object.entries(d.routes||{})){const L0=rteAlive().filter(r=>r.src&&r.code&&(r.code===code||r.code.startsWith(code+"-")||r.code.startsWith(code+"_")));
       if(!L0.length){miss.push(code);continue;}
@@ -4974,22 +4974,37 @@ let gdes=[],gdeUpd=0,gdePgIds={};
 /* Doppelseiten («16-17») zu den Seiten eines Eintrags */
 const gdePgKeys=(g,pages)=>{const K=(g.pages||[]).slice().sort((a,b)=>parseInt(a)-parseInt(b)),o=[];
   for(const p of pages||[])for(const k of K){const [a,b]=k.split("-").map(Number);if(p>=a&&p<=(b||a)&&!o.includes(k))o.push(k);}return o;};
-async function gdePgBlob(g,k){const key=g.id+"_"+k;try{const m=await getOne("meta","gdepg_"+key);if(m&&m.blob)return m.blob;}catch(e){}
+async function gdePgBlob(g,k){const key=g.id+"_"+k,v=(g.pgv||{})[k];let loc=null;try{const m=await getOne("meta","gdepg_"+key);if(m&&m.blob)loc=m.blob;}catch(e){}
+  if(loc&&(!v||loc.size===v||!gdePgIds[key]||!navigator.onLine))return loc;
+  /* lokale Seite ist veraltet (auf einem anderen Gerät neu eingelesen) → neue Fassung holen */
+  if(loc){try{const b=await(await gd(`drive/v3/files/${gdePgIds[key]}?alt=media`)).blob();if(b.size===v){await put("meta",{id:"gdepg_"+key,blob:b});return b;}}catch(e){}return loc;}
   if(gdePgIds[key]&&navigator.onLine){try{const b=await(await gd(`drive/v3/files/${gdePgIds[key]}?alt=media`)).blob();await put("meta",{id:"gdepg_"+key,blob:b});return b;}catch(e){}}return null;}
-async function gdePgView(g,keys,i=0){const k=keys[i];const b=await gdePgBlob(g,k);
-  if(!b)return toast("Buchseite ist auf diesem Gerät noch nicht vorhanden – einmal online abgleichen (⟳)",5000);
-  let o=$("#gdPg");if(o)o.remove();o=document.createElement("div");o.id="gdPg";const u=URL.createObjectURL(b);
+async function gdePgView(g,keys,i=0){
+  /* Ein Fenster für das ganze Blättern: Bild wird ausgetauscht, wenn die nächste Seite geladen ist (kein Zurückspringen auf die App); Nachbarseiten vorladen */
+  const cache=new Map(),get=async k=>{if(!cache.has(k))cache.set(k,(async()=>{const b=await gdePgBlob(g,k);return b?URL.createObjectURL(b):null;})());return cache.get(k);};
+  const u0=await get(keys[i]);if(!u0)return toast("Buchseite ist auf diesem Gerät noch nicht vorhanden – einmal online abgleichen (⟳)",5000);
+  let o=$("#gdPg");if(o)o.remove();o=document.createElement("div");o.id="gdPg";
   o.style.cssText="position:fixed;inset:0;z-index:5000;background:#111;overflow:auto;padding-top:58px;box-sizing:border-box";
   o.innerHTML=`<div style="position:fixed;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:8px;background:rgba(17,17,17,.85);z-index:1">
-    <button class="btn sec" id="gpP" ${i?"":"disabled"} style="min-width:48px">‹</button><span style="color:#fff;flex:1;text-align:center">${esc(g.name)} · S. ${esc(k)}${keys.length>1?` (${i+1}/${keys.length})`:""}</span>
-    <button class="btn sec" id="gpN" ${i<keys.length-1?"":"disabled"} style="min-width:48px">›</button><button class="btn sec" id="gpZ" style="min-width:56px">＋</button><button class="btn sec" id="gpX" style="min-width:48px">✕</button></div>
-    <img id="gpI" src="${u}" style="display:block;width:100%;margin:0 auto" alt="Buchseite">`;
-  document.body.appendChild(o);const close=()=>{o.remove();URL.revokeObjectURL(u);};
+    <button class="btn sec" id="gpP" style="min-width:48px">‹</button><span id="gpT" style="color:#fff;flex:1;text-align:center"></span>
+    <button class="btn sec" id="gpN" style="min-width:48px">›</button><button class="btn sec" id="gpZ" style="min-width:56px">＋</button><button class="btn sec" id="gpX" style="min-width:48px">✕</button></div>
+    <img id="gpI" style="display:block;width:100%;margin:0 auto" alt="Buchseite">`;
+  document.body.appendChild(o);
+  const close=async()=>{o.remove();for(const p of cache.values()){const u=await p;if(u)URL.revokeObjectURL(u);}};
+  let zf=1,cur=-1,busy=0;
+  const show=async n=>{if(n<0||n>=keys.length)return;const t=++busy;$("#gpT").textContent=`${g.name} · S. ${keys[n]}${keys.length>1?` (${n+1}/${keys.length})`:""}`;
+    const u=await get(keys[n]);if(t!==busy||!o.isConnected)return;
+    if(!u){toast("Seite "+keys[n]+" fehlt auf diesem Gerät",3000);return;}
+    const im=$("#gpI"),pre=new Image();pre.src=u;try{await pre.decode();}catch(e){}if(t!==busy)return;
+    im.src=u;cur=n;zf=1;im.style.width="100%";im.style.maxWidth="";$("#gpZ").textContent="＋";o.scrollTop=0;o.scrollLeft=0;
+    $("#gpP").disabled=n<=0;$("#gpN").disabled=n>=keys.length-1;
+    if(n+1<keys.length)get(keys[n+1]);if(n>0)get(keys[n-1]);};
   /* Zoom per Knopf oder Doppeltipp (Pinch ist in der App gesperrt): 100 → 200 → 300 % → 100 % */
-  let zf=1;const zoom=(cx,cy)=>{const im=$("#gpI"),old=zf;zf=zf>=3?1:zf+1;im.style.width=(zf*100)+"%";im.style.maxWidth="none";$("#gpZ").textContent=zf>=3?"－":"＋";
+  const zoom=(cx,cy)=>{const im=$("#gpI"),old=zf;zf=zf>=3?1:zf+1;im.style.width=(zf*100)+"%";im.style.maxWidth="none";$("#gpZ").textContent=zf>=3?"－":"＋";
     if(cx!=null){o.scrollLeft=(o.scrollLeft+cx)*zf/old-cx;o.scrollTop=(o.scrollTop+cy)*zf/old-cy;}};
   $("#gpZ").onclick=()=>zoom(o.clientWidth/2,o.clientHeight/2);$("#gpI").ondblclick=e=>zoom(e.clientX,e.clientY);
-  $("#gpX").onclick=close;$("#gpP").onclick=()=>{close();gdePgView(g,keys,i-1);};$("#gpN").onclick=()=>{close();gdePgView(g,keys,i+1);};}
+  $("#gpX").onclick=close;$("#gpP").onclick=()=>show((cur<0?i:cur)-1);$("#gpN").onclick=()=>show((cur<0?i:cur)+1);
+  await show(i);}
 const GDE_T={camp:{n:"Campingplatz",c:"#827717"},stell:{n:"Offizieller Stellplatz",c:"#ef6c00"},uen:{n:"Platz mit Übernachtung",c:"#f9a825"},ziel:{n:"Ziel ohne Übernachtung",c:"#8e24aa"},food:{n:"Einkehr",c:"#c2185b"},anreise:{n:"Anreise",c:"#757575"}};
 const GDE_E={baden:{n:"Baden",c:"#0288d1"},wandern:{n:"Wandern",c:"#2e7d32"},gast:{n:"Gaststätte / Erzeuger",c:"#f4d03f"}};
 /* eigene Kategorien statt WOMO-Farben: Übernachtung → Camping/Stellplatz, Ziele → Sehenswürdigkeit/Wanderung, Einkehr → Restaurant */
@@ -5004,8 +5019,10 @@ async function gdeSync(files){const f=files.find(x=>x.name==="guides.json");cons
       for(const g of gdes){const r=R.get(g.id);if(!r||(g.updated||0)>(r.updated||0)){M.set(g.id,g);up=true;}}
       gdes=[...M.values()];gdeUpd=up?Date.now():rup;await gdeSave(false);drawGuides();}catch(e){}}
   /* Buchseiten hochladen, die auf Drive noch fehlen; Drive-IDs merken (zum Holen auf anderen Geräten) */
-  const ids={};files.forEach(x=>{const m=x.name.match(/^gdepg_(.+)\.jpg$/);if(m)ids[m[1]]=x.id;});gdePgIds=ids;
-  for(const g of gdes.filter(x=>!x.del))for(const k of g.pages||[]){const key=g.id+"_"+k;if(ids[key])continue;try{const m=await getOne("meta","gdepg_"+key);if(m&&m.blob)await gdUpload(`gdepg_${key}.jpg`,m.blob,null,{});}catch(e){}}
+  const ids={},sz={};files.forEach(x=>{const m=x.name.match(/^gdepg_(.+)\.jpg$/);if(m){ids[m[1]]=x.id;sz[m[1]]=+x.size||0;}});gdePgIds=ids;
+  /* neue Seiten hochladen; neu eingelesene (z. B. gedrehte) Seiten ersetzen die alte Datei – erkannt an der Grösse g.pgv */
+  for(const g of gdes.filter(x=>!x.del))for(const k of g.pages||[]){const key=g.id+"_"+k,v=(g.pgv||{})[k];if(ids[key]&&(!v||sz[key]===v))continue;
+    try{const m=await getOne("meta","gdepg_"+key);if(m&&m.blob&&(!ids[key]||m.blob.size===v))await gdUpload(`gdepg_${key}.jpg`,m.blob,ids[key]||null,{});}catch(e){}}
   if(up)await gdUpload("guides.json",new Blob([JSON.stringify({app:"ibexmap",updated:gdeUpd,list:gdes})],{type:"application/json"}),f&&f.id,{upd:String(gdeUpd)});}
 
 /* KMZ = ZIP mit doc.kml: zentrales Verzeichnis lesen, KML mit DecompressionStream entpacken */
@@ -5065,12 +5082,13 @@ async function guideInfoImport(js,name){const al=gdeAlive();let g=al.find(x=>x.n
     if(d.tour)tours.add(d.tour);
     for(const [k,v] of Object.entries(d.items||{})){const q=(g.items||[]).find(x=>x.n===k||x.n.replace(/[‘’']/g,"'")===k.replace(/[‘’']/g,"'"));if(!q){miss.push(k);continue;}
       q.info=v;if(v.tour&&!q.tour)q.tour=v.tour;if(v.e)q.e=v.e;if(v.name&&!/^tour\s*\d/i.test(q.n))q.title=v.name;n++;}
-    for(const x of d.extra||[]){if(!x.n||!isFinite(x.lat)||!isFinite(x.lon))continue;g.items=(g.items||[]).filter(q=>q.n!==x.n);
-      g.items.push({n:x.n,t:x.cat==="food"?"food":"ziel",c:x.cat in CATS?x.cat:"",e:x.e||(x.info||{}).e||"",tour:x.tour||0,title:x.title||"",lat:+x.lat,lon:+x.lon,approx:!!x.approx,info:x.info||{}});n++;}
+    for(const x of d.extra||[]){if(!x.n||!isFinite(x.lat)||!isFinite(x.lon))continue;const old=(g.items||[]).find(q=>q.n===x.n);g.items=(g.items||[]).filter(q=>q.n!==x.n);
+      const it={n:x.n,t:x.cat==="food"?"food":"ziel",c:x.cat in CATS?x.cat:"",e:x.e||(x.info||{}).e||"",tour:x.tour||0,title:x.title||"",lat:+x.lat,lon:+x.lon,approx:!!x.approx,info:x.info||{}};
+      if(old&&old.lat0!=null){it.lat0=it.lat;it.lon0=it.lon;it.lat=old.lat;it.lon=old.lon;}g.items.push(it);n++;}
     if(d.tours)g.tours=Object.assign(g.tours||{},d.tours);
     /* Buchseiten (Fotos): je Doppelseite «16-17» ein Bild, lokal in meta, über Drive auf die anderen Geräte */
     const pk=Object.keys(d.pages||{});let pi=0;
-    for(const k of pk){progress("Buchseiten speichern",pi++,pk.length,"S. "+k);try{const b=await(await fetch(d.pages[k])).blob();await put("meta",{id:`gdepg_${g.id}_${k}`,blob:b});}catch(e){}}
+    for(const k of pk){progress("Buchseiten speichern",pi++,pk.length,"S. "+k);try{const b=await(await fetch(d.pages[k])).blob();await put("meta",{id:`gdepg_${g.id}_${k}`,blob:b});g.pgv=g.pgv||{};g.pgv[k]=b.size;}catch(e){}}
     if(pk.length){progress("Buchseiten speichern",pk.length,pk.length,"fertig");g.pages=[...new Set([...(g.pages||[]),...pk])];}}
   g.updated=Date.now();await gdeSave();drawGuides();autoSyncSoon(5000);syncDotSoon();
   openPanel(`<h2>Beschreibungen übernommen ✓</h2><p style="font-size:16px"><b>${esc(g.name)}</b>${tours.size?` · Tour ${[...tours].join(", ")}`:""}: ${n} Plätze, Ziele und Einkehrtipps mit Beschreibung${tours.size?", dazu die Tour-Übersicht":""}.</p>
