@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Sicherheitsregeln: Code nur von hier (Fingerabdruck), cdnjs und unpkg (mit Prüfsumme). Fingerabdruck setzt /home/claude/tools/csp.py -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-c7AEcy4hGsOkCqTbyxAU7vDjcIO1d/xWun9FAMRjKv4=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-eneM2Bh2EoWd8V1DjeYed0jotfWEn9fiY2MU9g3vAzA=' https://cdnjs.cloudflare.com https://unpkg.com; worker-src 'self' blob:; child-src blob:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com; img-src 'self' data: blob: https:; connect-src 'self' https: data: blob:; font-src 'self' data: https:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#92b78c">
 <title>IbexMap</title>
@@ -734,7 +734,7 @@ const ADM=(()=>{try{if(new URLSearchParams(location.search).has("admin")){sessio
   return sessionStorage.getItem("rb_admin")==="1"&&matchMedia("(min-width:900px)").matches;}catch(e){return false;}})();
 if(ADM)document.body.classList.add("adm");
 const GROUP="IbexMap";
-const VERSION="v15.6";
+const VERSION="v16.1";
 /* Startzeit-Messung: Sekunden seit dem Öffnen der App (im Menü › Gerät › Startzeit) */
 const ST_MARKS=[];function stMark(t){if(ST_MARKS.some(m=>m.t===t))return;ST_MARKS.push({t,s:performance.now()/1000});}
 /* Vorschlag Marokko: Sektoren in Reihenfolge der Route. box=[Süd,West,Nord,Ost], erste passende Box gilt */
@@ -1469,10 +1469,21 @@ function refPos(){if(me)return {lat:me.lat,lon:me.lon,src:"Standort"};
   const c=map.getCenter();return {lat:c.lat,lon:c.lng,src:"Kartenmitte (kein Standort bekannt)"};}
 function gpsState(cls,txt){const b=$("#gpsInfo");b.classList.remove("ok","bad");if(cls)b.classList.add(cls);b.title=txt;b.dataset.txt=txt;}
 $("#gpsInfo").onclick=()=>toast($("#gpsInfo").dataset.txt||"GPS aus",4000);
-function startGPS(){
+/* GPS: Fehler «nicht erlaubt» kommt beim App-Start oder nach dunklem Bildschirm oft nur kurz (Android/Chrome) –
+   dann Erlaubnis prüfen und selbst neu starten statt hängen zu bleiben; beim Zurückkehren in die App Überwachung frisch starten */
+let gpsTry=0,gpsRetryT=null,gpsLastFix=0,gpsPermHooked=false;
+function gpsStop(){clearTimeout(gpsRetryT);gpsRetryT=null;if(watchId!==null){try{navigator.geolocation.clearWatch(watchId);}catch(e){}watchId=null;}}
+function gpsRetry(ms){clearTimeout(gpsRetryT);gpsRetryT=setTimeout(()=>{gpsRetryT=null;startGPS(true);},ms);}
+function gpsHookPerm(){if(gpsPermHooked||!navigator.permissions)return;gpsPermHooked=true;
+  navigator.permissions.query({name:"geolocation"}).then(p=>{p.onchange=()=>{if(p.state==="granted")startGPS(true);};}).catch(()=>{});}
+function startGPS(force){
   if(!("geolocation" in navigator)){gpsState("bad","Kein GPS");return;}
-  if(watchId!==null)return;
+  if(watchId!==null&&!force)return;
+  gpsStop();gpsHookPerm();
+  if(document.visibilityState!=="visible")return;           /* startet beim Zurückkehren in die App */
+  if(!me||Date.now()-gpsLastFix>60000)gpsState("","GPS sucht …");
   watchId=navigator.geolocation.watchPosition(pos=>{
+    gpsTry=0;gpsLastFix=Date.now();
     me={lat:pos.coords.latitude,lon:pos.coords.longitude,acc:pos.coords.accuracy};
     if(!lastPosT||Date.now()-lastPosT>30000){lastPosT=Date.now();try{localStorage.setItem("rb_lastpos",JSON.stringify({lat:me.lat,lon:me.lon,t:lastPosT}));}catch(e){}}
     gpsState("ok",`GPS ±${Math.round(me.acc)} m`);lastSpd=pos.coords.speed;trkAdd(me.lat,me.lon,me.acc);if(driveOn)driveInfo();updDirs();if(rteNav)rteNavUpd();
@@ -1481,10 +1492,19 @@ function startGPS(){
       meCircle=L.circle([me.lat,me.lon],{radius:me.acc,color:"#1e88e5",weight:1,fillOpacity:.1}).addTo(map);}
     else{meMarker.setLatLng([me.lat,me.lon]);meCircle.setLatLng([me.lat,me.lon]).setRadius(me.acc);}
     if(follow)map.setView([me.lat,me.lon],Math.max(map.getZoom(),14));
-  },err=>{gpsState("bad","GPS: "+(err.code===1?"nicht erlaubt – in den Einstellungen des Browsers bzw. der App den Standort erlauben":"kein Signal"));},
+  },err=>{
+    if(err.code===1){gpsStop();
+      const denied=()=>gpsState("bad","GPS: nicht erlaubt – in den Android-Einstellungen bei Chrome bzw. IbexMap den Standort erlauben");
+      const again=()=>{if(gpsTry++<8){gpsState("","GPS wird gestartet …");gpsRetry(Math.min(1500*gpsTry,8000));}else denied();};
+      if(navigator.permissions)navigator.permissions.query({name:"geolocation"}).then(p=>p.state==="denied"?denied():again()).catch(again);else again();}
+    else gpsState(me&&Date.now()-gpsLastFix<60000?"ok":"bad","GPS: kein Signal – sucht weiter");},
   {enableHighAccuracy:true,maximumAge:5000,timeout:30000});
 }
-$("#locBtn").onclick=()=>{startGPS();if($("#gpsInfo").classList.contains("bad")){toast($("#gpsInfo").dataset.txt,5000);return;}follow=!follow;$("#locBtn").classList.toggle("follow",follow);
+/* Rückkehr aus dunklem Bildschirm / anderer App: Überwachung neu aufsetzen (Chrome lässt sie sonst oft eingeschlafen) */
+document.addEventListener("visibilitychange",()=>{if(ADM)return;if(document.visibilityState==="visible"){gpsTry=0;setTimeout(()=>startGPS(true),300);}});
+/* Wächter: im Fahrmodus oder bei laufender Spur seit 25 s keine Position → neu starten */
+setInterval(()=>{if(ADM||document.visibilityState!=="visible")return;if((driveOn||trkOn())&&gpsLastFix&&Date.now()-gpsLastFix>25000&&!gpsRetryT)startGPS(true);},10000);
+$("#locBtn").onclick=()=>{if($("#gpsInfo").classList.contains("bad")){gpsTry=0;startGPS(true);toast("GPS wird neu gestartet …",2500);return;}startGPS();follow=!follow;$("#locBtn").classList.toggle("follow",follow);
   if(follow&&me)map.setView([me.lat,me.lon],Math.max(map.getZoom(),14));
   toast(follow?"Karte folgt deinem Standort":"Karte folgt nicht mehr");};
 map.on("dragstart",()=>{if(follow){follow=false;$("#locBtn").classList.remove("follow");}});
@@ -2500,7 +2520,7 @@ $("#navMenu").onclick=async()=>{
      +row("mRte","route","Strecken",`Offroad-Strecken planen oder festhalten · ${rteAlive().length} Strecken`)
      +row("mFx","coin","Währungsrechner","Betrag in CHF umrechnen – abgeglichen mit deinen PostFinance-Abrechnungen")
      +row("mGde","book","Reiseführer",`Stell- und Campingplätze aus Reiseführern (WOMO) · Tourenbücher (Pistenkuh)`)
-     +row("mTrk","route","Fahrspuren",`${trkOn()?"Aufzeichnung ein":"Aufzeichnung aus"} · ${trks.filter(t=>!t.del&&t.pts.length>1).length} Tage`)
+     +row("mTrk","route","Fahrspuren",`${trks.filter(t=>!t.del&&t.pts.length>1).length} Tage`)
      +row("mNight","moon","Nachtmodus",{off:"Aus",on:"Ein",auto:"Automatisch (20–6 Uhr)"}[nightMode()],{act:"Ändern"})):""}
    ${grp("Karte",
      row("mOff","mapdl","Offline-Daten","Karten, Strassenoberfläche und POI pro Land – was jedes Gerät hat"))}
@@ -4528,7 +4548,8 @@ async function storageDialog(){openPanel(`<h2>Speicher prüfen</h2><p class="mut
 /* ---------- Fahrspur aufzeichnen ----------
    Solange die App offen ist und GPS läuft (Bildschirm an, z. B. im Fahrmodus): alle ca. 30 m ein Punkt, pro Tag eine Spur.
    Abgleich über Google Drive (eine Datei pro Tag), Anzeige auf der Karte (nicht auf der Familienseite). */
-const trkOn=()=>ls("rb_trk")==="1";
+/* Aufzeichnung in der App entfernt (v15.7): Web-App verliert GPS bei dunklem Bildschirm/App-Wechsel; bestehende Spuren bleiben sichtbar */
+const trkOn=()=>false;try{localStorage.removeItem("rb_trk");}catch(e){}
 const dayKey=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
 let trks=[],trkLast=null,trkSaveT=null,trkDrawT=null;
 const trkLayer=L.layerGroup().addTo(map);
@@ -4574,11 +4595,9 @@ function showTrack(id){const t=trks.find(x=>x.id===id);if(!t)return;const a=t.pt
   $("#tkAll").onclick=tracksDialog;
   $("#tkDel").onclick=()=>confirmBox(`Fahrspur vom ${fmtD(new Date(t.id+"T12:00"))} löschen (auf allen Geräten)?`,async()=>{t.del=true;t.pts=[];t.updated=Date.now();await put("tracks",t);drawTracks();autoSyncSoon(5000);tracksDialog();});}
 function tracksDialog(){const l=trks.filter(t=>!t.del&&t.pts.length>1).sort((a,b)=>b.id.localeCompare(a.id));const tot=l.reduce((s,t)=>s+trkKm(t),0);
-  openPanel(`<h2>${mi("route",22)} Fahrspuren</h2><p class="muted">${l.length} Tage · ${fmtN(Math.round(tot))} km · aufgezeichnet, solange die App offen ist (Fahrmodus hält den Bildschirm an).</p>
-   <div class="mgrp"><label class="mrow" style="cursor:pointer"><span class="mic">${mi("route",20)}</span><span class="mtx"><b>Fahrspur aufzeichnen</b><small>${trkOn()?"Ein":"Aus"}</small></span><input type="checkbox" id="tkOn" style="width:22px;height:22px" ${trkOn()?"checked":""}></label>
-    <label class="mrow" style="cursor:pointer"><span class="mic">${mi("eye",20)}</span><span class="mtx"><b>Auf der Karte zeigen</b></span><input type="checkbox" id="tkShow" style="width:22px;height:22px" ${ls("rb_trkshow")!=="0"?"checked":""}></label></div>
+  openPanel(`<h2>${mi("route",22)} Fahrspuren</h2><p class="muted">${l.length} Tage · ${fmtN(Math.round(tot))} km · bisher aufgezeichnete Spuren.</p>
+   <div class="mgrp"><label class="mrow" style="cursor:pointer"><span class="mic">${mi("eye",20)}</span><span class="mtx"><b>Auf der Karte zeigen</b></span><input type="checkbox" id="tkShow" style="width:22px;height:22px" ${ls("rb_trkshow")!=="0"?"checked":""}></label></div>
    <div class="mgrp">${l.length?l.map(t=>`<button class="mrow" data-tk="${t.id}"><span class="mic">${mi("route",20)}</span><span class="mtx"><b>${fmtD(new Date(t.id+"T12:00"))}</b><small>${trkKm(t).toFixed(1)} km${t.trip?" · "+esc(tripName(t.trip)):""}</small></span><span class="mchev">${mi("chev",18)}</span></button>`).join(""):`<div class="mrow" style="cursor:default"><span class="mtx"><small>Noch keine Fahrspur aufgezeichnet.</small></span></div>`}</div>`);
-  $("#tkOn").onchange=e=>{trkToggle(e.target.checked);tracksDialog();};
   $("#tkShow").onchange=e=>{ls("rb_trkshow",e.target.checked?"1":"0");drawTracks();};
   $("#panel").querySelectorAll("[data-tk]").forEach(b=>b.onclick=()=>{const t=trks.find(x=>x.id===b.dataset.tk);if(t&&t.pts.length){map.fitBounds(L.latLngBounds(t.pts.map(p=>[p[0],p[1]])),{padding:[30,30]});}showTrack(b.dataset.tk);});}
 /* Abgleich der Fahrspuren: eine Datei pro Tag auf Google Drive; gleicher Tag von zwei Geräten wird zusammengeführt */
@@ -5333,20 +5352,23 @@ function driveUI(){let bar=$("#driveBar");
      <button class="dbtn main" id="dPt">${mi("pin",30)}<span>Punkt hier</span></button>
      <button class="dbtn" id="dPh">${mi("photo",28)}<span>Foto-Punkt</span></button>
      <button class="dbtn" id="dFl">${mi("flag",28)}<span>Fahne</span></button>
-     <button class="dbtn ${trkOn()?"rec":""}" id="dRec"><svg width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="${trkOn()?4.5:3.5}" fill="${trkOn()?"#e53935":"currentColor"}"/></svg><span>${trkOn()?"Aufnahme ein":"Aufnahme aus"}</span></button>
      <button class="dbtn" id="dEnd"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg><span>Beenden</span></button></div>`;
   $("#dPt").onclick=()=>quickPoint(false);$("#dPh").onclick=()=>quickPoint(true);
   $("#dFl").onclick=()=>{if(!me)return toast("Noch keine GPS-Position",3000);addFlag(me.lat,me.lon,"");};
-  $("#dRec").onclick=()=>trkToggle(!trkOn());$("#dEnd").onclick=()=>driveMode(false);driveInfo();}
+  $("#dEnd").onclick=()=>driveMode(false);driveInfo();}
 let lastSpd=null;
 function driveInfo(){const e=$("#dInfo");if(!e)return;const t=trks.find(x=>x.id===dayKey(Date.now()));
-  e.innerHTML=`<span><b>${lastSpd!=null?Math.round(lastSpd*3.6):"–"}</b> km/h</span><span><b>${t&&!t.del?trkKm(t).toFixed(1):"0.0"}</b> km heute</span><span id="dPos" style="cursor:pointer;text-decoration:underline">${me?`GPS ±${Math.round(me.acc)} m`:"GPS sucht …"}</span>${trkOn()?`<span class="recdot">● Aufnahme</span>`:""}`;const dp=$("#dPos");if(dp)dp.onclick=myPosPanel;}
+  e.innerHTML=`<span><b>${lastSpd!=null?Math.round(lastSpd*3.6):"–"}</b> km/h</span><span id="dPos" style="cursor:pointer;text-decoration:underline">${me?`GPS ±${Math.round(me.acc)} m`:"GPS sucht …"}</span>`;const dp=$("#dPos");if(dp)dp.onclick=myPosPanel;}
 async function driveMode(on){driveOn=on;ls("rb_drive",on?"1":"0");
   if(on){closePanel();startGPS();follow=true;$("#locBtn").classList.add("follow");if(me)map.setView([me.lat,me.lon],Math.max(map.getZoom(),15));
-    try{if("wakeLock" in navigator)driveWL=await navigator.wakeLock.request("screen");}catch(e){}}
+    driveWake();}
   else{try{if(driveWL)await driveWL.release();}catch(e){}driveWL=null;if(rteNav)rteNavStop();}
   driveUI();}
-document.addEventListener("visibilitychange",async()=>{if(driveOn&&document.visibilityState==="visible"&&!driveWL){try{driveWL=await navigator.wakeLock.request("screen");}catch(e){}}});
+/* Bildschirm im Fahrmodus wach halten; Sperre geht beim Ausschalten/Wechseln verloren → beim Zurückkehren und bei jedem Antippen neu holen */
+async function driveWake(){if(!driveOn||driveWL||document.visibilityState!=="visible"||!("wakeLock" in navigator))return;
+  try{driveWL=await navigator.wakeLock.request("screen");driveWL.addEventListener("release",()=>{driveWL=null;});}catch(e){driveWL=null;}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")driveWake();});
+document.addEventListener("pointerdown",()=>{if(driveOn&&!driveWL)driveWake();},{passive:true});
 function quickPoint(photo){if(!me){toast("Noch keine GPS-Position – kurz warten",3500);startGPS();return;}
   const pos={lat:me.lat,lon:me.lon};
   openPanel(`<h2>${photo?"Foto-Punkt":"Punkt hier"}</h2><p class="muted">Am aktuellen Standort · Art antippen = gespeichert</p>

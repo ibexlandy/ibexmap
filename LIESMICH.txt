@@ -1,4 +1,4 @@
-IbexMap – v15.6 (privates Projekt)
+IbexMap – v16.1 (privates Projekt)
 ==========================================
 
 Inhalt des Ordners
@@ -376,6 +376,11 @@ NEU IN v6.8
 NEU IN v7.1
 - Vektorkarte erstellen per Doppelklick: Offline-Daten › Land › «Karte erstellen (PC)» › «Startdatei herunterladen». Die Datei <Land>_laden.bat holt das Programm pmtiles, sucht die neueste Weltkarte von Protomaps und schneidet das Land heraus (Ordner IbexMap-Karten im Benutzerordner); danach in IbexMap «Datei laden». Kein cmd, kein Befehl, kein Datum mehr. Der Befehl von Hand bleibt unter «Von Hand (für Fortgeschrittene)».
 - Geprüft: Ganz in der App geht es nicht – der Protomaps-Server sperrt den Zugriff aus dem Browser (CORS).
+
+NEU IN v16.1
+  - Fahrspur-Aufzeichnung entfernt (Knopf «Aufnahme» im Fahrmodus, Schalter unter Menü › Fahrspuren): eine Web-App bekommt bei dunklem Bildschirm oder in einer anderen App kein GPS, die Spuren hatten deshalb Lücken. Bisherige Fahrspuren bleiben sichtbar (Menü › Fahrspuren, GPX-Export, Abgleich).
+  - GPS: die Meldung «nicht erlaubt», die beim Start oft nur kurz kommt, führt nicht mehr zum Hängenbleiben – die App prüft die Erlaubnis und startet das GPS selbst neu. Nach dunklem Bildschirm oder App-Wechsel wird das GPS beim Zurückkehren frisch gestartet; im Fahrmodus und bei laufender Spur startet ein Wächter es neu, wenn 25 s keine Position kommt. Tipp auf ⊙ bei GPS-Fehler = Neustart.
+  - Fahrmodus: «Bildschirm eingeschaltet lassen» wird nach dem Zurückkehren und bei jedem Antippen wieder aktiviert (ging bisher nach einmal Ausschalten verloren).
 
 NEU IN v15.6
   - «Overlander-Versorgung» (POI-Overlay): bei Sanitär jetzt Toilette statt Entsorgungsstation.
