@@ -1,4 +1,4 @@
-IbexMap – v16.2 (privates Projekt)
+IbexMap – v17.1 (privates Projekt)
 ==========================================
 
 Inhalt des Ordners
@@ -376,6 +376,10 @@ NEU IN v6.8
 NEU IN v7.1
 - Vektorkarte erstellen per Doppelklick: Offline-Daten › Land › «Karte erstellen (PC)» › «Startdatei herunterladen». Die Datei <Land>_laden.bat holt das Programm pmtiles, sucht die neueste Weltkarte von Protomaps und schneidet das Land heraus (Ordner IbexMap-Karten im Benutzerordner); danach in IbexMap «Datei laden». Kein cmd, kein Befehl, kein Datum mehr. Der Befehl von Hand bleibt unter «Von Hand (für Fortgeschrittene)».
 - Geprüft: Ganz in der App geht es nicht – der Protomaps-Server sperrt den Zugriff aus dem Browser (CORS).
+
+NEU IN v17.1
+  - Reiseführer auf der Karte: Tour-Blasen («T5 · 23») nur noch weit herausgezoomt (bis Zoom 6); ab Zoom 7 Gruppen an den echten Orten – Plätze verschwinden beim Herauszoomen nicht mehr in eine weit entfernte Tour-Mitte.
+  - Knöpfe mit Symbol (z. B. «Kosten erfassen», «Quittung fotografieren», «Auf der Karte verschieben»): Symbol und Text stehen jetzt auf gleicher Höhe.
 
 NEU IN v16.2
   - Symbol für Kosten/Währungsrechner: Banknote mit «Fr» statt Dollar-ähnlichem Münzzeichen.
